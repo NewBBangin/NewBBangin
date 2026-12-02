@@ -1,8 +1,18 @@
-﻿ID,이름,가격,효과,연결방향
-S,시작,0,-,U R D
-N1,망치 강화,10,데미지 +1,R
-N2,빠른 등장,20,출현간격 -2,R D
-N3,작은 저금통,10,코인 +1,
-N4,묵직한 망치,30,데미지 +2,
-N5,황금 저금통,25,코인 x1.2,
-N6,행운,15,치명타 10%,
+﻿ID,이름,가격,효과 설명,연결방향,적용효과,방식,값
+S,시작,0,-,U R D L UR DR,None,Add,0
+S1,엔진강화1,1,속도 5증가 +1,U,MaxSpeed,Add,5
+N2,돼지,1,출현간격 -2,R,MaxHp,Add,5
+N3,작은 저금통,1,체력이 늘어남,R,MaxHp,Add,5
+N4,묵직한 망치,3,데미지 +2,U,Fortune,Add,2
+N5,황금 저금통,5,코인 x1.2,U,EnginAmount,Multiply,1.2
+N6,행운,5,치명타 10%,D,Fortune,Add,0
+N7,인생개레전드톱,2,자동차에 톱이 달립니다,D,SawOpen,Unlock,0
+N8,인생개레전드톱2,2,자동차에 톱이 달립니다1,D,SawOpen1,Unlock,0
+N9,인생개레전드톱3,2,자동차에 톱이 달립니다2,D,SawOpen2,Unlock,0
+N10,인생개레전드톱4,2,자동차에 톱이 달립니다3,,SawOpen3,Unlock,0
+N11,엔진강화1,1,속도 5증가 +1,,MaxSpeed,Add,44
+N12,돼지,1,출현간격 -2,R,MaxHp,Add,44
+N13,작은 저금통,1,체력이 늘어남,,MaxHp,Add,2000
+N14,묵직한 망치,3,데미지 +2,,Fortune,Add,2
+N15,황금 저금통,5,코인 x1.2,,EnginAmount,Multiply,1.2
+N16,행운,5,치명타 10%,,Fortune,Multiply,1.1
