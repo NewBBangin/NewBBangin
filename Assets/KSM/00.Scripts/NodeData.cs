@@ -20,8 +20,10 @@ public enum UpgradeTarget
 {
     None,
     MaxSpeed,
-    SawBlade,
-    MaxHP
+    SawOpen,SawOpen1,SawOpen2,SawOpen3,
+    MaxHp,
+    EnginAmount,
+    Fortune,
 }
 
 public enum UpgradeMethod
