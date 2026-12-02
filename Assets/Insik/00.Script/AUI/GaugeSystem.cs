@@ -20,6 +20,18 @@ public class GaugeSystem : MonoBehaviour
     {
         gauge.fillAmount = (float)(curVal - min) / (max - min);
     }
+
+    public void GaugeRecover(int amount)
+    {
+        if (_currentValue + amount > 100)
+        {
+            _currentValue = 100;
+            return;
+        }
+         _currentValue += amount;
+        
+    }
+
     private void Update()
     {
         if (gauge == null) return;
