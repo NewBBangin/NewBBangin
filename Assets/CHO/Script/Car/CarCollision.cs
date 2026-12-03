@@ -7,7 +7,7 @@ public class CarCollision : MonoBehaviour
 
    [Header("Impact")]
    [SerializeField] private LayerMask obstacleLayers = ~0;
-   [SerializeField] private float speedLossPerHit = 8f;
+   [SerializeField] private float speedLossPerHit = 8f;//감속값
    [SerializeField] private float hitCooldown = 0.1f; // 파편 여러 개가 한 번에 닿을 때 중복 감속 방지
 
    private float _lastHitTime = -999f;
@@ -22,7 +22,7 @@ public class CarCollision : MonoBehaviour
       HitObstacle(collision);
    }
 
-   private void HitObstacle(Collision collision)
+   private void HitObstacle(Collision collision)//충돌 감속
    {
       if (movement == null) return;
 

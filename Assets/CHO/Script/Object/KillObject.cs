@@ -47,6 +47,6 @@ public class KillObject : MonoBehaviour
         
         //연출쪽 코드나 함수 넣기
         
-        Destroy(collision.gameObject);
+        Destroy(gameObject);
     }
 }
