@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class CarMovement : MonoBehaviour
 {
@@ -7,7 +6,7 @@ public class CarMovement : MonoBehaviour
 
     [Header("Forward")]
     [SerializeField] private float maxSpeed = 50f;
-    [SerializeField] private float maxSpeedCap = 120f;//최고속도
+    [SerializeField] public float maxSpeedCap = 120f;//최고속도
     [SerializeField] private float acceleration = 21f;
     [SerializeField] private float deceleration = 30f;
     [SerializeField] private float brake = 40f;
@@ -27,8 +26,8 @@ public class CarMovement : MonoBehaviour
     [SerializeField] private float roadCenterX = 0f;
     [SerializeField] private float roadHalfWidth = 8f;
 
-    private float currentSpeed;
-    private float speedMultiplier = 1f;
+    public float currentSpeed;
+    public float speedMultiplier = 1f;
     private float currentSide;
     private float inputX;
     private float inputY;
@@ -45,15 +44,37 @@ public class CarMovement : MonoBehaviour
     public float InputX => inputX;
     public float SideRatio => sideSpeed > 0f ? currentSide / sideSpeed : 0f;
 
+    public static CarMovement instance;
     private void Awake()
     {
+        // CarMovement는 자식(CarMover)에 붙어 있어서 DontDestroyOnLoad/Destroy는 차 루트에 해야 함
+        GameObject carRoot = transform.root.gameObject;
+        if (instance != null && instance != this)
+        {
+            Destroy(carRoot);
+            return;
+        }
+        instance = this;
+        DontDestroyOnLoad(carRoot);
+
         if (rigid == null) rigid = GetComponentInParent<Rigidbody>();
+        if (rigid == null)
+        {
+            Debug.LogError("CarMovement: 부모에 Rigidbody가 없습니다.", this);
+            enabled = false;
+            return;
+        }
 
         rigid.isKinematic = true;//체크
         rigid.interpolation = RigidbodyInterpolation.Interpolate;
         rigid.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
 
         currentSpeed = minSpeed;
+    }
+
+    private void OnDestroy()
+    {
+        if (instance == this) instance = null;
     }
 
     private void FixedUpdate()
@@ -131,13 +152,6 @@ public class CarMovement : MonoBehaviour
 
     public void SetMove(Vector3 move)
     {
-        inputX = move.x;
-        inputY = move.y;
-    }
-
-    private void OnMove(InputValue value)
-    {
-        Vector2 move = value.Get<Vector2>();
         inputX = move.x;
         inputY = move.y;
     }

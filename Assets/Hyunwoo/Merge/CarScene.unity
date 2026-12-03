@@ -324,8 +324,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 533430276}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.121709146, y: 7.159796e-18, z: -8.779394e-19, w: 0.9925658}
-  m_LocalPosition: {x: 1.99, y: 5.8799996, z: -7.02}
+  m_LocalRotation: {x: 0.19589986, y: 0.000000019725032, z: -0.0000000039404817, w: 0.9806239}
+  m_LocalPosition: {x: 1.99, y: 7.49, z: -7.02}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -516,7 +516,7 @@ MonoBehaviour:
       Size: {x: 0.8, y: 0.8}
       Offset: {x: 0, y: 0}
   CenterOnActivate: 1
-  TargetOffset: {x: 0, y: 3.82, z: 0}
+  TargetOffset: {x: 0, y: 1.91, z: 5.49}
   Damping: {x: 0.2, y: 0.2}
   Lookahead:
     Enabled: 0
@@ -541,7 +541,7 @@ MonoBehaviour:
     AngularDampingMode: 0
     RotationDamping: {x: 1, y: 1, z: 1}
     QuaternionDamping: 1
-  FollowOffset: {x: 0, y: 5.66, z: -7.39}
+  FollowOffset: {x: 0, y: 7.27, z: -7.39}
 --- !u!4 &581657427
 Transform:
   m_ObjectHideFlags: 0
@@ -550,8 +550,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 581657422}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.12170914, y: -6.815433e-18, z: 1.1309325e-16, w: 0.9925658}
-  m_LocalPosition: {x: 1.9899998, y: 5.88, z: -7.0199995}
+  m_LocalRotation: {x: 0.19589984, y: 0.000000019725029, z: -0.0000000039404817, w: 0.98062396}
+  m_LocalPosition: {x: 1.99, y: 7.49, z: -7.02}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -703,7 +703,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CarMovement
   rigid: {fileID: 1561203358}
   maxSpeed: 55.2
+  maxSpeedCap: 120
   acceleration: 21
+  deceleration: 30
+  brake: 40
+  coastDecel: 3
   impactResist: 0
   minSpeed: 0
   sideSpeed: 14.6
@@ -714,6 +718,8 @@ MonoBehaviour:
   useRoadLimit: 0
   roadCenterX: 0
   roadHalfWidth: 8
+  currentSpeed: 0
+  speedMultiplier: 1
 --- !u!4 &841850302
 Transform:
   m_ObjectHideFlags: 0
@@ -1189,6 +1195,7 @@ GameObject:
   - component: {fileID: 1561203354}
   - component: {fileID: 1561203353}
   - component: {fileID: 1561203352}
+  - component: {fileID: 1561203360}
   m_Layer: 0
   m_Name: Car
   m_TagString: Car
@@ -1398,6 +1405,24 @@ Transform:
   - {fileID: 1970378044}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1561203360
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1561203351}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c9ff44c9aef21da4eb70359ac94c8a22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarCollision
+  movement: {fileID: 0}
+  obstacleLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  speedLossPerHit: 8
+  hitCooldown: 0.1
 --- !u!1001 &1577228433
 PrefabInstance:
   m_ObjectHideFlags: 0
