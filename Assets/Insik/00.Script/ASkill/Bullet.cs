@@ -31,7 +31,6 @@ public class Bullet : MonoBehaviour
         if (s >= 0.5f)
         {
             BulletDir = Dir;
-            Debug.Log(s);
         }
 
         else if (s < 0.5f)
