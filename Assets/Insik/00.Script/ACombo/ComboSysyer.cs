@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 
 public class ComboSysyer : MonoBehaviour
@@ -10,7 +11,6 @@ public class ComboSysyer : MonoBehaviour
     [SerializeField] private GaugeSystem gauge;
     [SerializeField] private TextMeshProUGUI comboText;
     [SerializeField, Min(0)] private int _comboCount = 0;
-    
     private Coroutine _waitCoroutine;
 
 
@@ -34,7 +34,7 @@ public class ComboSysyer : MonoBehaviour
     {
         comboText.gameObject.SetActive(true);
         ++_comboCount;
-        gauge.GaugeRecover(_comboCount);
+        gauge.GaugeRecover(_comboCount / 10);
         comboText.SetText($"Combo: {_comboCount}!!!!!");
 
         if(_waitCoroutine != null)
