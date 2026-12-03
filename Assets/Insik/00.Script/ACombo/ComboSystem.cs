@@ -5,9 +5,9 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 
-public class ComboSysyer : MonoBehaviour
+public class ComboSystem : MonoBehaviour
 {
-    public event Action OncomboUp;
+    public event Action OnComboUp;
     [SerializeField] private GaugeSystem gauge;
     [SerializeField] private TextMeshProUGUI comboText;
     [SerializeField, Min(0)] private int _comboCount = 0;
@@ -16,7 +16,7 @@ public class ComboSysyer : MonoBehaviour
 
     private void OnEnable()
     {
-        OncomboUp += ComboUp;
+        OnComboUp += ComboUp;
     }
 
     private void Start()
@@ -25,9 +25,14 @@ public class ComboSysyer : MonoBehaviour
     }
 
 
+    private void Update()
+    {
+        if (Keyboard.current.uKey.wasPressedThisFrame) OnComboUp?.Invoke();
+    }
+
     private void OnDisable()
     {
-        OncomboUp -= ComboUp;
+        OnComboUp -= ComboUp;
     }
 
     private void ComboUp()
@@ -41,7 +46,7 @@ public class ComboSysyer : MonoBehaviour
         {
             StopCoroutine(_waitCoroutine);
         }
-        _waitCoroutine = StartCoroutine(Wait(0.5f + 1f / (_comboCount + 1f)));
+        _waitCoroutine = StartCoroutine(Wait(0.3f + 0.7f / (1f + Mathf.Exp(0.8f * (_comboCount - 15f)))));
         
     }
 
