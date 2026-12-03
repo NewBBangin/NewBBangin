@@ -19,6 +19,7 @@ public class CarCollision : MonoBehaviour
 
    private void OnCollisionEnter(Collision collision)
    {
+      Debug.Log('l');
       HitObstacle(collision);
    }
 
