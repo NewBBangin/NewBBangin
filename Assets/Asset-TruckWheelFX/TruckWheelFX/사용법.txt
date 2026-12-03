@@ -1,0 +1,90 @@
+Truck Wheel FX — 무게감 있는 트럭 바퀴 이펙트
+
+평소에는 접지면 가까이에 얇은 먼지가 남고, 급회전·미끄러짐·급제동 때만
+회색 연기가 조금 굵어집니다. 작은 흙 알갱이를 소량 섞었습니다.
+차가 멈추거나 접지하지 않으면 새 입자가 나오지 않습니다.
+발생한 연기는 월드 공간에서 사라지므로 차에 붙어 따라다니지 않습니다.
+도로 재질을 자동 분류하지 않으므로 포장도로 기준의 절제된 기본값입니다.
+
+1. 설치
+ZIP을 Unity 밖에서 압축 해제합니다.
+압축의 Assets 안에 있는 TruckWheelFX 폴더와 TruckWheelFX.meta를
+프로젝트의 Assets 안으로 복사합니다. .unitypackage Import 창은 사용하지 않습니다.
+Assets 아래의 다른 하위 폴더에 넣어도 설치 메뉴가 에셋 위치를 찾습니다.
+기존 Feel, Cinemachine, BoostSpeedLines 폴더는 변경할 필요가 없습니다.
+
+2. 트럭에 붙이기
+Play 모드를 종료하고 Hierarchy에서 실제로 움직이는 트럭의 루트를 선택합니다.
+예: BBangDeliveryTruck. Main Camera / CinemachineCamera가 아닙니다.
+상단 Tools > Truck Wheel FX > Attach to Selected Truck 을 누릅니다.
+6륜 트럭이고 WheelCollider가 없다면 (6 wheels) 메뉴를 사용합니다.
+WheelCollider가 있으면 해당 개수와 접지를 자동으로 연결합니다.
+
+트럭
+└ TruckWheelFX                ← Truck Wheel Effects 컴포넌트
+   ├ Contact_Front_L
+   │ ├ Dust                  ← 생성과 연결을 설치 메뉴가 처리
+   │ └ Grit
+   ├ Contact_Front_R
+   ├ Contact_Rear_L
+   └ Contact_Rear_R
+
+같은 트럭에 메뉴를 다시 실행하면 기존 설정을 선택합니다.
+4륜에서 6륜으로 구성을 바꾸려면 기존 TruckWheelFX 오브젝트만 제거한 후 다시 설치합니다.
+설치는 Undo 한 번으로 되돌릴 수 있습니다. 생성된 공용 머티리얼은 남습니다.
+
+3. 접지점 맞추기 — WheelCollider가 없을 때만
+TruckWheelFX를 선택한 상태에서 Scene 뷰의 초록색 점을
+각 바퀴의 맨 아래, 노면에 닿는 위치로 옮깁니다.
+처음 위치는 모델의 전체 크기로 추정한 것이므로 반드시 확인하세요.
+타이어 중심이나 회전하는 바퀴 모델의 자식으로 옮기지 마세요.
+접지용 Contact_* 오브젝트는 TruckWheelFX 바로 아래에 둡니다.
+Heading에 연결된 Transform의 파란 Z축이 트럭 앞을 향하는지도 확인하세요.
+다른 방향을 바라보는 모델이면 트럭 아래 빈 오브젝트를 만들고 앞 방향으로 회전시킨 뒤
+그 Transform을 Heading에 넣습니다.
+
+바닥에는 Collider가 필요합니다. Ground Layers에 도로 레이어를 포함하세요.
+자기 트럭의 Collider와 Trigger는 접지에서 제외합니다.
+Probe Lift / Reach는 월드 단위이며 기본 0.25 / 0.22m입니다.
+자동 위치가 떠 있으면 먼저 접지점을 내리세요. Reach를 과하게 늘리면
+점프 중에도 바닥을 감지할 수 있습니다.
+
+4. 확인
+씬을 저장하고 Play 모드로 들어갑니다.
+TruckWheelFX Inspector의 Preview rolling / Preview sliding을 누르면
+차를 움직이지 않고 3초간 바퀴 위치의 파티클을 확인할 수 있습니다.
+미리보기에도 접지는 필요합니다. 실제 주행 중에는 버튼 없이 자동으로 작동합니다.
+차량 속도·위치·입력·카메라·FOV를 수정하는 코드는 없습니다.
+Motion Body가 연결된 물리 차량은 Rigidbody 속도를 읽습니다.
+Rigidbody가 있어도 Transform을 직접 바꾸는 컨트롤러라면 Motion Body를 None으로 비우세요.
+직접 이동 방식은 프레임 간 흔들림을 걸러 측정하며 정지 감지에 최대 약 0.1초가 걸릴 수 있습니다.
+
+5. 보기 좋게 조절하기
+Intensity: 기본 0.65. 더 은은하게 0.4~0.5, 선명하게 0.75 정도.
+Size: 입자의 월드 크기. 기본은 차량 폭에서 추정합니다. 큰 트럭은 1~1.3부터 확인.
+Grit Amount: 기본 0.55. 깨끗한 아스팔트라면 0~0.2로 낮춰도 좋습니다.
+Rolling Tint / Sliding Tint: 일반 주행 먼지와 미끄러짐 연기의 색·투명도.
+6륜은 전체 발생량을 4륜과 비슷하게 나눠서 화면이 과밀해지는 것을 줄였습니다.
+스파크, 타이어 자국, 젖은 노면 물보라, 지형별 색 전환은 포함하지 않습니다.
+
+6. Feel / 직접 만든 드리프트와 연결 (선택)
+기본 주행에는 Feel 연결이 필요하지 않습니다.
+Feel의 Events > Unity Events에서 대상에 생성된 TruckWheelFX를 넣습니다.
+부스터 시작: TruckWheelEffects.PlayBoost()
+부스터 종료: TruckWheelEffects.StopBoost()
+게임 코드에서 강제로 드리프트 연기: SetDriftAmount(0~1)
+드리프트 종료 시 SetDriftAmount(0) 호출.
+브레이크 입력을 직접 연결하려면 SetBrakeAmount(0~1), 해제 시 0.
+정지·공중 상태에서는 위 입력을 보내도 일반 주행 입자가 나오지 않습니다.
+Feel의 Particles Play 대신 컨트롤러 메서드를 호출하세요.
+
+7. 파일과 검증 범위
+Runtime: 차량 움직임을 읽어 입자를 내보내는 컴포넌트와 발생량 계산.
+Editor: 설치 메뉴, 접지점 핸들, 미리보기 버튼.
+Shaders: 이미지 텍스처 없이 부드러운 먼지 모양을 그리는 셰이더.
+Generated: 설치 메뉴가 생성하는 머티리얼. 수동 조정한 머티리얼은 재설치로 덮어쓰지 않습니다.
+
+Unity 6.0 / 6.3 C# 컴파일 및 발생량의 독립 동작 테스트를 확인하는 구성입니다.
+셰이더는 Built-in / URP용으로 작성했습니다. HDRP는 지원 대상으로 검증하지 않았습니다.
+로컬 Unity 라이선스 연결 오류로 실제 에디터 임포트·물리·렌더링 검증은 완료하지 못했습니다.
+함께 제공하는 HTML은 디자인을 보기 위한 별도 시뮬레이션이며 Unity 캡처가 아닙니다.

@@ -454,6 +454,22 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 341fc2e91226cc747a53965fecbee5c6, type: 3}
+--- !u!4 &341288992 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5824115146233994768, guid: ff8da89033c36b64fbd79bd6bede338d, type: 3}
+  m_PrefabInstance: {fileID: 619329083}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &341288993 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 817749577522482837, guid: ff8da89033c36b64fbd79bd6bede338d, type: 3}
+  m_PrefabInstance: {fileID: 619329083}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf67046164a45c9c9e658b828b7831f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BoostSpeedLines.BoostSpeedLinesEffect
 --- !u!1 &519521774
 GameObject:
   m_ObjectHideFlags: 0
@@ -725,6 +741,67 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1001 &619329083
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1687131282}
+    m_Modifications:
+    - target: {fileID: 444986814419634225, guid: ff8da89033c36b64fbd79bd6bede338d, type: 3}
+      propertyPath: m_Name
+      value: BoostSpeedLines
+      objectReference: {fileID: 0}
+    - target: {fileID: 817749577522482837, guid: ff8da89033c36b64fbd79bd6bede338d, type: 3}
+      propertyPath: targetCamera
+      value: 
+      objectReference: {fileID: 1687131281}
+    - target: {fileID: 5824115146233994768, guid: ff8da89033c36b64fbd79bd6bede338d, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5824115146233994768, guid: ff8da89033c36b64fbd79bd6bede338d, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5824115146233994768, guid: ff8da89033c36b64fbd79bd6bede338d, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5824115146233994768, guid: ff8da89033c36b64fbd79bd6bede338d, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5824115146233994768, guid: ff8da89033c36b64fbd79bd6bede338d, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5824115146233994768, guid: ff8da89033c36b64fbd79bd6bede338d, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5824115146233994768, guid: ff8da89033c36b64fbd79bd6bede338d, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5824115146233994768, guid: ff8da89033c36b64fbd79bd6bede338d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5824115146233994768, guid: ff8da89033c36b64fbd79bd6bede338d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5824115146233994768, guid: ff8da89033c36b64fbd79bd6bede338d, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: ff8da89033c36b64fbd79bd6bede338d, type: 3}
 --- !u!1 &733088061
 GameObject:
   m_ObjectHideFlags: 0
@@ -5834,6 +5911,7 @@ MonoBehaviour:
   InScriptDrivenPause: 0
   FeedbacksList:
   - rid: 3718543424449675333
+  - rid: 6308107170824847424
   KeepPlayModeChanges: 0
   PerformanceMode: 0
   RestoreInitialValuesOnDisable: 0
@@ -5919,7 +5997,7 @@ MonoBehaviour:
           ButtonText: Automatic Shaker Setup
         Owner: {fileID: 1311754556}
         DebugActive: 0
-        Duration: 2
+        Duration: 3
         ResetShakerValuesAfterShake: 1
         ResetTargetValuesAfterShake: 1
         RelativeFieldOfView: 0
@@ -5967,6 +6045,104 @@ MonoBehaviour:
           m_RotationOrder: 4
         RemapFieldOfViewZero: 60
         RemapFieldOfViewOne: 80
+    - rid: 6308107170824847424
+      type: {class: MMF_Events, ns: MoreMountains.Feedbacks, asm: MoreMountains.Tools}
+      data:
+        Active: 1
+        UniqueID: -465777367
+        Label: Unity Events
+        OriginalLabel: Unity Events
+        ChannelMode: 0
+        Channel: 0
+        MMChannelDefinition: {fileID: 0}
+        Chance: 100
+        Timing:
+          TimescaleMode: 0
+          ExcludeFromHoldingPauses: 0
+          ContributeToTotalDuration: 1
+          InitialDelay: 0
+          CooldownDuration: 0
+          InterruptsOnStop: 1
+          NumberOfRepeats: 0
+          RepeatForever: 0
+          DelayBetweenRepeats: 1
+          PlayCount: 0
+          LimitPlayCount: 0
+          MaxPlayCount: 3
+          SetPlayCountToZeroOnReset: 0
+          MMFeedbacksDirectionCondition: 0
+          PlayDirection: 0
+          ConstantIntensity: 0
+          UseIntensityInterval: 0
+          IntensityIntervalMin: 0
+          IntensityIntervalMax: 0
+          Sequence: {fileID: 0}
+          TrackID: 0
+          Quantized: 0
+          TargetBPM: 120
+        AutomatedTargetAcquisition:
+          Mode: 0
+          ChildIndex: 0
+        RandomizeOutput: 0
+        RandomMultiplier: {x: 0.8, y: 1}
+        RandomizeDuration: 0
+        RandomDurationMultiplier: {x: 0.5, y: 2}
+        UseRange: 0
+        RangeDistance: 5
+        UseRangeFalloff: 0
+        RangeFalloff:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 1
+            value: 0
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+        RemapRangeFalloff: {x: 0, y: 1}
+        AutomaticShakerSetupButton:
+          ButtonText: 
+        Owner: {fileID: 1311754556}
+        DebugActive: 0
+        PlayEvents:
+          m_PersistentCalls:
+            m_Calls:
+            - m_Target: {fileID: 341288993}
+              m_TargetAssemblyTypeName: BoostSpeedLines.BoostSpeedLinesEffect, Assembly-CSharp
+              m_MethodName: PlayBoostForSeconds
+              m_Mode: 4
+              m_Arguments:
+                m_ObjectArgument: {fileID: 0}
+                m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+                m_IntArgument: 0
+                m_FloatArgument: 3
+                m_StringArgument: 
+                m_BoolArgument: 0
+              m_CallState: 2
+        StopEvents:
+          m_PersistentCalls:
+            m_Calls: []
+        InitializationEvents:
+          m_PersistentCalls:
+            m_Calls: []
+        ResetEvents:
+          m_PersistentCalls:
+            m_Calls: []
 --- !u!4 &1530099544 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7855340299685278829, guid: f4678d7b7914c8d42b6f0a84d4b944b7, type: 3}
@@ -6079,7 +6255,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 5, z: -3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 341288992}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 19, y: 0, z: 0}
 --- !u!114 &1687131283
