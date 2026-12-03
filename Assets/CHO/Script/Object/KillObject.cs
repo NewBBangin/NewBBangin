@@ -1,4 +1,7 @@
+using System;
+using System.Collections;
 using UnityEngine;
+using UnityEngine.ProBuilder.MeshOperations;
 
 
 public class KillObject : MonoBehaviour
@@ -12,6 +15,7 @@ public class KillObject : MonoBehaviour
         _rb = GetComponent<Rigidbody>();
         _breakable = GetComponent<BreakableObject>();
     }
+
 
     private void OnCollisionEnter(Collision collision)
     {
@@ -31,13 +35,27 @@ public class KillObject : MonoBehaviour
         if (_breakable && _breakable.IsGrinding) return;
         
         if (!collision.gameObject.CompareTag("Car")) return;
-
+        
         Vector3 direction = transform.position - collision.transform.position;
 
-        direction.y += 0.5f;
+        direction.Normalize();
+        direction *= 1.6f;
+        direction.y = 1;
         
-        _rb.AddForce(direction.normalized * force, ForceMode.Impulse);
+        _rb.AddForce(direction * force, ForceMode.Impulse);
+        
+        ComboSystem.Instance.ComboUp();
+
+        StartCoroutine(Fall());
     }
+
+    private IEnumerator Fall()
+    {
+        yield return new WaitForSeconds(1f);
+
+        _rb.linearVelocity += Vector3.down * force;
+    }
+    
 
     private void DistroyCollision(Collision collision)
     {
