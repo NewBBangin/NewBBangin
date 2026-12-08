@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class NodeManager : MonoBehaviour
 {
@@ -13,7 +15,8 @@ public class NodeManager : MonoBehaviour
    private HashSet<string> _bought = new();
    public string[,] LayoutGrid => _layoutGrid;
    public Dictionary<string, NodeData> Nodes => _nodeDict;
-   public int coins = 100;
+   public int Coin { get; private set; } = 100;
+   [SerializeField]private TextMeshProUGUI moneyText;
    public event Action OnChanged;
 
    private readonly Dictionary<string, Vector2Int> _dirOffset = new()
@@ -40,15 +43,27 @@ public class NodeManager : MonoBehaviour
       ParseLayout();
       ParseNodes();
       BuildLinks();
+      TextUpdate();
+   }
+
+   public void AddMoney(int amount)
+   {
+      Coin += amount;
+   }
+
+   private void TextUpdate()
+   {
+      moneyText.SetText($"{Coin}원");
    }
 
    public bool TryBuy(string id)
    {
       if(!CanBuy(id)) return false;
-      coins -= _nodeDict[id].price;
+      Coin -= _nodeDict[id].price;
+      TextUpdate();
       _bought.Add(id);
-      Debug.Log($"현재 속도 증가량: {GetAddBonus(UpgradeTarget.MaxSpeed)}");
-      Debug.Log(id +$"노드를{_nodeDict[id].price}가격에 구매하였습니다 남은 코인 {coins}");
+      
+      Debug.Log(id +$"노드를{_nodeDict[id].price}가격에 구매하였습니다 남은 코인 {Coin}");
       OnChanged?.Invoke();
       return true;
    }
@@ -82,7 +97,7 @@ public class NodeManager : MonoBehaviour
       if (IsBought(id)) return false;
       if (!IsUnlock(id)) return false;
       NodeData node = _nodeDict[id];
-      if(node.price > coins) return false;
+      if(node.price > Coin) return false;
       return true;
    }
 
@@ -151,15 +166,16 @@ public class NodeManager : MonoBehaviour
          data.target = Enum.Parse<UpgradeTarget>(cell[5].Trim());
          data.method = Enum.Parse<UpgradeMethod>(cell[6].Trim());
          data.value = float.Parse(cell[7].Trim(),System.Globalization.CultureInfo.InvariantCulture);
+         if (cell.Length > 8 && !string.IsNullOrWhiteSpace(cell[8]) &&
+             (!Enum.TryParse(cell[8].Trim(), true, out data.branch) || !Enum.IsDefined(typeof(NodeBranch), data.branch)))
+         {
+            Debug.LogWarning($"노드 {data.id}의 계열을 확인해주세요: {cell[8]}", this);
+            data.branch = NodeBranch.None;
+         }
          Debug.Log($" 아이디 {data.id}: 타겟 {data.target} 메소드 {data.method} 값 {data.value}");
          
 
-         if (cell.Length > 4)
-            data.directions = cell[4].Split(' ', StringSplitOptions.RemoveEmptyEntries);
-         else
-         {
-            data.directions = new string[0];
-         }
+         data.directions = cell[4].Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
          _nodeDict.Add(data.id, data);
       }
@@ -169,6 +185,12 @@ public class NodeManager : MonoBehaviour
    {
       int rowCount = _layoutGrid.GetLength(0);
       int colCount = _layoutGrid.GetLength(1);
+
+      foreach (NodeData node in _nodeDict.Values)
+      {
+         node.parents.Clear();
+         node.children.Clear();
+      }
 
       for (int r = 0; r < rowCount; r++)
       {
@@ -189,12 +211,23 @@ public class NodeManager : MonoBehaviour
       {
          foreach (string dir in node.directions)
          {
-            if (!_dirOffset.ContainsKey(dir))
+            // @ID는 현재 칸에서 임의의 위치에 있는 자식으로 직접 연결
+            if (dir.StartsWith("@", StringComparison.Ordinal))
             {
+               string childId = dir.Substring(1);
+               if (childId == node.id || !_nodeDict.ContainsKey(childId))
+                  Debug.LogWarning($"노드 {node.id}의 자식 ID를 확인해주세요: {dir}", this);
+               else
+                  AddLink(node, childId);
                continue;
             }
 
-            Vector2Int offset = _dirOffset[dir];
+            if (!TryGetDirectionOffset(dir, out Vector2Int offset))
+            {
+               Debug.LogWarning($"노드 {node.id}의 연결방향을 확인해주세요: {dir}", this);
+               continue;
+            }
+
             int targetRow = node.row + offset.x;
             int targetCol = node.col + offset.y;
 
@@ -209,8 +242,7 @@ public class NodeManager : MonoBehaviour
                continue;
             }
 
-            node.children.Add(targetId);
-            _nodeDict[targetId].parents.Add(node.id);
+            AddLink(node, targetId);
          }
       }
 
@@ -223,13 +255,49 @@ public class NodeManager : MonoBehaviour
   
    }
 
+   // U, DR 등은 한 칸, U2, DR3 등은 해당 방향으로 지정한 칸 수만큼 이동
+   private bool TryGetDirectionOffset(string token, out Vector2Int offset)
+   {
+      if (_dirOffset.TryGetValue(token, out offset)) return true;
+
+      int directionLength = token.Length;
+      while (directionLength > 0 && char.IsDigit(token[directionLength - 1]))
+         directionLength--;
+
+      if (directionLength == token.Length ||
+          !_dirOffset.TryGetValue(token.Substring(0, directionLength), out Vector2Int step) ||
+          !int.TryParse(token.Substring(directionLength), out int distance) ||
+          distance <= 0 || distance >= Math.Max(_layoutGrid.GetLength(0), _layoutGrid.GetLength(1)))
+         return false;
+
+      offset = step * distance;
+      return true;
+   }
+
+   private void AddLink(NodeData parent, string childId)
+   {
+      if (parent.children.Contains(childId)) return;
+      parent.children.Add(childId);
+      _nodeDict[childId].parents.Add(parent.id);
+   }
+
    public float GetAddBonus(UpgradeTarget target)
+   {
+      return SumBonuses(target, UpgradeMethod.Add);
+   }
+
+   public float GetPercentBonus(UpgradeTarget target)
+   {
+      return SumBonuses(target, UpgradeMethod.AddPercent);
+   }
+
+   private float SumBonuses(UpgradeTarget target, UpgradeMethod method)
    {
       float total = 0f;
       foreach (var id in _bought)
       {
          NodeData data =  _nodeDict[id];
-         if (data.target == target && data.method == UpgradeMethod.Add)
+         if (data.target == target && data.method == method)
          {
             total += data.value;
          }
@@ -257,7 +325,8 @@ public class NodeManager : MonoBehaviour
    
    public float CalculateStat(UpgradeTarget target, float baseValue)
    {
-      return (baseValue + GetAddBonus(target)) * GetMultiplier(target);
+      float percentFactor = 1f + GetPercentBonus(target) * 0.01f;
+      return (baseValue + GetAddBonus(target)) * percentFactor * GetMultiplier(target);
    }
 
    public bool IsUpgradeUnlocked(UpgradeTarget target)

@@ -43,6 +43,34 @@ public class SkillNodeUI : MonoBehaviour,
     private bool _wasGlowing;
 
     private Color _baseColor;
+    private CanvasGroup _openingGroup;
+    private float _restingAlpha;
+    private bool _restingRaycasts;
+
+    public void BeginOpening()
+    {
+        transform.DOKill();
+        background.DOKill();
+        background.color = _baseColor;
+        if (_openingGroup == null && !TryGetComponent(out _openingGroup))
+            _openingGroup = gameObject.AddComponent<CanvasGroup>();
+        _restingAlpha = _openingGroup.alpha;
+        _restingRaycasts = _openingGroup.blocksRaycasts;
+        _openingGroup.blocksRaycasts = false;
+        SetOpeningProgress(0f);
+    }
+
+    public void SetOpeningProgress(float progress)
+    {
+        _openingGroup.alpha = _restingAlpha * progress;
+        transform.localScale = Vector3.one * Mathf.Lerp(0.7f, 1f, progress);
+    }
+
+    public void EndOpening()
+    {
+        SetOpeningProgress(1f);
+        _openingGroup.blocksRaycasts = _restingRaycasts;
+    }
 
     public void Setup(NodeData data)
     {
@@ -102,7 +130,8 @@ public class SkillNodeUI : MonoBehaviour,
         );
     }
 
-    public void ApplyState(bool bought, bool unlocked, bool canBuy)
+    public void ApplyState(bool bought, bool unlocked, bool canBuy, Color? branchColor = null,
+        bool animateChanges = true)
     {
         bool visible = bought || unlocked;
         bool glowing = visible && !bought && canBuy;
@@ -124,7 +153,15 @@ public class SkillNodeUI : MonoBehaviour,
 
         if (!visible) return;
 
-        if (bought)
+        if (branchColor is Color color)
+        {
+            float strength = bought ? 0.92f : (canBuy ? 0.72f : 0.37f);
+            _baseColor = Color.Lerp(new Color32(17, 24, 33, 255), color, strength);
+            Color linear = _baseColor.linear;
+            float luminance = 0.2126f * linear.r + 0.7152f * linear.g + 0.0722f * linear.b;
+            label.color = luminance > 0.18f ? Color.black : Color.white;
+        }
+        else if (bought)
         {
             _baseColor = purchasedColor;
             label.color = new Color(0.75f, 0.58f, 0.32f, 1f);
@@ -138,11 +175,11 @@ public class SkillNodeUI : MonoBehaviour,
                 : new Color(0.3f, 0.3f, 0.3f, 1f);
         }
 
-        if (justBought)
+        if (animateChanges && justBought)
         {
             PlayPunch();
         }
-        else if (justShown)
+        else if (animateChanges && justShown)
         {
             PlayPopIn();
         }

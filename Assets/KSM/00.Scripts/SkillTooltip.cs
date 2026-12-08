@@ -51,7 +51,7 @@ public class SkillTooltip : MonoBehaviour
         var m = NodeManager.Instance;
         bool bought = m.IsBought(data.id);
         bool unlocked = m.IsUnlock(data.id);
-        int lack = data.price - m.coins;
+        int lack = data.price - m.Coin;
 
         titleText.text = data.name;
         effectText.text = data.effect;
