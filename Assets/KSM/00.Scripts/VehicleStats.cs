@@ -37,15 +37,22 @@ namespace KSM._00.Scripts
         {
             if (NodeManager.Instance == null) return;
 
-            MaxSpeed = NodeManager.Instance.CalculateStat(UpgradeTarget.MaxSpeed, baseSpeed);
+            MaxSpeed = GetStat(UpgradeTarget.MaxSpeed, baseSpeed);
 
-            MaxHP = NodeManager.Instance.CalculateStat(UpgradeTarget.MaxHp, baseMaxHP);
-            MaxFortune = NodeManager.Instance.CalculateStat(UpgradeTarget.Fortune, basefortune);
-            MaxEnginAmount = NodeManager.Instance.CalculateStat(UpgradeTarget.EnginAmount, baseMaxEnginAmount);
+            MaxHP = GetStat(UpgradeTarget.MaxHp, baseMaxHP);
+            MaxFortune = GetStat(UpgradeTarget.Fortune, basefortune);
+            MaxEnginAmount = GetStat(UpgradeTarget.EnginAmount, baseMaxEnginAmount);
             
 
             Debug.Log(
                 $"최종 능력치 — 최고 속도: {MaxSpeed}, 최대 체력: {MaxHP}, 최대 엔진{MaxEnginAmount}, 최대행운{MaxFortune}", this);
+        }
+
+        // 소비 쪽의 원래 기본값에서 매번 계산하여 구매할 때마다 효과가 중복되는 것을 방지한다.
+        public float GetStat(UpgradeTarget target, float baseValue)
+        {
+            NodeManager manager = NodeManager.Instance;
+            return manager == null ? baseValue : manager.CalculateStat(target, baseValue);
         }
 
         public bool IsSkillUnlocked(UpgradeTarget target)

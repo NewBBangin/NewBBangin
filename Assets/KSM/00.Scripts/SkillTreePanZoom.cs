@@ -14,6 +14,12 @@ namespace KSM._00.Scripts
         public float minZoom = 0.5f;  
         public float maxZoom = 1.5f;
         private Vector2 centerPos;
+        private Bounds treeBounds;
+
+        public void SetTreeBounds(Bounds bounds)
+        {
+            treeBounds = bounds;
+        }
 
         private void Awake()
         {
@@ -30,7 +36,7 @@ namespace KSM._00.Scripts
 
         private void Update()
         {
-            if (Keyboard.current.tKey.wasPressedThisFrame)
+            if (Keyboard.current?.tKey.wasPressedThisFrame == true)
             {
                 content.anchoredPosition = -centerPos * content.localScale.x;
             }
@@ -44,10 +50,19 @@ namespace KSM._00.Scripts
 
         public void OnScroll(PointerEventData eventData)
         {
-            float nowScale = content.localScale.x;
-            float newSclae = nowScale +(eventData.scrollDelta.y * zoomPower);
-            newSclae = Mathf.Clamp(newSclae, minZoom, maxZoom);
-            content.localScale = Vector3.one * newSclae; 
+            Vector2 viewSize = ((RectTransform)transform).rect.size;
+            float minimum = minZoom;
+            if (treeBounds.size.x > 0f && treeBounds.size.y > 0f && viewSize.x > 0f && viewSize.y > 0f)
+            {
+                // 가장 바깥 노드까지 들어오게 화면 가장자리에 5%씩 여백을 둔다.
+                float fitScale = 0.9f * Mathf.Min(viewSize.x / treeBounds.size.x, viewSize.y / treeBounds.size.y);
+                minimum = Mathf.Min(minZoom, fitScale);
+            }
+
+            float scale = Mathf.Clamp(content.localScale.x + eventData.scrollDelta.y * zoomPower, minimum, maxZoom);
+            content.localScale = Vector3.one * scale;
+            if (eventData.scrollDelta.y < 0f && minimum < minZoom && scale == minimum)
+                content.anchoredPosition = -(Vector2)treeBounds.center * scale;
         }
     }
 }
