@@ -4,17 +4,22 @@ using UnityEngine;
 internal sealed class ChunkVariantPool
 {
     private readonly IReadOnlyList<GameObject> prefabs;
-    private readonly Queue<Chunk>[] available;
-    private readonly Dictionary<Chunk, int> owners = new();
-    private readonly Transform poolRoot;
-    private readonly Transform storage;
+    private readonly Queue<Chunk>[]            available;
+    private readonly Dictionary<Chunk, int>    owners = new();
+    private readonly Transform                 poolRoot;
+    private readonly Transform                 storage;
 
     public ChunkVariantPool(IReadOnlyList<GameObject> prefabs, Transform poolRoot)
     {
-        this.prefabs = prefabs;
+        this.prefabs  = prefabs;
         this.poolRoot = poolRoot;
+        
         available = new Queue<Chunk>[prefabs.Count];
-        for (int i = 0; i < available.Length; i++) available[i] = new Queue<Chunk>();
+        
+        for (int i = 0; i < available.Length; i++)
+        {
+            available[i] = new Queue<Chunk>();
+        }
 
         storage = new GameObject("Available").transform;
         storage.SetParent(poolRoot, false);
@@ -27,9 +32,15 @@ internal sealed class ChunkVariantPool
         {
             int type = i % prefabs.Count;
             Chunk chunk = Create(type);
-            if (chunk == null) return false;
+            
+            if (chunk == null)
+            {
+                return false;
+            }
+            
             available[type].Enqueue(chunk);
         }
+        
         return true;
     }
 
@@ -52,12 +63,18 @@ internal sealed class ChunkVariantPool
         GameObject instance = Object.Instantiate(prefabs[type], storage);
         instance.SetActive(false);
         instance.transform.localPosition = Vector3.zero;
-        if (!instance.TryGetComponent(out Chunk chunk)) chunk = instance.AddComponent<Chunk>();
+        
+        if (!instance.TryGetComponent(out Chunk chunk))
+        {
+            chunk = instance.AddComponent<Chunk>();
+        }
+        
         if (!chunk.InitializeChunk())
         {
             Object.Destroy(instance);
             return null;
         }
+        
         owners.Add(chunk, type);
         return chunk;
     }
