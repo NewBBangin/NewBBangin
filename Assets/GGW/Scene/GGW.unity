@@ -10111,10 +10111,12 @@ MonoBehaviour:
   movement: {fileID: 686299733}
   maxRoll: 7.37
   maxYaw: 25
+  maxPitch: 2.5
   leadAmount: 0.407
   frequency: 2.5
   damping: 0.891
   counterKick: 60
+  impactPitchKick: 40
 --- !u!1 &517732096
 GameObject:
   m_ObjectHideFlags: 0
@@ -20042,7 +20044,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CarMovement
   rigid: {fileID: 903128364}
   maxSpeed: 30
+  maxSpeedCap: 120
   acceleration: 20
+  deceleration: 30
+  brake: 40
+  coastDecel: 3
   impactResist: 0
   minSpeed: 0
   sideSpeed: 35
@@ -20053,6 +20059,8 @@ MonoBehaviour:
   useRoadLimit: 0
   roadCenterX: 0
   roadHalfWidth: 8
+  currentSpeed: 0
+  speedMultiplier: 1
 --- !u!4 &686299734
 Transform:
   m_ObjectHideFlags: 0
