@@ -16,7 +16,7 @@ public class KillObject : MonoBehaviour
     private void OnCollisionEnter(Collision collision)
     {
         float currentSpeed = CarMovement.instance.CurrentSpeed;
-        if (currentSpeed > 70)
+        if (currentSpeed > 40)
         {
             DistroyCollision(collision);
         }
