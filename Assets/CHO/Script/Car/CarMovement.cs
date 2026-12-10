@@ -28,11 +28,8 @@ public class CarMovement : MonoBehaviour
     public float CurrentSpeed => currentSpeed;
     public float ForwardAccel => forwardAccel;
     public float Acceleration => Stats.Acceleration;
-    public float MaxSpeed => Stats.MaxSpeed;//업그레이드 포함 최고속도
-    public float TopSpeed => Stats.MaxSpeed;
+    public float TopSpeed => Stats.MaxSpeed;//업그레이드 포함 최고속도
     public float MinSpeed => Move.minSpeed;
-    public float MaxSpeedCap => Move.maxSpeedCap;
-    public float CruiseSpeed => Mathf.Lerp(MinSpeed, TopSpeed, Move.cruiseRatio);//아무것도 안 누를 때 머무는 속도
     public float InputX => inputX;
     public float SideRatio
     {
@@ -78,8 +75,6 @@ public class CarMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
-        Debug.Log(currentSpeed);
-        
         float dt = Time.fixedDeltaTime;
 
         UpdateForward(dt);
@@ -176,11 +171,6 @@ public class CarMovement : MonoBehaviour
         float before = currentSpeed;
         currentSpeed = Mathf.Max(MinSpeed, currentSpeed - value * (1f - Stats.ImpactResist));
         OnImpact?.Invoke(before - currentSpeed);
-    }
-
-    public void UpSpeed(float value)
-    {
-        currentSpeed += value;
     }
 
     //부스터 시작: 지금 속도에서 speed까지 rampTime초 만에 올라가고, StopBoost 전까지 유지
