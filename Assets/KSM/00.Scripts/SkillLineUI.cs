@@ -1,3 +1,4 @@
+using DG.Tweening;
 using UnityEngine.UI;
 
 namespace KSM._00.Scripts
@@ -7,6 +8,7 @@ namespace KSM._00.Scripts
         public string fromId;
         public string toId;
         public Image image;
-        public bool wasVisible;
+        public bool wasChildUnlocked;
+        public Tween fillTween;
     }
 }

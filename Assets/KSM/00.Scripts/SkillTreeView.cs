@@ -22,6 +22,10 @@ public class SkillTreeView : MonoBehaviour
     [Tooltip("창을 연 순간부터 마지막 연결선과 노드가 완전히 나타날 때까지의 시간입니다. 0이면 즉시 표시합니다.")]
     [SerializeField, Min(0f)] private float openingRevealDuration = 0.75f;
 
+    [Header("구매 연결선 연출")]
+    [Tooltip("구매한 노드에서 새로 해금된 자식 노드까지 선이 차오르는 시간(초)입니다.")]
+    [SerializeField, Min(0f)] private float purchaseLineDuration = 0.45f;
+
     [Header("계열 색상")]
     [SerializeField] private Color startColor = new Color32(249, 245, 233, 255);
     [SerializeField] private Color speedColor = new Color32(243, 198, 109, 255);
@@ -179,7 +183,8 @@ public class SkillTreeView : MonoBehaviour
                 {
                     fromId = parent.id,
                     toId = childId,
-                    image = lineImage
+                    image = lineImage,
+                    wasChildUnlocked = NodeManager.Instance.IsUnlock(childId)
                 };
                 _lineUIs.Add(line);
             }
@@ -239,16 +244,21 @@ public class SkillTreeView : MonoBehaviour
             bool parentVisible = _nodeUIs[line.fromId].gameObject.activeSelf;
             bool childVisible = _nodeUIs[line.toId].gameObject.activeSelf;
             bool visible = parentVisible && childVisible;
-            bool justShown = visible && !line.wasVisible;
-            line.wasVisible = visible;
+            bool parentBought = manager.IsBought(line.fromId);
+            bool childBought = manager.IsBought(line.toId);
+            bool childUnlocked = manager.IsUnlock(line.toId);
+            bool childJustUnlocked = childUnlocked && !line.wasChildUnlocked;
+            line.wasChildUnlocked = childUnlocked;
 
             Image image = line.image;
             image.gameObject.SetActive(visible);
             if (!visible)
+            {
+                image.DOKill();
                 continue;
+            }
 
-            bool parentBought = manager.IsBought(line.fromId);
-            bool highlighted = parentBought && (manager.IsBought(line.toId) || manager.IsUnlock(line.toId));
+            bool highlighted = parentBought && (childBought || childUnlocked);
             Color targetColor = highlighted
                 ? new Color(1f, 0.65f, 0.2f, 1f)
                 : new Color(0.25f, 0.22f, 0.18f, 1f);
@@ -261,29 +271,48 @@ public class SkillTreeView : MonoBehaviour
                 targetColor = Color.Lerp(darkColor, branchColor.Value, colorStrength);
             }
 
-            image.DOKill();
             if (!animateChanges)
             {
+                image.DOKill();
                 image.color = targetColor;
                 image.fillAmount = 1f;
             }
-            else if (justShown)
+            else if (parentBought && childJustUnlocked && !childBought && line.fillTween == null)
             {
-                image.color = targetColor;
-                image.fillAmount = 0f;
-                image.DOFillAmount(1f, 0.25f)
-                    .SetEase(Ease.OutQuad)
-                    .SetUpdate(true)
-                    .SetLink(image.gameObject);
+                FillLine(line, targetColor, purchaseLineDuration);
             }
-            else
+            else if (line.fillTween == null)
             {
+                image.DOKill();
                 image.fillAmount = 1f;
                 image.DOColor(targetColor, 0.2f)
                     .SetUpdate(true)
                     .SetLink(image.gameObject);
             }
+            else
+            {
+                image.color = targetColor;
+            }
         }
+    }
+
+    private void FillLine(SkillLineUI line, Color color, float duration)
+    {
+        Image image = line.image;
+        image.DOKill();
+        image.color = color;
+        if (duration <= 0f)
+        {
+            image.fillAmount = 1f;
+            return;
+        }
+
+        image.fillAmount = 0f;
+        line.fillTween = image.DOFillAmount(1f, duration)
+            .SetEase(Ease.OutQuad)
+            .SetUpdate(true)
+            .SetLink(image.gameObject)
+            .OnKill(() => line.fillTween = null);
     }
 
     private Color? GetBranchColor(NodeBranch branch)
@@ -469,7 +498,7 @@ public class SkillTreeView : MonoBehaviour
         {
             _refreshAfterOpening = false;
             if (NodeManager.Instance != null)
-                RefreshState(false);
+                RefreshState(isActiveAndEnabled && a.activeInHierarchy);
         }
     }
 }

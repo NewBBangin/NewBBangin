@@ -38,8 +38,11 @@ public class NodeManager : MonoBehaviour
             Destroy(gameObject);
             return;
         }
-
-        Instance = this;
+        else
+        {
+            Instance = this;  
+        }
+        
         ParseLayout();
         ParseNodes();
         BuildLinks();
