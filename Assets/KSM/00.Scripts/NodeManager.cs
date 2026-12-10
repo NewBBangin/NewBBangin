@@ -1,285 +1,406 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using TMPro;
 using UnityEngine;
 
 public class NodeManager : MonoBehaviour
 {
-   public static NodeManager Instance;
-   public TextAsset layoutCsv;
-   public TextAsset nodesCsv;
-   private string[,] _layoutGrid;
-   private Dictionary<string, NodeData> _nodeDict = new();
+    public static NodeManager Instance;
+    public TextAsset layoutCsv;
+    public TextAsset nodesCsv;
+    [SerializeField] private TextMeshProUGUI moneyText;
 
-   private HashSet<string> _bought = new();
-   public string[,] LayoutGrid => _layoutGrid;
-   public Dictionary<string, NodeData> Nodes => _nodeDict;
-   public int coins = 100;
-   public event Action OnChanged;
+    private string[,] _layoutGrid;
+    private readonly Dictionary<string, NodeData> _nodeDict = new();
+    private readonly HashSet<string> _bought = new();
+    private readonly Dictionary<string, Vector2Int> _dirOffset = new()
+    {
+        { "U",  new Vector2Int(-1,  0) },
+        { "D",  new Vector2Int( 1,  0) },
+        { "L",  new Vector2Int( 0, -1) },
+        { "R",  new Vector2Int( 0,  1) },
+        { "UL", new Vector2Int(-1, -1) },
+        { "UR", new Vector2Int(-1,  1) },
+        { "DL", new Vector2Int( 1, -1) },
+        { "DR", new Vector2Int( 1,  1) }
+    };
 
-   private readonly Dictionary<string, Vector2Int> _dirOffset = new()
-   {
-      { "U",  new Vector2Int(-1,  0) },
-      { "D",  new Vector2Int( 1,  0) },
-      { "L",  new Vector2Int( 0, -1) },
-      { "R",  new Vector2Int( 0,  1) },
-      { "UL", new Vector2Int(-1, -1) },
-      { "UR", new Vector2Int(-1,  1) },
-      { "DL", new Vector2Int( 1, -1) },
-      { "DR", new Vector2Int( 1,  1) },
-   };
+    public string[,] LayoutGrid => _layoutGrid;
+    public Dictionary<string, NodeData> Nodes => _nodeDict;
+    public int Coin { get; private set; } = 100;
+    public event Action OnChanged;
 
-   private void Awake()
-   {
-      if (Instance == null)
-         Instance = this;
-      else
-      {
-         Destroy(gameObject);
-         return;
-      }
-      ParseLayout();
-      ParseNodes();
-      BuildLinks();
-   }
+    private void Awake()
+    {
+        if (Instance != null)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        else
+        {
+            Instance = this;  
+        }
+        
+        ParseLayout();
+        ParseNodes();
+        BuildLinks();
+        TextUpdate();
+    }
 
-   public bool TryBuy(string id)
-   {
-      if(!CanBuy(id)) return false;
-      coins -= _nodeDict[id].price;
-      _bought.Add(id);
-      Debug.Log($"현재 속도 증가량: {GetAddBonus(UpgradeTarget.MaxSpeed)}");
-      Debug.Log(id +$"노드를{_nodeDict[id].price}가격에 구매하였습니다 남은 코인 {coins}");
-      OnChanged?.Invoke();
-      return true;
-   }
+    private List<string> SplitLines(string text)
+    {
+        List<string> lines = new();
+        string[] rawLines = text.Split('\n');
+        foreach (string rawLine in rawLines)
+        {
+            string line = rawLine.Trim('\r');
+            if (!string.IsNullOrWhiteSpace(line))
+            {
+                lines.Add(line);
+            }
+        }
+        return lines;
+    }
 
-   public bool IsBought(string id)
-   {
-      return _bought.Contains(id);
-   }
+    public void ParseLayout()
+    {
+        List<string> lines = SplitLines(layoutCsv.text);
+        int rowCount = lines.Count;
+        int columnCount = 0;
+        string[][] rows = new string[rowCount][];
 
-   public bool IsUnlock(string id)
-   {
-      if(!_nodeDict.ContainsKey(id))   return false;
-      NodeData node = _nodeDict[id];
-      if (node.parents.Count == 0) return true;
-      foreach (var a in node.parents)
-      {
-         if (IsBought(a))
-         {
-            return true;
-         }
-      }
+        for (int row = 0; row < rowCount; row++)
+        {
+            rows[row] = lines[row].Split(',');
+            columnCount = Math.Max(columnCount, rows[row].Length);
+        }
 
-      return false;
+        _layoutGrid = new string[rowCount, columnCount];
+        for (int row = 0; row < rowCount; row++)
+        {
+            string[] cells = rows[row];
+            for (int column = 0; column < columnCount; column++)
+            {
+                string id = "";
+                if (column < cells.Length)
+                {
+                    id = cells[column].Trim();
+                }
+                _layoutGrid[row, column] = id;
 
+                if (id != "")
+                {
+                    Debug.Log($"[{row},{column}] = {id}");
+                }
+            }
+        }
+    }
 
-   }
+    public void ParseNodes()
+    {
+        List<string> lines = SplitLines(nodesCsv.text);
+        for (int row = 1; row < lines.Count; row++)
+        {
+            string[] cells = lines[row].Split(',');
+            NodeData node = ReadNode(cells);
+            _nodeDict.Add(node.id, node);
+        }
+    }
 
-   public bool CanBuy(string id)
-   {
-      if (!_nodeDict.ContainsKey(id)) return false;
-      if (IsBought(id)) return false;
-      if (!IsUnlock(id)) return false;
-      NodeData node = _nodeDict[id];
-      if(node.price > coins) return false;
-      return true;
-   }
+    private NodeData ReadNode(string[] cells)
+    {
+        NodeData node = new();
+        node.id = cells[0].Trim();
+        node.name = cells[1].Trim();
+        node.price = int.Parse(cells[2].Trim());
+        node.effect = cells[3].Trim();
+        node.target = Enum.Parse<UpgradeTarget>(cells[5].Trim());
+        node.method = Enum.Parse<UpgradeMethod>(cells[6].Trim());
+        node.value = float.Parse(cells[7].Trim(), CultureInfo.InvariantCulture);
 
-
-   private List<string> SplitLines(string text)
-   {
-      string[] rawLines = text.Split('\n');
-      List<string> lines = new();
-
-      foreach (string raw in rawLines)
-      {
-         string clean = raw.Trim('\r');
-         if (string.IsNullOrWhiteSpace(clean)) continue;
-         lines.Add(clean);
-      }
-      return lines;
-   }
-
-   public void ParseLayout()
-   {
-      List<string> lines = SplitLines(layoutCsv.text);
-      int rowCount = lines.Count;
-      int colCount = 0;
-
-      foreach (string line in lines)
-      {
-         int count = line.Split(',').Length;
-         if (count > colCount)
-         {
-            colCount = count;
-         }
-      }
-
-      _layoutGrid = new string[rowCount, colCount];
-      for (int r = 0; r < rowCount; r++)
-      {
-         string[] cells = lines[r].Split(',');
-         for (int c = 0; c < colCount; c++)
-         {
-            if (c < cells.Length)
-               _layoutGrid[r, c] = cells[c].Trim();
+        if (cells.Length > 8 && !string.IsNullOrWhiteSpace(cells[8]))
+        {
+            string branchText = cells[8];
+            bool parsed = Enum.TryParse(branchText.Trim(), true, out NodeBranch branch);
+            if (parsed && Enum.IsDefined(typeof(NodeBranch), branch))
+            {
+                node.branch = branch;
+            }
             else
             {
-               _layoutGrid[r, c] = "";
+                Debug.LogWarning($"노드 {node.id}의 계열을 확인해주세요: {branchText}", this);
+                node.branch = NodeBranch.None;
             }
+        }
 
-            if (_layoutGrid[r, c] != "")
+        Debug.Log($" 아이디 {node.id}: 타겟 {node.target} 메소드 {node.method} 값 {node.value}");
+        node.directions = cells[4].Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return node;
+    }
+
+    public void BuildLinks()
+    {
+        int rowCount = _layoutGrid.GetLength(0);
+        int columnCount = _layoutGrid.GetLength(1);
+
+        foreach (NodeData node in _nodeDict.Values)
+        {
+            node.parents.Clear();
+            node.children.Clear();
+        }
+
+        SetNodePositions(rowCount, columnCount);
+        foreach (NodeData node in _nodeDict.Values)
+        {
+            foreach (string direction in node.directions)
             {
-               Debug.Log($"[{r},{c}] = {_layoutGrid[r, c]}");
+                if (direction.StartsWith("@", StringComparison.Ordinal))
+                {
+                    LinkById(node, direction);
+                }
+                else
+                {
+                    LinkByDirection(node, direction, rowCount, columnCount);
+                }
             }
-         }
-      }
-   }
-   public void ParseNodes()
-   {
-      List<string> lines = SplitLines(nodesCsv.text);
+        }
 
-      for (int i = 1; i < lines.Count; i++)   
-      {
-         string[] cell = lines[i].Split(',');
-         NodeData data = new();
-         data.id = cell[0].Trim();
-         data.name = cell[1].Trim();
-         data.price = int.Parse(cell[2].Trim());
-         data.effect = cell[3].Trim();
-         data.target = Enum.Parse<UpgradeTarget>(cell[5].Trim());
-         data.method = Enum.Parse<UpgradeMethod>(cell[6].Trim());
-         data.value = float.Parse(cell[7].Trim(),System.Globalization.CultureInfo.InvariantCulture);
-         Debug.Log($" 아이디 {data.id}: 타겟 {data.target} 메소드 {data.method} 값 {data.value}");
-         
+        foreach (NodeData node in _nodeDict.Values)
+        {
+            string start = node.parents.Count == 0 ? " ← 시작 노드" : "";
+            Debug.Log($"{node.id} 사면 열림: [{string.Join(", ", node.children)}]{start}");
+        }
+    }
 
-         if (cell.Length > 4)
-            data.directions = cell[4].Split(' ', StringSplitOptions.RemoveEmptyEntries);
-         else
-         {
-            data.directions = new string[0];
-         }
-
-         _nodeDict.Add(data.id, data);
-      }
-   }
-
-   public void BuildLinks()
-   {
-      int rowCount = _layoutGrid.GetLength(0);
-      int colCount = _layoutGrid.GetLength(1);
-
-      for (int r = 0; r < rowCount; r++)
-      {
-         for (int c = 0; c < colCount; c++)
-         {
-            string id = _layoutGrid[r, c];
-            if (!_nodeDict.ContainsKey(id))
+    private void SetNodePositions(int rowCount, int columnCount)
+    {
+        for (int row = 0; row < rowCount; row++)
+        {
+            for (int column = 0; column < columnCount; column++)
             {
-               continue;
+                string id = _layoutGrid[row, column];
+                if (_nodeDict.TryGetValue(id, out NodeData node))
+                {
+                    node.row = row;
+                    node.col = column;
+                }
             }
+        }
+    }
 
-            _nodeDict[id].row = r;
-            _nodeDict[id].col = c;
-         }
-      }
+    private void LinkById(NodeData parent, string direction)
+    {
+        string childId = direction.Substring(1);
+        if (childId == parent.id || !_nodeDict.ContainsKey(childId))
+        {
+            Debug.LogWarning($"노드 {parent.id}의 자식 ID를 확인해주세요: {direction}", this);
+            return;
+        }
 
-      foreach (NodeData node in _nodeDict.Values)
-      {
-         foreach (string dir in node.directions)
-         {
-            if (!_dirOffset.ContainsKey(dir))
-            {
-               continue;
-            }
+        AddLink(parent, childId);
+    }
 
-            Vector2Int offset = _dirOffset[dir];
-            int targetRow = node.row + offset.x;
-            int targetCol = node.col + offset.y;
+    private void LinkByDirection(NodeData parent, string direction, int rowCount, int columnCount)
+    {
+        if (!TryGetDirectionOffset(direction, out Vector2Int offset))
+        {
+            Debug.LogWarning($"노드 {parent.id}의 연결방향을 확인해주세요: {direction}", this);
+            return;
+        }
 
-            if (targetRow < 0 || targetRow >= rowCount || targetCol < 0 || targetCol >= colCount)
-            {
-               continue;
-            }
+        int childRow = parent.row + offset.x;
+        int childColumn = parent.col + offset.y;
+        if (childRow < 0 || childRow >= rowCount || childColumn < 0 || childColumn >= columnCount)
+        {
+            return;
+        }
 
-            string targetId = _layoutGrid[targetRow, targetCol];
-            if (targetId == "" || !_nodeDict.ContainsKey(targetId))
-            {
-               continue;
-            }
+        string childId = _layoutGrid[childRow, childColumn];
+        if (childId != "" && _nodeDict.ContainsKey(childId))
+        {
+            AddLink(parent, childId);
+        }
+    }
 
-            node.children.Add(targetId);
-            _nodeDict[targetId].parents.Add(node.id);
-         }
-      }
-
-      foreach (NodeData node in _nodeDict.Values)
-      {
-         string start = node.parents.Count == 0 ? " ← 시작 노드" : "";
-         Debug.Log($"{node.id} 사면 열림: [{string.Join(", ", node.children)}]{start}");
-      }
-
-  
-   }
-
-   public float GetAddBonus(UpgradeTarget target)
-   {
-      float total = 0f;
-      foreach (var id in _bought)
-      {
-         NodeData data =  _nodeDict[id];
-         if (data.target == target && data.method == UpgradeMethod.Add)
-         {
-            total += data.value;
-         }
-         
-      }
-   return total;
-
-   }
-   public float GetMultiplier(UpgradeTarget target)
-   {
-      float total = 1f;
-      foreach (var id in _bought)
-      {
-         NodeData data =  _nodeDict[id];
-         if (data.target == target && data.method == UpgradeMethod.Multiply)
-         {
-            total *= data.value;
-         }
-         
-      }
-       
-
-      return total;
-   }
-   
-   public float CalculateStat(UpgradeTarget target, float baseValue)
-   {
-      return (baseValue + GetAddBonus(target)) * GetMultiplier(target);
-   }
-
-   public bool IsUpgradeUnlocked(UpgradeTarget target)
-   {
-      if (target == UpgradeTarget.None)
-      {
-         return false;
-      }
-
-      foreach (string id in _bought)
-      {
-         NodeData data = _nodeDict[id];
-
-         if (data.target == target &&
-             data.method == UpgradeMethod.Unlock)
-         {
+    private bool TryGetDirectionOffset(string token, out Vector2Int offset)
+    {
+        if (_dirOffset.TryGetValue(token, out offset))
+        {
             return true;
-         }
-      }
+        }
 
-      return false;
-   }
+        int distanceStart = token.Length;
+        while (distanceStart > 0 && char.IsDigit(token[distanceStart - 1]))
+        {
+            distanceStart--;
+        }
+        if (distanceStart == token.Length)
+        {
+            return false;
+        }
 
+        string direction = token.Substring(0, distanceStart);
+        if (!_dirOffset.TryGetValue(direction, out Vector2Int step))
+        {
+            return false;
+        }
 
+        string distanceText = token.Substring(distanceStart);
+        if (!int.TryParse(distanceText, out int distance) || distance <= 0)
+        {
+            return false;
+        }
+
+        int longestSide = Math.Max(_layoutGrid.GetLength(0), _layoutGrid.GetLength(1));
+        if (distance >= longestSide)
+        {
+            return false;
+        }
+
+        offset = step * distance;
+        return true;
+    }
+
+    private void AddLink(NodeData parent, string childId)
+    {
+        if (parent.children.Contains(childId))
+        {
+            return;
+        }
+
+        parent.children.Add(childId);
+        _nodeDict[childId].parents.Add(parent.id);
+    }
+
+    public void AddMoney(int amount)
+    {
+        Coin += amount;
+    }
+
+    public bool TryBuy(string id)
+    {
+        if (!CanBuy(id))
+        {
+            return false;
+        }
+
+        NodeData node = _nodeDict[id];
+        Coin -= node.price;
+        TextUpdate();
+        _bought.Add(id);
+        Debug.Log($"{id}노드를{node.price}가격에 구매하였습니다 남은 코인 {Coin}");
+        OnChanged?.Invoke();
+        return true;
+    }
+
+    private void TextUpdate()
+    {
+        moneyText.SetText($"{Coin}원");
+    }
+
+    public bool CanBuy(string id)
+    {
+        if (!_nodeDict.TryGetValue(id, out NodeData node))
+        {
+            return false;
+        }
+        if (IsBought(id) || !IsUnlock(id))
+        {
+            return false;
+        }
+        return Coin >= node.price;
+    }
+
+    public bool IsBought(string id)
+    {
+        return _bought.Contains(id);
+    }
+
+    public bool IsUnlock(string id)
+    {
+        if (!_nodeDict.TryGetValue(id, out NodeData node))
+        {
+            return false;
+        }
+        if (node.parents.Count == 0)
+        {
+            return true;
+        }
+
+        foreach (string parentId in node.parents)
+        {
+            if (IsBought(parentId))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public float CalculateStat(UpgradeTarget target, float baseValue)
+    {
+        float percentBonus = GetPercentBonus(target);
+        float percentFactor = 1f + percentBonus * 0.01f;
+        float valueAfterAddition = baseValue + GetAddBonus(target);
+        float valueAfterPercent = valueAfterAddition * percentFactor;
+        return valueAfterPercent * GetMultiplier(target);
+    }
+
+    public float GetAddBonus(UpgradeTarget target)
+    {
+        return SumBonuses(target, UpgradeMethod.Add);
+    }
+
+    public float GetPercentBonus(UpgradeTarget target)
+    {
+        return SumBonuses(target, UpgradeMethod.AddPercent);
+    }
+
+    private float SumBonuses(UpgradeTarget target, UpgradeMethod method)
+    {
+        float total = 0f;
+        foreach (string id in _bought)
+        {
+            NodeData node = _nodeDict[id];
+            if (node.target == target && node.method == method)
+            {
+                total += node.value;
+            }
+        }
+        return total;
+    }
+
+    public float GetMultiplier(UpgradeTarget target)
+    {
+        float multiplier = 1f;
+        foreach (string id in _bought)
+        {
+            NodeData node = _nodeDict[id];
+            if (node.target == target && node.method == UpgradeMethod.Multiply)
+            {
+                multiplier *= node.value;
+            }
+        }
+        return multiplier;
+    }
+
+    public bool IsUpgradeUnlocked(UpgradeTarget target)
+    {
+        if (target == UpgradeTarget.None)
+        {
+            return false;
+        }
+
+        foreach (string id in _bought)
+        {
+            NodeData node = _nodeDict[id];
+            if (node.target == target && node.method == UpgradeMethod.Unlock)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
 }

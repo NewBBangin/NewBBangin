@@ -51,6 +51,7 @@ namespace AJH.Scripts
                 if (c.TryGetComponent(out Rigidbody rb))
                 {
                     rb.AddExplosionForce(_fibre, blastCenter, _range, 1f, ForceMode.Impulse);
+                    ComboSystem.Instance.ComboUp();
                 }
             }
         }

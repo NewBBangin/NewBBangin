@@ -1,48 +1,44 @@
 using UnityEngine;
 
+// 차 이동 계산만 담당.
+// 값은 전부 CarStats(업그레이드 포함 최종값)와 CarTuning(조작감 값)에서 읽어옴
+// → 값 조정은 Car 루트의 CarStats 인스펙터(튜닝 에셋)에서
 public class CarMovement : MonoBehaviour
 {
     [SerializeField] private Rigidbody rigid;
 
-    [Header("Forward")]
-    [SerializeField] private float maxSpeed = 50f;
-    [SerializeField] public float maxSpeedCap = 120f;//최고속도
-    [SerializeField] private float acceleration = 21f;
-    [SerializeField] private float deceleration = 30f;
-    [SerializeField] private float brake = 40f;
-    [SerializeField] private float coastDecel = 3f;
-    [SerializeField, Range(0f, 1f)] private float impactResist = 0f;
-    [SerializeField] private float minSpeed = 30f;
-
-    [Header("Side")]
-    [SerializeField] private float sideSpeed = 11f;
-    [SerializeField] private float pressTime = 0.3f;
-    [SerializeField] private float turnTime = 0.34f;
-    [SerializeField] private float releaseTime = 0.45f;
-    [SerializeField] private float inputDeadZone = 0.1f;
-
-    [Header("Road")]
-    [SerializeField] private bool useRoadLimit = false;
-    [SerializeField] private float roadCenterX = 0f;
-    [SerializeField] private float roadHalfWidth = 8f;
-
     public float currentSpeed;
-    public float speedMultiplier = 1f;
     private float currentSide;
     private float inputX;
     private float inputY;
     private float forwardAccel;
+    private CarStats stats;
+
+    //부스터: StartBoost~StopBoost 사이에는 boostSpeed까지 끌어올리고 유지 (최고속도 제한 무시)
+    private float boostSpeed;
+    private float boostRate;
+    public bool IsBoosting => boostSpeed > 0f;
 
     public event System.Action<float> OnImpact;//충돌 이벤트
 
+    public CarStats Stats => stats != null ? stats : (stats = CarStats.For(this));
+    private CarTuning.MovementSettings Move => Stats.Tuning.movement;
+    private CarTuning.SideSettings Side => Stats.Tuning.side;
+
     public float CurrentSpeed => currentSpeed;
     public float ForwardAccel => forwardAccel;
-    public float Acceleration => acceleration;
-    public float MaxSpeed => maxSpeed;
-    public float MinSpeed => minSpeed;
-    public float MaxSpeedCap => maxSpeedCap;
+    public float Acceleration => Stats.Acceleration;
+    public float TopSpeed => Stats.MaxSpeed;//업그레이드 포함 최고속도
+    public float MinSpeed => Move.minSpeed;
     public float InputX => inputX;
-    public float SideRatio => sideSpeed > 0f ? currentSide / sideSpeed : 0f;
+    public float SideRatio
+    {
+        get
+        {
+            float sideSpeed = Stats.SideSpeed;
+            return sideSpeed > 0f ? currentSide / sideSpeed : 0f;
+        }
+    }
 
     public static CarMovement instance;
     private void Awake()
@@ -69,7 +65,7 @@ public class CarMovement : MonoBehaviour
         rigid.interpolation = RigidbodyInterpolation.Interpolate;
         rigid.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
 
-        currentSpeed = minSpeed;
+        currentSpeed = MinSpeed;
     }
 
     private void OnDestroy()
@@ -80,16 +76,17 @@ public class CarMovement : MonoBehaviour
     private void FixedUpdate()
     {
         float dt = Time.fixedDeltaTime;
-        
+
         UpdateForward(dt);
         UpdateSide(dt);
 
         Vector3 next = rigid.position + new Vector3(currentSide, 0f, currentSpeed) * dt;
-        
-        if (useRoadLimit)
+
+        CarTuning.SideSettings side = Side;
+        if (side.useRoadLimit)
         {
-            float min = roadCenterX - roadHalfWidth;
-            float max = roadCenterX + roadHalfWidth;
+            float min = side.roadCenterX - side.roadHalfWidth;
+            float max = side.roadCenterX + side.roadHalfWidth;
             if (next.x < min || next.x > max)
             {
                 next.x = Mathf.Clamp(next.x, min, max);
@@ -102,31 +99,42 @@ public class CarMovement : MonoBehaviour
 
     private void UpdateForward(float dt)//직진 업데이트
     {
+        CarTuning.MovementSettings move = Move;
+        float deadZone = Side.inputDeadZone;
         float before = currentSpeed;
-        float top = Mathf.Max(minSpeed, maxSpeed * speedMultiplier);
+        float top = TopSpeed;
+        float accel = Stats.Acceleration;
         float target;
         float rate;
 
-        if (inputY > inputDeadZone)
+        if (inputY < -deadZone)//S: 최저속도까지 브레이크
+        {
+            target = move.minSpeed;
+            rate = move.brake;
+        }
+        else if (inputY > deadZone)//W: 최고속도까지 가속
         {
             target = top;
-            rate = acceleration;
+            rate = accel;
         }
-        else if (inputY < -inputDeadZone)
+        else//아무것도 안 누름: 순항 속도(최저~최고 사이 cruiseRatio 지점)로 돌아감
         {
-            target = minSpeed;
-            rate = brake;
-        }
-        else
-        {
-            target = minSpeed;
-            rate = coastDecel;
+            target = Mathf.Lerp(move.minSpeed, top, move.cruiseRatio);
+            //느리면 가속해서 올라가고, 빠르면(W를 뗐을 때) 천천히 내려옴
+            rate = currentSpeed < target ? accel : move.coastDecel;
         }
 
         if (currentSpeed > top)
         {
             target = Mathf.Min(target, top);
-            rate = Mathf.Max(rate, deceleration);
+            rate = Mathf.Max(rate, move.deceleration);
+        }
+
+        //부스터 중: 입력과 상관없이 부스터 속도로 (끝나면 위의 감속으로 최고속도까지 자연스럽게 내려옴)
+        if (IsBoosting)
+        {
+            target = Mathf.Max(target, boostSpeed);
+            rate = boostRate;
         }
 
         currentSpeed = Mathf.MoveTowards(currentSpeed, target, rate * dt);
@@ -135,16 +143,18 @@ public class CarMovement : MonoBehaviour
 
     private void UpdateSide(float dt)//사이드 부분 업데이트
     {
-        float input = Mathf.Abs(inputX) < inputDeadZone ? 0f : inputX;
+        CarTuning.SideSettings side = Side;
+        float sideSpeed = Stats.SideSpeed;
+        float input = Mathf.Abs(inputX) < side.inputDeadZone ? 0f : inputX;
         float target = input * sideSpeed;
 
         float time;
         if (input == 0f)
-            time = releaseTime;
+            time = side.releaseTime;
         else if (currentSide != 0f && Mathf.Sign(target) != Mathf.Sign(currentSide))
-            time = turnTime;
+            time = side.turnTime;
         else
-            time = pressTime;
+            time = side.pressTime;
 
         float rate = sideSpeed / Mathf.Max(time, 0.0001f);
         currentSide = Mathf.MoveTowards(currentSide, target, rate * dt);
@@ -159,32 +169,19 @@ public class CarMovement : MonoBehaviour
     public void DownSpeed(float value)
     {
         float before = currentSpeed;
-        currentSpeed = Mathf.Max(minSpeed, currentSpeed - value * (1f - impactResist));
+        currentSpeed = Mathf.Max(MinSpeed, currentSpeed - value * (1f - Stats.ImpactResist));
         OnImpact?.Invoke(before - currentSpeed);
     }
 
-    public void UpSpeed(float value)
+    //부스터 시작: 지금 속도에서 speed까지 rampTime초 만에 올라가고, StopBoost 전까지 유지
+    public void StartBoost(float speed, float rampTime)
     {
-        currentSpeed += value;
+        boostSpeed = speed;
+        boostRate = Mathf.Max(0f, speed - currentSpeed) / Mathf.Max(rampTime, 0.01f);
     }
 
-    public void SetSpeedMultiplier(float multiplier)
+    public void StopBoost()
     {
-        speedMultiplier = multiplier;
-    }
-
-    public void AddMaxSpeed(float value)
-    {
-        SetMaxSpeed(maxSpeed + value);
-    }
-
-    public void SetMaxSpeed(float value)
-    {
-        maxSpeed = Mathf.Clamp(value, minSpeed, maxSpeedCap);
-    }
-
-    public void SetImpactResist(float value)
-    {
-        impactResist = Mathf.Clamp01(value);
+        boostSpeed = 0f;
     }
 }

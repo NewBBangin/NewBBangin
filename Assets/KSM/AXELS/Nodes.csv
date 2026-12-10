@@ -1,18 +1,96 @@
-﻿ID,이름,가격,효과 설명,연결방향,적용효과,방식,값
-S,시작,0,-,U R D L UR DR,None,Add,0
-S1,엔진강화1,1,속도 5증가 +1,U,MaxSpeed,Add,5
-N2,돼지,1,출현간격 -2,R,MaxHp,Add,5
-N3,작은 저금통,1,체력이 늘어남,R,MaxHp,Add,5
-N4,묵직한 망치,3,데미지 +2,U,Fortune,Add,2
-N5,황금 저금통,5,코인 x1.2,U,EnginAmount,Multiply,1.2
-N6,행운,5,치명타 10%,D,Fortune,Add,0
-N7,인생개레전드톱,2,자동차에 톱이 달립니다,D,SawOpen,Unlock,0
-N8,인생개레전드톱2,2,자동차에 톱이 달립니다1,D,SawOpen1,Unlock,0
-N9,인생개레전드톱3,2,자동차에 톱이 달립니다2,D,SawOpen2,Unlock,0
-N10,인생개레전드톱4,2,자동차에 톱이 달립니다3,,SawOpen3,Unlock,0
-N11,엔진강화1,1,속도 5증가 +1,,MaxSpeed,Add,44
-N12,돼지,1,출현간격 -2,R,MaxHp,Add,44
-N13,작은 저금통,1,체력이 늘어남,,MaxHp,Add,2000
-N14,묵직한 망치,3,데미지 +2,,Fortune,Add,2
-N15,황금 저금통,5,코인 x1.2,,EnginAmount,Multiply,1.2
-N16,행운,5,치명타 10%,,Fortune,Multiply,1.1
+﻿ID,이름,가격,효과 설명,연결방향,적용효과,방식,값,계열
+S,시작,0,스킬 트리 시작,U @X @G DL DR,None,Add,0,Start
+V,속도,1,속도 계열 진입,U,SpeedBranch,Unlock,0,Speed
+X,특수,1,특수 계열 진입,@TNT @SAW L2,SpecialBranch,Unlock,0,Special
+G,재화 획득,1,재화 획득 계열 진입,R DR,CurrencyBranch,Unlock,0,Currency
+B,부스터,1,부스터 계열 진입,D DL,BoosterBranch,Unlock,0,Booster
+F,연료,1,연료 계열 진입,D,FuelBranch,Unlock,0,Fuel
+V04,최고 속도 4%,1,기본 최고 속도의 4%만큼 증가,L R,MaxSpeed,AddPercent,4,Speed
+V06,최고 속도 6%,1,기본 최고 속도의 6%만큼 증가,UR2,MaxSpeed,AddPercent,6,Speed
+V10,최고 속도 10%,1,기본 최고 속도의 10%만큼 증가,@A12,MaxSpeed,AddPercent,10,Speed
+V12,최고 속도 12%,1,기본 최고 속도의 12%만큼 증가,,MaxSpeed,AddPercent,12,Speed
+V13,최고 속도 13%,1,기본 최고 속도의 13%만큼 증가,@SL,MaxSpeed,AddPercent,13,Speed
+V25,최고 속도 25%,1,기본 최고 속도의 25%만큼 증가,,MaxSpeed,AddPercent,25,Speed
+A04,가속도 4%,1,기본 가속도의 4%만큼 증가,UL UR,Acceleration,AddPercent,4,Speed
+A06,가속도 6%,1,기본 가속도의 6%만큼 증가,UL2,Acceleration,AddPercent,6,Speed
+A10,가속도 10%,1,기본 가속도의 10%만큼 증가,@L10,Acceleration,AddPercent,10,Speed
+A12,가속도 12%,1,기본 가속도의 12%만큼 증가,R2 @L12,Acceleration,AddPercent,12,Speed
+A13,가속도 13%,1,기본 가속도의 13%만큼 증가,@V13,Acceleration,AddPercent,13,Speed
+A25,가속도 25%,1,기본 가속도의 25%만큼 증가,,Acceleration,AddPercent,25,Speed
+L04,충돌 시 속도 감소량 4%,1,기본 충돌 시 속도 감소량의 4%만큼 감소,UR,CollisionSpeedLoss,AddPercent,-4,Speed
+L06,충돌 시 속도 감소량 6%,1,기본 충돌 시 속도 감소량의 6%만큼 감소,U2,CollisionSpeedLoss,AddPercent,-6,Speed
+L10,충돌 시 속도 감소량 10%,1,기본 충돌 시 속도 감소량의 10%만큼 감소,L2 @A13,CollisionSpeedLoss,AddPercent,-10,Speed
+L12,충돌 시 속도 감소량 12%,1,기본 충돌 시 속도 감소량의 12%만큼 감소,@V13,CollisionSpeedLoss,AddPercent,-12,Speed
+L13,충돌 시 속도 감소량 13%,1,기본 충돌 시 속도 감소량의 13%만큼 감소,,CollisionSpeedLoss,AddPercent,-13,Speed
+L25,충돌 시 속도 감소량 25%,1,기본 충돌 시 속도 감소량의 25%만큼 감소,,CollisionSpeedLoss,AddPercent,-25,Speed
+R20,20폭주,1,20폭주 능력 해금,@V10 @A10,Rampage20,Unlock,0,Speed
+SL,슬링샷,1,슬링샷 능력 해금,@V25 @A25 @L25,Slingshot,Unlock,0,Speed
+TNT,TNT,1,TNT 능력 해금,UL,Tnt,Unlock,0,Special
+TNT1,TNT 피해량 +25,1,기본 피해량에 25 추가,DL,TntDamage,Add,25,Special
+TNT2,TNT 피해량 +40%,1,피해량 +25 적용 후 누적 +40% (이번 단계 +40%p),L,TntDamage,AddPercent,40,Special
+TNT3,TNT 피해량 +70%,1,피해량 +25 적용 후 누적 +70% (이번 단계 +30%p),@TNT4,TntDamage,AddPercent,30,Special
+TNT4,TNT 피해량 +100%,1,피해량 +25 적용 후 누적 +100% (이번 단계 +30%p),,TntDamage,AddPercent,30,Special
+SAW,톱날,1,톱날 능력 해금,D,SawOpen,Unlock,0,Special
+SAW1,톱날 크기 +20%,1,톱날 크기 누적 +20% (이번 단계 +20%p),D,SawSize,AddPercent,20,Special
+SAW2,톱날 크기 +40%,1,톱날 크기 누적 +40% (이번 단계 +20%p),L,SawSize,AddPercent,20,Special
+SAW3,톱날 크기 +75%,1,톱날 크기 누적 +75% (이번 단계 +35%p),,SawSize,AddPercent,35,Special
+MG,미니건,1,미니건 능력 해금,L2,Minigun,Unlock,0,Special
+MG1,미니건 발사속도 +10%,1,미니건 발사속도 누적 +10% (이번 단계 +10%p),L2,MinigunFireRate,AddPercent,10,Special
+MG2,미니건 발사속도 +30%,1,미니건 발사속도 누적 +30% (이번 단계 +20%p),@MG3,MinigunFireRate,AddPercent,20,Special
+MG3,미니건 발사속도 +45%,1,미니건 발사속도 누적 +45% (이번 단계 +15%p),@MG4,MinigunFireRate,AddPercent,15,Special
+MG4,미니건 발사속도 +75%,1,미니건 발사속도 누적 +75% (이번 단계 +30%p),,MinigunFireRate,AddPercent,30,Special
+G04,재화 획득량 4%,1,기본 재화 획득량의 4%만큼 증가,UR,CurrencyGain,AddPercent,4,Currency
+G06,재화 획득량 6%,1,기본 재화 획득량의 6%만큼 증가,UR,CurrencyGain,AddPercent,6,Currency
+G10,재화 획득량 10%,1,기본 재화 획득량의 10%만큼 증가,@JP,CurrencyGain,AddPercent,10,Currency
+G12,재화 획득량 12%,1,기본 재화 획득량의 12%만큼 증가,@C25 @G25,CurrencyGain,AddPercent,12,Currency
+G13,재화 획득량 13%,1,기본 재화 획득량의 13%만큼 증가,R,CurrencyGain,AddPercent,13,Currency
+G25,재화 획득량 25%,1,기본 재화 획득량의 25%만큼 증가,,CurrencyGain,AddPercent,25,Currency
+C04,콤보 재화 배수 4%,1,기본 콤보 재화 배수의 4%만큼 증가,@G06,ComboCurrencyMultiplier,AddPercent,4,Currency
+C06,콤보 재화 배수 6%,1,기본 콤보 재화 배수의 6%만큼 증가,@C10,ComboCurrencyMultiplier,AddPercent,6,Currency
+C10,콤보 재화 배수 10%,1,기본 콤보 재화 배수의 10%만큼 증가,R,ComboCurrencyMultiplier,AddPercent,10,Currency
+C12,콤보 재화 배수 12%,1,기본 콤보 재화 배수의 12%만큼 증가,@G12,ComboCurrencyMultiplier,AddPercent,12,Currency
+C13,콤보 재화 배수 13%,1,기본 콤보 재화 배수의 13%만큼 증가,R2,ComboCurrencyMultiplier,AddPercent,13,Currency
+C25,콤보 재화 배수 25%,1,기본 콤보 재화 배수의 25%만큼 증가,,ComboCurrencyMultiplier,AddPercent,25,Currency
+JP,잭팟,1,잭팟 능력 해금,R2 @C12,Jackpot,Unlock,0,Currency
+INT,이자,1,이자 능력 해금,,Interest,Unlock,0,Currency
+BG04,부스터 상승량 4%,1,기본 부스터 상승량의 4%만큼 증가,D,BoostGain,AddPercent,4,Booster
+BG06,부스터 상승량 6%,1,기본 부스터 상승량의 6%만큼 증가,D,BoostGain,AddPercent,6,Booster
+BG10,부스터 상승량 10%,1,기본 부스터 상승량의 10%만큼 증가,@BT12,BoostGain,AddPercent,10,Booster
+BG12,부스터 상승량 12%,1,기본 부스터 상승량의 12%만큼 증가,@BG13,BoostGain,AddPercent,12,Booster
+BG13,부스터 상승량 13%,1,기본 부스터 상승량의 13%만큼 증가,DL,BoostGain,AddPercent,13,Booster
+BG25,부스터 상승량 25%,1,기본 부스터 상승량의 25%만큼 증가,@BX,BoostGain,AddPercent,25,Booster
+BT04,부스터 지속시간 4%,1,기본 부스터 지속시간의 4%만큼 증가,@BG06,BoostDuration,AddPercent,4,Booster
+BT06,부스터 지속시간 6%,1,기본 부스터 지속시간의 6%만큼 증가,DL,BoostDuration,AddPercent,6,Booster
+BT10,부스터 지속시간 10%,1,기본 부스터 지속시간의 10%만큼 증가,@BS12,BoostDuration,AddPercent,10,Booster
+BT12,부스터 지속시간 12%,1,기본 부스터 지속시간의 12%만큼 증가,DL,BoostDuration,AddPercent,12,Booster
+BT13,부스터 지속시간 13%,1,기본 부스터 지속시간의 13%만큼 증가,DL,BoostDuration,AddPercent,13,Booster
+BT25,부스터 지속시간 25%,1,기본 부스터 지속시간의 25%만큼 증가,@BS25,BoostDuration,AddPercent,25,Booster
+BS04,부스터 속도 4%,1,기본 부스터 속도의 4%만큼 증가,L,BoostSpeed,AddPercent,4,Booster
+BS06,부스터 속도 6%,1,기본 부스터 속도의 6%만큼 증가,L,BoostSpeed,AddPercent,6,Booster
+BS10,부스터 속도 10%,1,기본 부스터 속도의 10%만큼 증가,D,BoostSpeed,AddPercent,10,Booster
+BS12,부스터 속도 12%,1,기본 부스터 속도의 12%만큼 증가,D,BoostSpeed,AddPercent,12,Booster
+BS13,부스터 속도 13%,1,기본 부스터 속도의 13%만큼 증가,D,BoostSpeed,AddPercent,13,Booster
+BS25,부스터 속도 25%,1,기본 부스터 속도의 25%만큼 증가,D,BoostSpeed,AddPercent,25,Booster
+BX,이상한 부스터,1,이상한 부스터 능력 해금,,StrangeBooster,Unlock,0,Booster
+OC,과충전,1,과충전 능력 해금,,Overcharge,Unlock,0,Booster
+F04,최대 연료 4%,1,기본 최대 연료의 4%만큼 증가,R @FR04,FuelCapacity,AddPercent,4,Fuel
+F06,최대 연료 6%,1,기본 최대 연료의 6%만큼 증가,@PP R @FD06,FuelCapacity,AddPercent,6,Fuel
+F10,최대 연료 10%,1,기본 최대 연료의 10%만큼 증가,@FT,FuelCapacity,AddPercent,10,Fuel
+F12,최대 연료 12%,1,기본 최대 연료의 12%만큼 증가,@FR13,FuelCapacity,AddPercent,12,Fuel
+F13,최대 연료 13%,1,기본 최대 연료의 13%만큼 증가,,FuelCapacity,AddPercent,13,Fuel
+F25,최대 연료 25%,1,기본 최대 연료의 25%만큼 증가,,FuelCapacity,AddPercent,25,Fuel
+FD04,연료 소모량 4%,1,기본 연료 소모량의 4%만큼 감소,@F06,FuelConsumption,AddPercent,-4,Fuel
+FD06,연료 소모량 6%,1,기본 연료 소모량의 6%만큼 감소,L @F10,FuelConsumption,AddPercent,-6,Fuel
+FD10,연료 소모량 10%,1,기본 연료 소모량의 10%만큼 감소,,FuelConsumption,AddPercent,-10,Fuel
+FD12,연료 소모량 12%,1,기본 연료 소모량의 12%만큼 감소,@FD13,FuelConsumption,AddPercent,-12,Fuel
+FD13,연료 소모량 13%,1,기본 연료 소모량의 13%만큼 감소,@LS,FuelConsumption,AddPercent,-13,Fuel
+FD25,연료 소모량 25%,1,기본 연료 소모량의 25%만큼 감소,,FuelConsumption,AddPercent,-25,Fuel
+FR04,연료 회복량 4%,1,기본 연료 회복량의 4%만큼 증가,R,FuelRecovery,AddPercent,4,Fuel
+FR06,연료 회복량 6%,1,기본 연료 회복량의 6%만큼 증가,R,FuelRecovery,AddPercent,6,Fuel
+FR10,연료 회복량 10%,1,기본 연료 회복량의 10%만큼 증가,,FuelRecovery,AddPercent,10,Fuel
+FR12,연료 회복량 12%,1,기본 연료 회복량의 12%만큼 증가,DR,FuelRecovery,AddPercent,12,Fuel
+FR13,연료 회복량 13%,1,기본 연료 회복량의 13%만큼 증가,U @F25 L,FuelRecovery,AddPercent,13,Fuel
+FR25,연료 회복량 25%,1,기본 연료 회복량의 25%만큼 증가,,FuelRecovery,AddPercent,25,Fuel
+PP,소매치기,1,소매치기 능력 해금,,Pickpocket,Unlock,0,Fuel
+FT,만땅이요,1,만땅이요 능력 해금,@FD12 DR @F12,FullTank,Unlock,0,Fuel
+LS,라스트 스퍼트,1,라스트 스퍼트 능력 해금,,LastSpurt,Unlock,0,Fuel

@@ -1,0 +1,431 @@
+<title>빵빵 비키세요! 에셋 리스트</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: 상단 요약 + 고정 필터 바(분류 칩·검색) + 분류별 표 카드. 아포칼립스 고철 톤 */
+:root{
+  --bg:#f3f1ee; --surface:#ffffff; --surface-2:#ebe7e2; --fg:#1f1b18; --muted:#6c645d; --line:#ddd6ce;
+  --accent:#c4501a; --own:#2f7d4f;
+  --c-car:#c4501a; --c-zombie:#5f8a2e; --c-city:#5a6b86; --c-west:#b5822d; --c-mart:#b03a5b; --c-subway:#4a5aa8;
+  --c-special:#8e3b2a; --c-skill:#7d4f9e; --c-vfx:#d97a00; --c-look:#2b7a78; --c-ui:#6a6675;
+  --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-num:"Space Grotesk","IBM Plex Sans KR",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#161311; --surface:#1f1b18; --surface-2:#2a2521; --fg:#eee8e2; --muted:#a59c93; --line:#38312b;
+  --accent:#f0874e; --own:#5fc48a;
+  --c-car:#f0874e; --c-zombie:#9cc462; --c-city:#93a3bf; --c-west:#e0b061; --c-mart:#e87a9a; --c-subway:#8d9af0;
+  --c-special:#e0806b; --c-skill:#c193e6; --c-vfx:#ffae3d; --c-look:#5cc2bf; --c-ui:#b0aab8;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#161311; --surface:#1f1b18; --surface-2:#2a2521; --fg:#eee8e2; --muted:#a59c93; --line:#38312b;
+  --accent:#f0874e; --own:#5fc48a;
+  --c-car:#f0874e; --c-zombie:#9cc462; --c-city:#93a3bf; --c-west:#e0b061; --c-mart:#e87a9a; --c-subway:#8d9af0;
+  --c-special:#e0806b; --c-skill:#c193e6; --c-vfx:#ffae3d; --c-look:#5cc2bf; --c-ui:#b0aab8;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{font-size:26px;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--muted);margin:0;max-width:72ch}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 12px;display:flex;gap:8px;align-items:baseline}
+.stat b{font-family:var(--f-num);font-size:18px;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:12px}
+.srcbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;flex-direction:column;gap:6px}
+.srcbox h2{margin:0;font-size:14px}
+.srcbox .list a{text-decoration:none}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=search]{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);min-width:0;flex:1 1 180px;max-width:280px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chip{--h:#888;display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:1px 9px 1px 7px;font-size:12.5px;font-weight:600;white-space:nowrap;
+  background:color-mix(in srgb,var(--h) 17%,var(--surface));border:1px solid color-mix(in srgb,var(--h) 55%,transparent);color:var(--fg)}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--h);flex:none}
+button.chip{cursor:pointer;font-family:inherit}
+button.chip[aria-pressed="true"]{background:var(--h);color:#fff;border-color:var(--h)}
+button.chip[aria-pressed="true"]::before{background:#fff}
+button.chip .c{font-family:var(--f-num);color:var(--muted);font-weight:500}
+button.chip[aria-pressed="true"] .c{color:#fff}
+.list{display:flex;flex-wrap:wrap;gap:4px}
+.sec{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.sec-h{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.sec-h h2{margin:0;font-size:17px;display:flex;align-items:center;gap:8px}
+.sec-h h2::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--h)}
+.sec-h .cnt{font-family:var(--f-num);color:var(--muted);font-size:13px}
+.sec-h .cnt b{color:var(--fg)}
+.sec-h .tip{color:var(--muted);font-size:12.5px;margin-left:auto}
+.prog{width:64px;height:6px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.prog i{display:block;height:100%;background:var(--h)}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:1040px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{font-size:11.5px;letter-spacing:.05em;color:var(--muted);font-weight:600;background:var(--surface-2);white-space:nowrap}
+td.name{width:170px;font-weight:600}
+td.desc{min-width:200px}
+td.muted{color:var(--muted);font-size:12.5px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:var(--surface-2);border-radius:4px;padding:1px 5px;color:var(--fg);white-space:nowrap}
+.pill{font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.pill.own{background:color-mix(in srgb,var(--own) 18%,var(--surface));color:var(--own)}
+.pill.part{background:color-mix(in srgb,var(--accent) 16%,var(--surface));color:var(--accent)}
+.srcs{display:flex;flex-direction:column;gap:3px;min-width:190px}
+.srcs a{color:var(--accent);font-weight:600;font-size:12.5px;text-decoration:none}
+.srcs a:hover{text-decoration:underline}
+.srcs a small{color:var(--muted);font-weight:500}
+.dash{color:var(--line)}
+.empty{padding:14px;color:var(--muted)}
+th.ck,td.ck{width:44px;text-align:center;padding-inline:6px}
+td.ck input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent);cursor:pointer}
+td.ck input:disabled{cursor:not-allowed}
+tr.done td:not(.ck){opacity:.45}
+tr.done td.name{text-decoration:line-through;text-decoration-color:var(--muted)}
+label.tg{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:13px;cursor:pointer}
+.savenote{font-size:12px;color:var(--muted)}
+td.found{min-width:210px;font-size:12.5px}
+.fitem{display:flex;gap:6px;align-items:baseline;padding:2px 0}
+.fitem + .fitem{border-top:1px dashed var(--line)}
+.fitem a{color:var(--accent);font-weight:600;word-break:break-all}
+.fitem .fx{margin-left:auto;border:0;background:transparent;color:var(--muted);cursor:pointer;font:inherit;padding:0 2px}
+.fitem .fx:hover{color:var(--fg)}
+.fadd{border:1px dashed var(--line);background:transparent;color:var(--muted);font:inherit;font-size:12px;border-radius:6px;padding:1px 8px;cursor:pointer;margin-top:2px}
+.fadd:hover{color:var(--fg);border-color:var(--muted)}
+.fform{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.fform input{font:inherit;font-size:12.5px;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);min-width:0}
+.fform .fbtns{display:flex;gap:4px}
+.fform button{font:inherit;font-size:12px;border-radius:6px;padding:2px 10px;cursor:pointer;border:1px solid var(--line);background:var(--surface-2);color:var(--fg)}
+.fform button.fsave{background:var(--accent);border-color:var(--accent);color:#fff}
+.ferr{color:var(--c-special);font-size:12px}
+@media (max-width:560px){h1{font-size:22px}.sec-h .tip{margin-left:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:8px">
+    <h1>빵빵 비키세요! 에셋 리스트</h1>
+    <p class="sub">기획서에 나온 차량, 바이옴, 장애물, 스킬, 이펙트, UI에 필요한 3D 에셋과 찾을 곳을 정리했습니다. <b>보유</b> 표시는 프로젝트에 이미 들어 있는 것이고, <b>연결 지점</b>은 에셋을 붙일 프리팹이나 스크립트입니다. 찾은 에셋 링크를 적어 두면 팀 모두에게 보입니다. 사운드는 따로 정리합니다.</p>
+    <div class="stats" id="stats"></div>
+  </header>
+
+  <section class="srcbox" aria-label="자주 쓰는 소스">
+    <h2>자주 쓰는 소스</h2>
+    <div class="list" id="srcs"></div>
+    <p class="sub" style="font-size:12.5px">CC0는 출처 표기 없이 상업용까지 자유롭게 써도 됩니다. 픽셀 필터(RetroToon)를 씌울 거라 로우폴리 · 단색 텍스처 에셋이 가장 잘 어울립니다. 유료 팩은 팀에서 결제 여부를 먼저 정해 주세요.</p>
+  </section>
+
+  <div class="bar">
+    <div class="list" id="legend"></div>
+    <input type="search" id="q" placeholder="에셋 · 바이옴 · 소스 검색">
+    <label class="tg"><input type="checkbox" id="onlyTodo"> 안 한 것만</label>
+    <span class="savenote" id="savenote">체크 상태 불러오는 중…</span>
+  </div>
+
+  <main id="view" style="display:flex;flex-direction:column;gap:14px"></main>
+</div>
+
+<script>
+// 소스: [라벨, 라이선스 메모, URL(검색어 {q} 치환)]
+const SRC = {
+  kenney:   ["Kenney","CC0","https://kenney.nl/assets{q}"],
+  quat:     ["Quaternius","CC0","https://quaternius.com/"],
+  poly:     ["Poly Pizza","CC0/CC-BY","https://poly.pizza/search/{q}"],
+  sketch:   ["Sketchfab","다운로드 가능만","https://sketchfab.com/search?features=downloadable&type=models&q={q}"],
+  store:    ["Asset Store","무료 필터","https://assetstore.unity.com/?free=true&q={q}"],
+  storep:   ["Asset Store","유료 포함","https://assetstore.unity.com/?q={q}"],
+  synty:    ["Synty POLYGON","유료","https://syntystore.com/search?q={q}"],
+  itch:     ["itch.io","라이선스 확인","https://itch.io/search?type=game-assets&q={q}"],
+  mixamo:   ["Mixamo","무료 애니메이션","https://www.mixamo.com/"],
+  ambient:  ["ambientCG","CC0 텍스처","https://ambientcg.com/list?q={q}"],
+  haven:    ["Poly Haven","CC0 텍스처","https://polyhaven.com/textures"],
+  icons:    ["game-icons.net","CC-BY 아이콘","https://game-icons.net/"],
+  noonnu:   ["눈누","한글 폰트","https://noonnu.cc/"],
+  gfont:    ["Google Fonts","OFL 폰트","https://fonts.google.com/?subset=korean"],
+  ogart:    ["OpenGameArt","라이선스 확인","https://opengameart.org/art-search?keys={q}"],
+  fracture: ["OpenFracture","MIT · 실시간 파괴","https://github.com/dgreenheck/OpenFracture"],
+};
+// 행에서 쓰는 링크: "키" 또는 "키:검색어" (kenney는 "kenney:/car-kit" 처럼 경로)
+function srcLink(spec){
+  const i = spec.indexOf(":");
+  const k = i < 0 ? spec : spec.slice(0,i), q = i < 0 ? "" : spec.slice(i+1);
+  const s = SRC[k]; if (!s) return "";
+  const url = s[2].replace("{q}", k === "kenney" ? q : encodeURIComponent(q));
+  const what = k === "kenney" && q ? q.replace(/^\//,"").replace(/-/g," ") : q;
+  return `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(s[0])}${what?` · ${esc(what)}`:""} <small>${esc(s[1])}</small></a>`;
+}
+
+const CATS = [
+  {id:"car", name:"차량", color:"var(--c-car)"},
+  {id:"zombie", name:"좀비 · 캐릭터", color:"var(--c-zombie)"},
+  {id:"city", name:"1바이옴 도시", color:"var(--c-city)"},
+  {id:"west", name:"2바이옴 서부", color:"var(--c-west)"},
+  {id:"mart", name:"3바이옴 마트", color:"var(--c-mart)"},
+  {id:"subway", name:"4바이옴 지하철", color:"var(--c-subway)"},
+  {id:"special", name:"특수 장애물", color:"var(--c-special)"},
+  {id:"skill", name:"스킬", color:"var(--c-skill)"},
+  {id:"vfx", name:"이펙트", color:"var(--c-vfx)"},
+  {id:"look", name:"셰이더 · 텍스처", color:"var(--c-look)"},
+  {id:"ui", name:"UI · 폰트", color:"var(--c-ui)"},
+];
+const TIPS = {
+  car:"성장 단계마다 외형이 바뀌면 업그레이드 체감이 커짐",
+  zombie:"모델 하나에 Mixamo 애니메이션을 붙이는 게 가장 빠름",
+  city:"도로 · 건물은 모듈형 키트로 맞추면 맵 생성기에 넣기 쉬움",
+  west:"조작이 미끄러운 바이옴, 모래 · 흙 바닥 텍스처 필요",
+  mart:"가판대를 다다닥 쓰러뜨리는 연쇄 파괴용, 가벼운 소품 위주",
+  subway:"지하철 충돌 시 차량 안으로 들어가는 연출용",
+  special:"일반 장애물과 한눈에 구분되는 색 · 실루엣으로",
+  skill:"이미 만든 프리팹의 외형만 교체하면 됨",
+  vfx:"충돌 2단계(약 / 강)에 맞춰 묶어서 고르기",
+  look:"픽셀 필터 · 툰 셰이더는 보유, 텍스처만 채우면 됨",
+  ui:"게이지 · 콤보 · 업그레이드 노드 화면",
+};
+
+// [에셋, 용도 · 메모, 연결 지점, 상태, [소스...]]  상태: 필요 | 일부 보유 | 보유
+const ROWS = {
+  car: [
+    ["플레이어 차 (경차)","시작 차량. 좌우 이동 시 차체가 들리는 연출이 있어 바퀴 · 차체가 분리된 모델","CHO/Car.cs · CarVisualTween","필요",["kenney:/car-kit","quat:","poly:car"]],
+    ["업그레이드 차량 단계","경차 → 픽업 · 트럭 → 중장비 · 탱크. 무게 업그레이드 외형 변화","CHO/Car.cs","필요",["kenney:/car-kit","poly:tank","synty:apocalypse"]],
+    ["차량 개조 파츠","범퍼 가드, 스파이크, 철판 덧댐. 업그레이드 노드마다 하나씩 붙이기","KSM/NodeData","필요",["synty:apocalypse","sketch:car armor parts","poly:spikes"]],
+    ["파손된 차체 · 바퀴","체력이 낮을 때 교체용 찌그러진 모델 또는 데칼","CHO/Car.cs","필요",["sketch:wrecked car low poly","store:damaged car"]],
+  ],
+  zombie: [
+    ["좀비 모델 (일반)","가장 많이 나오는 장애물. 2~3종 색 · 복장 바리에이션","Hyunwoo/BreakableObject","필요",["quat:","poly:zombie","synty:zombies"]],
+    ["좀비 애니메이션","걷기, 달려들기, 사망, 날아갈 때 회전. 래그돌 대체 가능","Animator","필요",["mixamo:","store:zombie animation"]],
+    ["대형 좀비","콤보 장애물 후보. 일정 콤보 이상에서만 쓰러짐","콤보 장애물 판정","필요",["poly:giant zombie","sketch:brute zombie low poly"]],
+    ["생존자 · NPC (선택)","컷씬 · 상점 화면용 캐릭터","컷씬","필요",["quat:","kenney:/blocky-characters","synty:apocalypse"]],
+  ],
+  city: [
+    ["도로 타일","직선, 교차로, 깨진 아스팔트. 청크 단위로 이어 붙임","sungwook/Block_01 · Ground · MapManager","일부 보유",["kenney:/city-kit-roads","synty:city"]],
+    ["건물 (파괴용)","벽이 뚫리며 차가 들어감. 조각난 버전 또는 실시간 프랙처 필요","Hyunwoo/BrokenCube","필요",["kenney:/city-kit-commercial","kenney:/city-kit-suburban","fracture:"]],
+    ["버려진 차량","도로에 흩어진 장애물. 날아가는 용도","BreakableObject","필요",["kenney:/car-kit","poly:abandoned car"]],
+    ["가로 소품","신호등, 가로등, 소화전, 표지판, 쓰레기통, 벤치","BreakableObject","필요",["kenney:/city-kit-roads","poly:street lamp","kenney:/survival-kit"]],
+    ["바리케이드 · 콘","나무 바리케이드, 콘크리트 블록, 드럼통. 아포칼립스 느낌","BreakableObject","필요",["kenney:/survival-kit","poly:barricade","synty:apocalypse"]],
+    ["배경 건물 · 스카이라인","도로 양옆 원경. 파괴 안 되는 저해상도 건물","MapManager / Chunk","필요",["kenney:/city-kit-commercial","quat:"]],
+  ],
+  west: [
+    ["사막 도로 · 지형","흙길, 모래 바닥, 바위. 미끄러운 조작감 표현","Floor / FloorDataSO","필요",["poly:desert rock","ambient:sand","kenney:/nature-kit"]],
+    ["서부 건물","살룬, 보안관 사무소, 나무 판자 건물. 파편 파괴","BreakableObject","필요",["synty:western","poly:saloon","sketch:western town low poly"]],
+    ["서부 소품","나무통, 마차, 수레, 건초더미, 물통, 울타리","BreakableObject","필요",["poly:barrel","poly:wagon","kenney:/pirate-kit"]],
+    ["선인장 · 회전초","부딪히면 날아가는 가벼운 장애물","BreakableObject","필요",["kenney:/nature-kit","poly:cactus","poly:tumbleweed"]],
+  ],
+  mart: [
+    ["마트 실내 바닥 · 벽","타일 바닥, 천장 조명, 진열대 통로","Floor / Chunk","필요",["ambient:tiles","sketch:supermarket interior low poly"]],
+    ["진열대 · 가판대","연쇄로 쓰러지는 핵심 장애물. 칸이 분리된 모델이면 좋음","ObjectPush","필요",["poly:shelf","sketch:supermarket shelf low poly","synty:shops"]],
+    ["상품 소품","캔, 박스, 과일, 병. 진열대에서 우르르 쏟아지는 용도","ObjectPush","필요",["kenney:/food-kit","poly:cereal box"]],
+    ["쇼핑 카트 · 계산대 · 냉장고","중형 장애물. 카트는 날아가고 냉장고는 파편","BreakableObject","필요",["poly:shopping cart","kenney:/furniture-kit","sketch:cash register low poly"]],
+  ],
+  subway: [
+    ["지하철 통로 · 터널","플랫폼, 터널 벽, 계단, 천장 조명","Floor / Chunk","필요",["kenney:/train-kit","sketch:subway tunnel low poly","synty:city"]],
+    ["레일 · 침목","바닥 반복 타일","Floor","필요",["kenney:/train-kit","poly:rail track"]],
+    ["지하철 차량","부딪히면 안으로 들어감. 내부가 비어 있는 모델 필요","특수 연출","필요",["kenney:/train-kit","poly:subway train","sketch:subway car interior"]],
+    ["역 소품","개찰구, 벤치, 자판기, 안내판","BreakableObject","필요",["poly:turnstile","poly:vending machine","kenney:/furniture-kit"]],
+  ],
+  special: [
+    ["피해야 하는 장애물","충돌 시 게이지 감소. 가시 바리케이드, 지뢰, 유조차처럼 위험해 보이는 것","충돌 판정 (미구현)","필요",["poly:spike barricade","poly:landmine","synty:apocalypse"]],
+    ["콤보 장애물","일정 콤보 이상일 때만 부서짐. 강철 문, 장갑 바리케이드, 컨테이너","충돌 판정 (미구현)","필요",["poly:shipping container","poly:steel gate","kenney:/survival-kit"]],
+    ["경고 표시","위험 장애물 위에 뜨는 아이콘 · 빨간 외곽선","UI / Outline 셰이더","필요",["icons:","kenney:/ui-pack"]],
+  ],
+  skill: [
+    ["옆 톱날 (최현우)","차체 옆 회전 톱날 모델. 지금은 기어 메시로 대체 중","Hyunwoo/Gear.prefab · GearSkill","일부 보유",["poly:saw blade","sketch:circular saw blade low poly"]],
+    ["미니건 (윤인식)","차 지붕 위 회전 총열, 총알 · 탄피","Insik/MiniGun.prefab · Bullet.prefab","일부 보유",["poly:minigun","sketch:gatling gun low poly","kenney:/blaster-kit"]],
+    ["TNT (안진혁)","다이너마이트 모델과 폭발","AJH/Dynamite.prefab · DynamiteExplosion","보유",["kenney:/survival-kit"]],
+    ["부스터","배기구 불꽃, 질소통. 스페이스 사용 시","Hyunwoo/BoostSkill","필요",["poly:nitro tank","store:rocket flame"]],
+    ["고철 · 골드 드롭","파괴 시 떨어지는 재화. 자석으로 빨려 오는 연출","재화 시스템 (미구현)","필요",["poly:scrap metal","kenney:/survival-kit","poly:gold coin"]],
+  ],
+  vfx: [
+    ["폭발 · 화염","강충돌, TNT","Hovl 3D Fire and Explosions · Stylized Explosives","보유",[]],
+    ["타격 · 충돌 이펙트","약충돌 / 강충돌 2단계","Epic Toon FX · GGW/RandomHitParticle","보유",[]],
+    ["화면 흔들림 · 히트스톱","충돌 손맛","Feel (MMFeedbacks)","보유",[]],
+    ["잔해 파편","건물 · 특수 스킬 충돌 시 조각나서 흩어짐","Hyunwoo/BrokenCube","일부 보유",["fracture:","store:fracture"]],
+    ["타이어 연기 · 스키드 자국","좌우 이동, 부스터 시 바퀴 쪽 연기","Car / Trail Renderer","필요",["kenney:/particle-pack","store:tire smoke"]],
+    ["피 · 좀비 파편","좀비가 날아갈 때. 수위는 팀에서 결정","BreakableObject","필요",["kenney:/particle-pack","store:blood fx"]],
+  ],
+  look: [
+    ["픽셀 필터","3D에 픽셀 필터 씌우는 아트 스타일","RetroToon","보유",[]],
+    ["툰 셰이더 · 외곽선","캐릭터 · 장애물 외곽선","sungwook/Toon Shaders Pro","보유",[]],
+    ["바닥 텍스처","아스팔트, 모래, 타일, 콘크리트. 바이옴별 1~2장","Floor 머티리얼","필요",["ambient:asphalt","ambient:sand","haven:"]],
+    ["데칼","균열, 핏자국, 그래피티, 기름 얼룩","도로 · 벽","필요",["ambient:decal","itch:graffiti decals"]],
+    ["스카이박스","탁한 아포칼립스 하늘, 노을","Lighting","필요",["haven:","store:skybox"]],
+  ],
+  ui: [
+    ["게이지 바","계속 줄어드는 연료 · 체력 게이지","HUD (미구현)","필요",["kenney:/ui-pack","itch:post apocalyptic ui"]],
+    ["콤보 카운터","콤보 숫자, 20콤보 이상 강조 연출","HUD (미구현)","필요",["itch:combo counter","gfont:"]],
+    ["업그레이드 노드 아이콘","속도, 가속, 무게, 연료, 재화, 부스터, 스킬","KSM/SkillNode.prefab · SkillNodeUI","필요",["icons:","kenney:/game-icons"]],
+    ["재화 아이콘","고철, 골드","HUD · 상점","필요",["icons:","kenney:/ui-pack"]],
+    ["한글 폰트","맥시멀리즘 · 강한 타격감에 맞는 굵은 제목체와 읽기 쉬운 본문체","TextMesh Pro","필요",["noonnu:","gfont:"]],
+    ["버튼 · 패널","메인 메뉴, 결과 화면, 업그레이드 화면","Insik/BtnScript","필요",["kenney:/ui-pack","itch:grunge ui"]],
+  ],
+};
+
+const COUNT = Object.fromEntries(CATS.map(c => [c.id, ROWS[c.id].length]));
+const active = new Set();
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const done = {};
+let db = null, canSave = false;
+function key(catId, name){
+  let h = 2166136261;
+  for (const ch of name){ h ^= ch.codePointAt(0); h = Math.imul(h, 16777619) >>> 0; }
+  return catId + "-" + h.toString(16);
+}
+function doneCount(id){ return ROWS[id].filter(r => done[key(id, r[0])]).length; }
+
+let found = [];
+let openKey = null, ferr = "";
+const draft = {url:""};
+function linkLabel(u){
+  try { const x = new URL(u); const last = decodeURIComponent(x.pathname).split("/").filter(Boolean).pop(); return x.hostname.replace(/^www\./,"") + (last ? " · " + last : ""); }
+  catch { return u; }
+}
+function foundCell(id, name){
+  const k = key(id, name);
+  const f = found.find(x => x.id === k);
+  let items = "";
+  if (f && openKey !== k){
+    const ok = typeof f.url === "string" && f.url.startsWith("https://");
+    const link = ok ? `<a href="${esc(f.url)}" target="_blank" rel="noopener noreferrer">${esc(linkLabel(f.url))}</a>` : `<span>${esc(f.url || "")}</span>`;
+    items = `<div class="fitem">${link}${canSave?`<button class="fx" data-open="${k}" aria-label="링크 수정" title="수정">✎</button><button class="fx" data-del="${k}" aria-label="삭제" title="삭제">×</button>`:""}</div>`;
+  }
+  let tail = "";
+  if (canSave){
+    if (openKey === k) tail = `<div class="fform"><input id="f-url" type="url" placeholder="에셋 링크 (https://...)" value="${esc(draft.url)}">${ferr?`<span class="ferr">${esc(ferr)}</span>`:""}<div class="fbtns"><button class="fsave" data-save="${k}">저장</button><button data-cancel="1">취소</button></div></div>`;
+    else if (!f) tail = `<button class="fadd" data-open="${k}">+ 링크 추가</button>`;
+  }
+  return `<td class="found">${items}${tail || (items ? "" : '<span class="dash">—</span>')}</td>`;
+}
+
+function renderSources(){
+  document.getElementById("srcs").innerHTML = Object.keys(SRC).map(k => {
+    const s = SRC[k]; const url = s[2].replace("{q}", "");
+    return `<a class="chip" style="--h:var(--accent)" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(s[0])} <span style="color:var(--muted);font-weight:500">${esc(s[1])}</span></a>`;
+  }).join("");
+}
+
+function renderStats(){
+  const all = CATS.flatMap(c => ROWS[c.id]);
+  const fin = CATS.reduce((a,c)=>a+doneCount(c.id),0);
+  const need = all.filter(r => r[3] === "필요").length;
+  const own = all.filter(r => r[3] !== "필요").length;
+  document.getElementById("stats").innerHTML =
+    `<div class="stat"><b>${fin} / ${all.length}</b><span>완료</span></div>` +
+    `<div class="stat"><b>${need}</b><span>찾아야 함</span></div>` +
+    `<div class="stat"><b>${own}</b><span>보유 · 일부 보유</span></div>` +
+    `<div class="stat"><b>${found.length}</b><span>링크 등록</span></div>`;
+}
+
+function renderLegend(){
+  document.getElementById("legend").innerHTML = CATS.map(c =>
+    `<button class="chip" style="--h:${c.color}" data-c="${c.id}" aria-pressed="${active.has(c.id)}">${c.name} <span class="c">${COUNT[c.id]}</span></button>`
+  ).join("");
+}
+
+function match(row, q){
+  if (!q) return true;
+  const srcText = row[4].map(s => { const k = s.split(":")[0]; return (SRC[k]?.[0] || "") + " " + s; }).join(" ");
+  return (row.slice(0,4).join(" ") + " " + srcText).toLowerCase().includes(q);
+}
+
+function section(c, inner){
+  const d = doneCount(c.id), t = COUNT[c.id];
+  return `<section class="sec" style="--h:${c.color}"><div class="sec-h"><h2>${c.name}</h2><span class="cnt"><b>${d}</b> / ${t} 완료</span><span class="prog"><i style="width:${t?Math.round(d/t*100):0}%"></i></span><span class="tip">${esc(TIPS[c.id])}</span></div>${inner}</section>`;
+}
+
+function table(id, rows){
+  return `<div class="tbl-wrap"><table><thead><tr><th class="ck">완료</th><th>에셋</th><th>용도 · 메모</th><th>연결 지점</th><th>상태</th><th>찾아볼 곳</th><th>찾은 에셋</th></tr></thead><tbody>${
+    rows.map(r => {
+      const k = key(id, r[0]);
+      const st = r[3] === "보유" ? "own" : r[3] === "일부 보유" ? "part" : "";
+      const srcs = r[4].length ? `<div class="srcs">${r[4].map(srcLink).join("")}</div>` : '<span class="dash">—</span>';
+      return `<tr class="${done[k]?"done":""}"><td class="ck"><input type="checkbox" data-k="${k}" aria-label="${esc(r[0])} 완료" ${done[k]?"checked":""} ${canSave?"":"disabled"}></td><td class="name">${esc(r[0])}</td><td class="desc">${esc(r[1])}</td><td><code>${esc(r[2])}</code></td><td><span class="pill ${st}">${esc(r[3])}</span></td><td>${srcs}</td>${foundCell(id, r[0])}</tr>`;
+    }).join("")
+  }</tbody></table></div>`;
+}
+
+function render(){
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  const todo = document.getElementById("onlyTodo").checked;
+  let html = "";
+  for (const c of CATS){
+    if (active.size && !active.has(c.id)) continue;
+    const rows = ROWS[c.id].filter(r => match(r, q) && !(todo && done[key(c.id, r[0])]));
+    if (rows.length) html += section(c, table(c.id, rows));
+  }
+  document.getElementById("view").innerHTML = html || `<div class="sec empty">${todo ? "남은 항목이 없습니다." : "검색 결과가 없습니다."}</div>`;
+  renderStats();
+}
+
+function setNote(t){ document.getElementById("savenote").textContent = t; }
+const view = document.getElementById("view");
+
+view.addEventListener("change", async e => {
+  const box = e.target.closest("input[data-k]"); if (!box || !db) return;
+  const k = box.dataset.k, on = box.checked;
+  box.disabled = true;
+  try {
+    if (on) await db.collection("done").doc(k).set({done:true, at:Date.now()});
+    else await db.collection("done").doc(k).delete();
+  } catch (err) {
+    box.checked = !on;
+    setNote(err && err.code === "not_granted" ? "체크는 편집 권한이 있는 사람만 저장할 수 있어요." : "저장하지 못했어요. 잠시 후 다시 눌러 주세요.");
+  }
+  box.disabled = false;
+});
+view.addEventListener("input", e => { if (e.target.id === "f-url") draft.url = e.target.value; });
+view.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.id === "f-url"){ e.preventDefault(); view.querySelector("[data-save]")?.click(); }
+  if (e.key === "Escape" && openKey){ openKey = null; render(); }
+});
+view.addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b || !db) return;
+  if (b.dataset.open){
+    openKey = b.dataset.open; draft.url = (found.find(x => x.id === openKey) || {}).url || ""; ferr = "";
+    render(); document.getElementById("f-url")?.focus(); return;
+  }
+  if (b.dataset.cancel){ openKey = null; ferr = ""; render(); return; }
+  if (b.dataset.save){
+    const url = draft.url.trim();
+    if (!url.startsWith("https://")){ ferr = "https:// 로 시작하는 링크를 넣어 주세요."; render(); document.getElementById("f-url")?.focus(); return; }
+    b.disabled = true;
+    try { await db.collection("found").doc(b.dataset.save).set({url: url.slice(0, 1000), at: Date.now()}); openKey = null; ferr = ""; }
+    catch (err) { ferr = err && err.code === "not_granted" ? "편집 권한이 있는 사람만 저장할 수 있어요." : "저장하지 못했어요. 다시 눌러 주세요."; }
+    render(); return;
+  }
+  if (b.dataset.del){
+    b.disabled = true;
+    try { await db.collection("found").doc(b.dataset.del).delete(); }
+    catch { b.disabled = false; setNote("삭제하지 못했어요. 다시 눌러 주세요."); }
+  }
+});
+document.getElementById("onlyTodo").addEventListener("change", render);
+document.getElementById("q").addEventListener("input", render);
+document.getElementById("legend").addEventListener("click", e => {
+  const b = e.target.closest("button[data-c]"); if (!b) return;
+  const id = b.dataset.c;
+  active.has(id) ? active.delete(id) : active.add(id);
+  renderLegend(); render();
+});
+
+(async () => {
+  const timer = setTimeout(() => setNote("체크 상태를 불러오지 못했어요. 표는 그대로 볼 수 있어요."), 10000);
+  db = await (window.claude?.use ? window.claude.use("db") : null);
+  if (!db){ clearTimeout(timer); setNote("로그인하면 체크와 링크를 저장할 수 있어요."); return; }
+  db.collection("done").onSnapshot(snap => {
+    clearTimeout(timer);
+    for (const k in done) delete done[k];
+    snap.docs.forEach(d => { if (d.exists) done[d.id] = true; });
+    canSave = true;
+    setNote("체크하면 팀 모두에게 바로 반영돼요.");
+    render();
+  }, () => { clearTimeout(timer); setNote("체크 상태를 불러오지 못했어요. 표는 그대로 볼 수 있어요."); });
+  db.collection("found").onSnapshot(snap => {
+    found = snap.docs.filter(d => d.exists).map(d => ({id: d.id, ...(d.data() || {})})).sort((a, b) => (a.at || 0) - (b.at || 0));
+    render();
+    if (openKey) document.getElementById("f-url")?.focus();
+  }, () => {});
+})();
+
+renderSources(); renderLegend(); render();
+</script>

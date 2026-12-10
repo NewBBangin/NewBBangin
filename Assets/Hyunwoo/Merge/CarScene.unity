@@ -166,7 +166,6 @@ MonoBehaviour:
   stages:
   - {fileID: 11400000, guid: 4a441674d495a9144a55ce56021705f8, type: 2}
   obstacles: []
-  chunkManager: {fileID: 1008047710}
   edgePadding: 1.6
   spawnHeigh: 1
   enableDebugStageKey: 1
@@ -325,7 +324,7 @@ Transform:
   m_GameObject: {fileID: 533430276}
   serializedVersion: 2
   m_LocalRotation: {x: 0.19589986, y: 0.000000019725032, z: -0.0000000039404817, w: 0.9806239}
-  m_LocalPosition: {x: 1.99, y: 7.49, z: -7.02}
+  m_LocalPosition: {x: 16.99, y: 7.49, z: -7.02}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1158,6 +1157,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1125860556}
   - component: {fileID: 1125860555}
+  - component: {fileID: 1125860557}
   m_Layer: 0
   m_Name: GaugeSystem
   m_TagString: Untagged
@@ -1196,6 +1196,19 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1125860557
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1125860554}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48d157c9a2f8c434ba840398d1e03a56, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo._3rdMerge.GoToRunScene
+  sceneIndex: 2
 --- !u!1 &1228976661
 GameObject:
   m_ObjectHideFlags: 0
@@ -1833,7 +1846,7 @@ Transform:
   m_GameObject: {fileID: 1561203351}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 15, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:

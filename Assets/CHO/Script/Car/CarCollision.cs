@@ -1,14 +1,13 @@
 using UnityEngine;
 
 // 차 루트(Rigidbody + Collider가 있는 오브젝트)에 붙여야 충돌 이벤트를 받음
+// 감속값·쿨타임은 CarTuning의 collision 항목에서 읽어옴 (Car 루트의 CarStats 인스펙터에서 조정)
 public class CarCollision : MonoBehaviour
 {
    [SerializeField] private CarMovement movement;
 
-   [Header("Impact")]
+   [Tooltip("감속시킬 장애물 레이어")]
    [SerializeField] private LayerMask obstacleLayers = ~0;
-   [SerializeField] private float speedLossPerHit = 8f;//감속값
-   [SerializeField] private float hitCooldown = 0.1f; // 파편 여러 개가 한 번에 닿을 때 중복 감속 방지
 
    private float _lastHitTime = -999f;
 
@@ -19,7 +18,6 @@ public class CarCollision : MonoBehaviour
 
    private void OnCollisionEnter(Collision collision)
    {
-      Debug.Log('l');
       HitObstacle(collision);
    }
 
@@ -31,9 +29,12 @@ public class CarCollision : MonoBehaviour
       if (collision.rigidbody == null) return;
       if (collision.transform.root == transform.root) return;
       if ((obstacleLayers.value & (1 << collision.gameObject.layer)) == 0) return;
-      if (Time.time - _lastHitTime < hitCooldown) return;
+
+      CarTuning.CollisionSettings settings = movement.Stats.Tuning.collision;
+      if (Time.time - _lastHitTime < settings.hitCooldown) return;
 
       _lastHitTime = Time.time;
-      movement.DownSpeed(speedLossPerHit);
+      //movement.DownSpeed(settings.speedLossPerHit);
+      movement.DownSpeed(settings.speedLossPerHit / 3);
    }
 }
