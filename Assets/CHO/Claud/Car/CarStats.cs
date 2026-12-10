@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // 차의 "업그레이드 되는 값"을 한 곳에서 관리하는 곳. Car 루트에 붙임.
+// (속도·가속·핸들링·충돌 + 부스터·연료·재화. 목록은 CarStat 참고)
 //
 //   최종값 = (기본값 + 더하기 합계) × (1 + 퍼센트 합계 / 100)  → 그 다음 범위 제한
 //   - 기본값: CarTuning 에셋의 [업글] 값
@@ -60,6 +61,17 @@ public class CarStats : MonoBehaviour
     public float SideSpeed => Get(CarStat.SideSpeed);
     public float ImpactResist => Get(CarStat.ImpactResist);
 
+    public float BoostGain => Get(CarStat.BoostGain);
+    public float BoostSpeed => Get(CarStat.BoostSpeed);
+    public float BoostDuration => Get(CarStat.BoostDuration);
+
+    public float FuelCapacity => Get(CarStat.FuelCapacity);
+    public float FuelConsumption => Get(CarStat.FuelConsumption);
+    public float FuelRecovery => Get(CarStat.FuelRecovery);
+
+    public float CurrencyGain => Get(CarStat.CurrencyGain);
+    public float ComboCurrencyMultiplier => Get(CarStat.ComboCurrencyMultiplier);
+
     public IReadOnlyList<CarStatBonus> Bonuses => bonuses;
 
     public float Get(CarStat stat)
@@ -84,6 +96,14 @@ public class CarStats : MonoBehaviour
             case CarStat.Acceleration: return t.movement.acceleration;
             case CarStat.SideSpeed: return t.side.sideSpeed;
             case CarStat.ImpactResist: return t.collision.impactResist;
+            case CarStat.BoostGain: return t.booster.gaugeGain;
+            case CarStat.BoostSpeed: return t.booster.boostSpeed;
+            case CarStat.BoostDuration: return t.booster.duration;
+            case CarStat.FuelCapacity: return t.fuel.capacity;
+            case CarStat.FuelConsumption: return t.fuel.consumption;
+            case CarStat.FuelRecovery: return t.fuel.recovery;
+            case CarStat.CurrencyGain: return t.currency.gain;
+            case CarStat.ComboCurrencyMultiplier: return t.currency.comboMultiplier;
             default: return 0f;
         }
     }
@@ -98,7 +118,8 @@ public class CarStats : MonoBehaviour
             case CarStat.Acceleration: return Mathf.Max(0.01f, value);
             case CarStat.SideSpeed: return Mathf.Max(0f, value);
             case CarStat.ImpactResist: return Mathf.Clamp01(value);
-            default: return value;
+            case CarStat.FuelCapacity: return Mathf.Max(1f, value);
+            default: return Mathf.Max(0f, value);//부스터·연료·재화 값은 음수가 되지 않게
         }
     }
 
