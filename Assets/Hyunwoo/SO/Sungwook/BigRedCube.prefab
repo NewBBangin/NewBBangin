@@ -13,8 +13,8 @@ GameObject:
   - component: {fileID: 7956269193396795575}
   - component: {fileID: 4798884061474641885}
   - component: {fileID: 7415549589138458213}
-  - component: {fileID: 7533028586215851877}
   - component: {fileID: 5232920847157080529}
+  - component: {fileID: 1977989933536765310}
   m_Layer: 6
   m_Name: BigRedCube
   m_TagString: Untagged
@@ -142,19 +142,6 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &7533028586215851877
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2157854537695933537}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: bd879660013658c49992fa597aec6759, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ObjectPush
-  force: 10
 --- !u!114 &5232920847157080529
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -173,3 +160,16 @@ MonoBehaviour:
   grindTime: 0.05
   pieceForce: 3.08
   pieceLifetime: 2.5
+--- !u!114 &1977989933536765310
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2157854537695933537}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ed0537de2ffb2584b96b64f1ad8be51c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::KillObject
+  force: 20

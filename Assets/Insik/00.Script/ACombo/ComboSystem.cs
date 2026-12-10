@@ -7,16 +7,16 @@ using UnityEngine.InputSystem;
 
 public class ComboSystem : MonoBehaviour
 {
-    public event Action OnComboUp;
+    public static ComboSystem Instance { get; private set; }
+    
     [SerializeField] private GaugeSystem gauge;
     [SerializeField] private TextMeshProUGUI comboText;
     [SerializeField, Min(0)] private int _comboCount = 0;
     private Coroutine _waitCoroutine;
 
-
-    private void OnEnable()
+    private void Awake()
     {
-        OnComboUp += ComboUp;
+        Instance = this;
     }
 
     private void Start()
@@ -24,18 +24,7 @@ public class ComboSystem : MonoBehaviour
         comboText.gameObject.SetActive(false);    
     }
 
-
-    private void Update()
-    {
-        if (Keyboard.current.uKey.wasPressedThisFrame) OnComboUp?.Invoke();
-    }
-
-    private void OnDisable()
-    {
-        OnComboUp -= ComboUp;
-    }
-
-    private void ComboUp()
+    public void ComboUp()
     {
         comboText.gameObject.SetActive(true);
         ++_comboCount;
@@ -46,6 +35,8 @@ public class ComboSystem : MonoBehaviour
         {
             StopCoroutine(_waitCoroutine);
         }
+        
+        // 나중에 조절하기
         _waitCoroutine = StartCoroutine(Wait(0.3f + 0.7f / (1f + Mathf.Exp(0.8f * (_comboCount - 15f)))));
         
     }
