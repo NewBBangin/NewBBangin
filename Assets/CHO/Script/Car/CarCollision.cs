@@ -35,6 +35,7 @@ public class CarCollision : MonoBehaviour
       if (Time.time - _lastHitTime < settings.hitCooldown) return;
 
       _lastHitTime = Time.time;
-      movement.DownSpeed(settings.speedLossPerHit);
+      //movement.DownSpeed(settings.speedLossPerHit);
+      movement.DownSpeed(settings.speedLossPerHit / 3);
    }
 }

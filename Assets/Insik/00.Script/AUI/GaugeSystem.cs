@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class GaugeSystem : MonoBehaviour
@@ -38,12 +39,14 @@ public class GaugeSystem : MonoBehaviour
 
         if(_currentValue <= 0)
         {
-            Debug.Log("¤¸¤¤ ¾ÆºÎ¶ó°¡ ³ªÀÎ´Ù gg ");
+            Debug.Log("ï¿½ï¿½ï¿½ï¿½ ï¿½ÆºÎ¶ï¿½ ï¿½ï¿½ï¿½Î´ï¿½ gg ");
             _currentValue = 0;
+            SceneManager.LoadScene(2);
             return;
         }
 
-        _currentValue -= Time.deltaTime;
+        //_currentValue -= Time.deltaTime;
+        _currentValue -= Time.deltaTime * 4;
         SetGauge(_minValue, _maxValue, (int)_currentValue);
 
     }
