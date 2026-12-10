@@ -23,8 +23,7 @@ public class CarTuning : ScriptableObject
     [Tooltip("차체 기울기 연출 (CarVisualTween)")]
     public VisualSettings visual = new VisualSettings();
 
-    [Tooltip("카메라 연출 (CarCameraFX)")]
-    public CameraSettings camera = new CameraSettings();
+    // 카메라 값(FOV·기울기·흔들림)은 여기 없음 → CinemachineCamera의 CarCameraFX 컴포넌트에서 조정
 
     [Serializable]
     public class MovementSettings
@@ -122,38 +121,5 @@ public class CarTuning : ScriptableObject
 
         [Tooltip("충돌할 때 앞으로 꾸벅하는 힘")]
         public float impactPitchKick = 40f;
-    }
-
-    [Serializable]
-    public class CameraSettings
-    {
-        [Header("FOV (빨라질수록 화면이 넓어짐)")]
-        [Tooltip("최저속도일 때 화각")]
-        public float baseFov = 65f;
-
-        [Tooltip("기본 최고속도(업그레이드 전)일 때 화각")]
-        public float maxFov = 105f;
-
-        [Tooltip("업그레이드·부스터로 더 빨라지면 화각이 계속 넓어지는데, 이 값 이상은 안 넓어짐")]
-        public float fovLimit = 125.4f;
-
-        [Tooltip("켜면 최저속도~최고속도 구간에 맞춰 화각이 변함. 끄면 예전 방식(속도 0 ~ fovSpeedRef)")]
-        public bool fovUseSpeedRange = true;
-
-        [Tooltip("fovUseSpeedRange를 껐을 때만 사용")]
-        public float fovSpeedRef = 50f;
-
-        [Tooltip("화각이 바뀌는 부드러움. 클수록 빨리 바뀜")]
-        public float fovSmooth = 6f;
-
-        [Header("화면 기울기 (Dutch)")]
-        [Tooltip("좌우로 움직일 때 화면이 기울어지는 각도")]
-        public float dutchAngle = 1.5f;
-        public float dutchSmooth = 6f;
-
-        [Header("충돌 흔들림")]
-        [Tooltip("줄어든 속도 1당 흔들림 세기")]
-        public float shakePerSpeedLoss = 0.1f;
-        public float maxShake = 1.5f;
     }
 }
