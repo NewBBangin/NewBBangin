@@ -1,0 +1,196 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+// 차의 "업그레이드 되는 값"을 한 곳에서 관리하는 곳. Car 루트에 붙임.
+//
+//   최종값 = (기본값 + 더하기 합계) × (1 + 퍼센트 합계 / 100)  → 그 다음 범위 제한
+//   - 기본값: CarTuning 에셋의 [업글] 값
+//   - 보너스: SetBonus / SetTimedBonus 로 넣음 (튜닝 에셋은 절대 안 건드림)
+//
+// 사용 예)
+//   CarStats.Current.SetBonus("엔진강화", CarStat.MaxSpeed, add: 5f);               // 최고속도 +5 (계속 유지)
+//   CarStats.Current.SetBonus("엔진강화", CarStat.MaxSpeed, add: 10f);              // 같은 이름이면 덮어씀 → +10
+//   CarStats.Current.SetBonus("터보", CarStat.Acceleration, percent: 20f);          // 가속력 +20%
+//   CarStats.Current.SetTimedBonus("부스터", CarStat.MaxSpeed, 3f, percent: 30f);   // 3초 동안 최고속도 +30%
+//   CarStats.Current.RemoveBonus("엔진강화");                                        // 그 이름의 보너스 전부 제거
+//   float speed = CarStats.Current.MaxSpeed;                                          // 최종값 읽기
+[DisallowMultipleComponent]
+public class CarStats : MonoBehaviour
+{
+    // 튜닝 에셋을 안 넣었을 때 Resources 폴더에서 찾는 이름 (다른 씬의 차도 같은 값을 쓰게)
+    public const string DefaultTuningName = "CarTuning_Default";
+
+    [Tooltip("차의 모든 값이 들어있는 튜닝 에셋. 비워두면 Resources의 CarTuning_Default를 사용")]
+    [SerializeField] private CarTuning tuning;
+
+    [Tooltip("인스펙터에서 직접 넣어보는 보너스 (업그레이드 테스트용).\n플레이 중에 넣으면 멈출 때 사라지고, 플레이 전에 넣으면 프리팹에 저장되니 주의")]
+    [SerializeField] private List<CarStatBonus> testBonuses = new List<CarStatBonus>();
+
+    private readonly List<CarStatBonus> bonuses = new List<CarStatBonus>();
+    private CarTuning fallbackTuning;
+
+    // 보너스가 추가/변경/삭제될 때 (UI 갱신 등에 사용)
+    public event Action OnStatsChanged;
+
+    // 지금 게임에 있는 차의 CarStats
+    public static CarStats Current => CarMovement.instance != null ? CarMovement.instance.Stats : null;
+
+    public CarTuning Tuning
+    {
+        get
+        {
+            if (tuning != null) return tuning;
+            if (fallbackTuning == null)
+            {
+                fallbackTuning = Resources.Load<CarTuning>(DefaultTuningName);
+                if (fallbackTuning == null)
+                {
+                    fallbackTuning = ScriptableObject.CreateInstance<CarTuning>();
+                    Debug.LogWarning($"CarStats: '{DefaultTuningName}' 튜닝 에셋을 못 찾아서 코드 기본값을 사용합니다.", this);
+                }
+            }
+            return fallbackTuning;
+        }
+    }
+
+    // ── 최종값 (업그레이드 포함) ─────────────────────────
+    public float MaxSpeed => Get(CarStat.MaxSpeed);
+    public float Acceleration => Get(CarStat.Acceleration);
+    public float SideSpeed => Get(CarStat.SideSpeed);
+    public float ImpactResist => Get(CarStat.ImpactResist);
+
+    public IReadOnlyList<CarStatBonus> Bonuses => bonuses;
+
+    public float Get(CarStat stat)
+    {
+        float add = 0f;
+        float percent = 0f;
+        float now = Time.time;
+        Sum(bonuses, stat, now, ref add, ref percent);
+        Sum(testBonuses, stat, now, ref add, ref percent);
+
+        float value = (GetBase(stat) + add) * Mathf.Max(0f, 1f + percent / 100f);
+        return Limit(stat, value);
+    }
+
+    // 업그레이드 전 기본값 (튜닝 에셋 값)
+    public float GetBase(CarStat stat)
+    {
+        CarTuning t = Tuning;
+        switch (stat)
+        {
+            case CarStat.MaxSpeed: return t.movement.maxSpeed;
+            case CarStat.Acceleration: return t.movement.acceleration;
+            case CarStat.SideSpeed: return t.side.sideSpeed;
+            case CarStat.ImpactResist: return t.collision.impactResist;
+            default: return 0f;
+        }
+    }
+
+    private float Limit(CarStat stat, float value)
+    {
+        CarTuning t = Tuning;
+        switch (stat)
+        {
+            case CarStat.MaxSpeed:
+                return Mathf.Clamp(value, t.movement.minSpeed, Mathf.Max(t.movement.minSpeed, t.movement.maxSpeedCap));
+            case CarStat.Acceleration: return Mathf.Max(0.01f, value);
+            case CarStat.SideSpeed: return Mathf.Max(0f, value);
+            case CarStat.ImpactResist: return Mathf.Clamp01(value);
+            default: return value;
+        }
+    }
+
+    // ── 보너스 넣기 / 빼기 ─────────────────────────────
+    // 계속 유지되는 보너스 (업그레이드). 같은 source + stat 이 있으면 덮어씀
+    public void SetBonus(string source, CarStat stat, float add = 0f, float percent = 0f)
+    {
+        SetBonusInternal(source, stat, add, percent, 0f);
+    }
+
+    // duration초 동안만 유지되는 보너스 (부스터, 아이템 등). 다시 부르면 시간이 새로 시작됨
+    public void SetTimedBonus(string source, CarStat stat, float duration, float add = 0f, float percent = 0f)
+    {
+        if (duration <= 0f)
+        {
+            RemoveBonus(source, stat);
+            return;
+        }
+        SetBonusInternal(source, stat, add, percent, Time.time + duration);
+    }
+
+    public void RemoveBonus(string source)
+    {
+        if (bonuses.RemoveAll(b => b.source == source) > 0) OnStatsChanged?.Invoke();
+    }
+
+    public void RemoveBonus(string source, CarStat stat)
+    {
+        if (bonuses.RemoveAll(b => b.source == source && b.stat == stat) > 0) OnStatsChanged?.Invoke();
+    }
+
+    public bool HasBonus(string source)
+    {
+        float now = Time.time;
+        return bonuses.Exists(b => b.source == source && !b.IsExpired(now));
+    }
+
+    public void ClearBonuses()
+    {
+        if (bonuses.Count == 0) return;
+        bonuses.Clear();
+        OnStatsChanged?.Invoke();
+    }
+
+    private void SetBonusInternal(string source, CarStat stat, float add, float percent, float expireAt)
+    {
+        CarStatBonus bonus = bonuses.Find(b => b.source == source && b.stat == stat);
+        if (bonus == null)
+        {
+            bonus = new CarStatBonus { source = source, stat = stat };
+            bonuses.Add(bonus);
+        }
+        bonus.add = add;
+        bonus.percent = percent;
+        bonus.expireAt = expireAt;
+        OnStatsChanged?.Invoke();
+    }
+
+    private static void Sum(List<CarStatBonus> list, CarStat stat, float now, ref float add, ref float percent)
+    {
+        for (int i = 0; i < list.Count; i++)
+        {
+            CarStatBonus b = list[i];
+            if (b == null || b.stat != stat || b.IsExpired(now)) continue;
+            add += b.add;
+            percent += b.percent;
+        }
+    }
+
+    private void Update()
+    {
+        if (bonuses.Count == 0) return;
+
+        // 시간이 끝난 보너스 정리
+        float now = Time.time;
+        if (bonuses.RemoveAll(b => b.IsExpired(now)) > 0) OnStatsChanged?.Invoke();
+    }
+
+    private void OnValidate()
+    {
+        if (Application.isPlaying) OnStatsChanged?.Invoke();
+    }
+
+    // 차 부품(CarMovement 등)이 자기 차의 CarStats를 찾을 때 사용. 없으면 차 루트에 자동으로 붙임
+    public static CarStats For(Component from)
+    {
+        CarStats stats = from.GetComponentInParent<CarStats>(true);
+        if (stats == null)
+        {
+            stats = from.transform.root.gameObject.AddComponent<CarStats>();
+            Debug.LogWarning($"CarStats가 없어서 '{stats.gameObject.name}'에 자동으로 붙였습니다. (튜닝 에셋: {DefaultTuningName})", stats);
+        }
+        return stats;
+    }
+}

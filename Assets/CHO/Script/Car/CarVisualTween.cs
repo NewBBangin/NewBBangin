@@ -1,21 +1,10 @@
-using DG.Tweening;
 using UnityEngine;
 
+// 차체 기울기 연출 (좌우 롤/요, 가감속 피치, 충돌 꾸벅).
+// 값은 CarTuning의 visual 항목에서 읽어옴 (Car 루트의 CarStats 인스펙터에서 조정)
 public class CarVisualTween : MonoBehaviour
 {
     [SerializeField] private CarMovement movement;
-
-    [Header("Tilt")]
-    [SerializeField] private float maxRoll = 8f;
-    [SerializeField] private float maxYaw = 16f;
-    [SerializeField] private float maxPitch = 2.5f;
-
-    [Header("Spring")]
-    [SerializeField, Range(0f, 1f)] private float leadAmount = 0.35f;
-    [SerializeField] private float frequency = 1.6f;
-    [SerializeField, Range(0.1f, 1f)] private float damping = 0.8f;
-    [SerializeField] private float counterKick = 40f;
-    [SerializeField] private float impactPitchKick = 40f;
 
     private float roll, rollVel;
     private float yaw, yawVel;
@@ -47,40 +36,41 @@ public class CarVisualTween : MonoBehaviour
 
     private void OnImpact(float speedLoss)
     {
-        if (speedLoss > 0f) pitchVel -= impactPitchKick;
+        if (speedLoss > 0f) pitchVel -= movement.Stats.Tuning.visual.impactPitchKick;
     }
 
     private void Update()
     {
         if (movement == null) return;
 
+        CarTuning.VisualSettings v = movement.Stats.Tuning.visual;
         float dt = Time.deltaTime;
         float input = Mathf.Clamp(movement.InputX, -1f, 1f);
         float ratio = movement.SideRatio;
 
-        float source = Mathf.Lerp(ratio, input, leadAmount);
+        float source = Mathf.Lerp(ratio, input, v.leadAmount);
 
         // 반대로 꺾을 때 원래 방향으로 한 번 더 쏠림
         float inputSign = Mathf.Abs(input) > 0.1f ? Mathf.Sign(input) : 0f;
         if (inputSign != 0f && lastInputSign != 0f && inputSign != lastInputSign && Mathf.Abs(ratio) > 0.3f)
         {
-            rollVel += -Mathf.Sign(ratio) * counterKick;
+            rollVel += -Mathf.Sign(ratio) * v.counterKick;
         }
         if (inputSign != 0f) lastInputSign = inputSign;
 
-        Spring(ref roll, ref rollVel, -source * maxRoll, dt);
-        Spring(ref yaw, ref yawVel, source * maxYaw, dt);
+        Spring(ref roll, ref rollVel, -source * v.maxRoll, dt, v);
+        Spring(ref yaw, ref yawVel, source * v.maxYaw, dt, v);
 
         float accelT = Mathf.Clamp(movement.ForwardAccel / Mathf.Max(movement.Acceleration, 1f), -1f, 1f);
-        Spring(ref pitch, ref pitchVel, accelT * maxPitch, dt);
+        Spring(ref pitch, ref pitchVel, accelT * v.maxPitch, dt, v);
 
         transform.localRotation = baseRotation * Quaternion.Euler(-pitch, yaw, roll);
     }
 
-    private void Spring(ref float value, ref float velocity, float target, float dt)
+    private static void Spring(ref float value, ref float velocity, float target, float dt, CarTuning.VisualSettings v)
     {
-        float omega = 2f * Mathf.PI * frequency;
-        float f = 1f + 2f * dt * damping * omega;
+        float omega = 2f * Mathf.PI * v.frequency;
+        float f = 1f + 2f * dt * v.damping * omega;
         float oo = omega * omega;
         float hoo = dt * oo;
         float hhoo = dt * hoo;

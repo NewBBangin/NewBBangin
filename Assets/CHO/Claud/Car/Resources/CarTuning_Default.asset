@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e98baa0344d74d25b9e4aaf1fc086494, type: 3}
+  m_Name: CarTuning_Default
+  m_EditorClassIdentifier: Assembly-CSharp::CarTuning
+  movement:
+    maxSpeed: 74.9
+    maxSpeedCap: 120
+    minSpeed: 30
+    cruiseRatio: 0.5
+    acceleration: 21
+    brake: 40
+    coastDecel: 3
+    deceleration: 30
+  side:
+    sideSpeed: 14.6
+    pressTime: 0.3
+    turnTime: 0.34
+    releaseTime: 0.45
+    inputDeadZone: 0.1
+    useRoadLimit: 0
+    roadCenterX: 0
+    roadHalfWidth: 8
+  collision:
+    impactResist: 0
+    speedLossPerHit: 8
+    hitCooldown: 0.1
+  visual:
+    maxRoll: 8
+    maxYaw: 16
+    maxPitch: 2.5
+    leadAmount: 0.35
+    frequency: 1.6
+    damping: 0.8
+    counterKick: 40
+    impactPitchKick: 40
