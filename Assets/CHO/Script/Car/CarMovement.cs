@@ -14,6 +14,11 @@ public class CarMovement : MonoBehaviour
     private float forwardAccel;
     private CarStats stats;
 
+    //부스터: StartBoost~StopBoost 사이에는 boostSpeed까지 끌어올리고 유지 (최고속도 제한 무시)
+    private float boostSpeed;
+    private float boostRate;
+    public bool IsBoosting => boostSpeed > 0f;
+
     public event System.Action<float> OnImpact;//충돌 이벤트
 
     public CarStats Stats => stats != null ? stats : (stats = CarStats.For(this));
@@ -73,6 +78,8 @@ public class CarMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
+        Debug.Log(currentSpeed);
+        
         float dt = Time.fixedDeltaTime;
 
         UpdateForward(dt);
@@ -128,6 +135,13 @@ public class CarMovement : MonoBehaviour
             rate = Mathf.Max(rate, move.deceleration);
         }
 
+        //부스터 중: 입력과 상관없이 부스터 속도로 (끝나면 위의 감속으로 최고속도까지 자연스럽게 내려옴)
+        if (IsBoosting)
+        {
+            target = Mathf.Max(target, boostSpeed);
+            rate = boostRate;
+        }
+
         currentSpeed = Mathf.MoveTowards(currentSpeed, target, rate * dt);
         forwardAccel = (currentSpeed - before) / dt;
     }
@@ -167,5 +181,17 @@ public class CarMovement : MonoBehaviour
     public void UpSpeed(float value)
     {
         currentSpeed += value;
+    }
+
+    //부스터 시작: 지금 속도에서 speed까지 rampTime초 만에 올라가고, StopBoost 전까지 유지
+    public void StartBoost(float speed, float rampTime)
+    {
+        boostSpeed = speed;
+        boostRate = Mathf.Max(0f, speed - currentSpeed) / Mathf.Max(rampTime, 0.01f);
+    }
+
+    public void StopBoost()
+    {
+        boostSpeed = 0f;
     }
 }
