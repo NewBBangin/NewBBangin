@@ -10,6 +10,8 @@ public class KillObject : MonoBehaviour
     private Rigidbody _rb;
     private BreakableObject _breakable;
 
+    private bool _isCombo;
+    
     private void Awake()
     {
         _rb = GetComponent<Rigidbody>();
@@ -20,14 +22,16 @@ public class KillObject : MonoBehaviour
     private void OnCollisionEnter(Collision collision)
     {
         float currentSpeed = CarMovement.instance.CurrentSpeed;
-        if (currentSpeed > 40)
-        {
-            DistroyCollision(collision);
-        }
-        else
-        {
-            FlyCollision(collision);
-        }
+        // if (currentSpeed > 40)
+        // {
+        //     DistroyCollision(collision);
+        // }
+        // else
+        // {
+        //    FlyCollision(collision);
+        // }
+        
+        FlyCollision(collision);
     }
 
     private void FlyCollision(Collision collision)
@@ -43,8 +47,12 @@ public class KillObject : MonoBehaviour
         direction.y = 1;
         
         _rb.AddForce(direction * force, ForceMode.Impulse);
-        
-        ComboSystem.Instance.ComboUp();
+
+        if (!_isCombo)
+        { 
+            ComboSystem.Instance.ComboUp();
+            _isCombo = true;
+        }
 
         StartCoroutine(Fall());
     }
