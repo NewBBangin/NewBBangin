@@ -1,20 +1,22 @@
 using System.Collections.Generic;
-using UnityEngine;
+
 public class NodeData
 {
-    public NodeBranch branch;
-    public UpgradeTarget target;
-    public UpgradeMethod method;
-    public float value;
     public string id;
     public string name;
     public int price;
     public string effect;
+
+    public NodeBranch branch;
+    public UpgradeTarget target;
+    public UpgradeMethod method;
+    public float value;
+
     public string[] directions;
     public int row;
     public int col;
-    public List<string> children = new();  
-    public List<string> parents = new();    
+    public List<string> parents = new();
+    public List<string> children = new();
 }
 
 public enum NodeBranch
@@ -32,7 +34,10 @@ public enum UpgradeTarget
 {
     None,
     MaxSpeed,
-    SawOpen,SawOpen1,SawOpen2,SawOpen3,
+    SawOpen,
+    SawOpen1,
+    SawOpen2,
+    SawOpen3,
     MaxHp,
     EnginAmount,
     Fortune,
@@ -64,7 +69,7 @@ public enum UpgradeTarget
     StrangeBooster,
     Overcharge,
     Tnt,
-    Minigun,
+    Minigun
 }
 
 public enum UpgradeMethod
@@ -74,5 +79,3 @@ public enum UpgradeMethod
     Unlock,
     AddPercent
 }
-
-
