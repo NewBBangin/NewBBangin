@@ -28,10 +28,11 @@ public class MapManager : Singleton<MapManager>
 
         if (playerTransform == null)
         {
-            sungwook.CarMovement car = FindAnyObjectByType<sungwook.CarMovement>();
+            //sungwook.CarMovement car = FindAnyObjectByType<sungwook.CarMovement>();
+            CarMovement car = FindAnyObjectByType<CarMovement>();
             if (car != null)
             {
-                playerTransform = car.targetParent != null ? car.targetParent : car.transform;
+                playerTransform = car.transform;
             }
         }
 

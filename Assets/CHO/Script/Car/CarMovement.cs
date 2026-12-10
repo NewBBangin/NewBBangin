@@ -51,7 +51,7 @@ public class CarMovement : MonoBehaviour
             return;
         }
         instance = this;
-        DontDestroyOnLoad(carRoot);
+        // DontDestroyOnLoad(carRoot);
 
         if (rigid == null) rigid = GetComponentInParent<Rigidbody>();
         if (rigid == null)
