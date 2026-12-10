@@ -6,22 +6,22 @@ using UnityEngine.InputSystem;
 public class ObstacleSpawner : MonoBehaviour
 {
     [Header("Stage Data")]
-    public List<StageDataSO>    stages;
-    public StageDataSO          CurrentStage { get; private set; }
-   
-    [HideInInspector]   
-    public List<GameObject>     obstacles = new();
+    public List<StageDataSO>           stages;
+    public StageDataSO                 CurrentStage { get; private set; }
+          
+    [HideInInspector]       
+    public List<GameObject>            obstacles           = new();
 
     [Header("Front Chunk Spawning")]
     [SerializeField]        
-    private float               edgePadding         = 0.5f;
-    [SerializeField]         
-    private float               spawnHeigh          = 1f;
-    [SerializeField]        
-    private bool                enableDebugStageKey = true;
-
-    private int                 currentIndex        = -1;
-    private float               timer;
+    private float                      edgePadding         = 0.5f;
+    [SerializeField]                
+    private float                      spawnHeigh          = 1f;
+    [SerializeField]               
+    private bool                       enableDebugStageKey = true;
+       
+    private int                        currentIndex        = -1;
+    private float                      timer;
 
     private void Awake()
     {
@@ -31,14 +31,14 @@ public class ObstacleSpawner : MonoBehaviour
 
     private void LateUpdate()
     {
-        obstacles.RemoveAll(obstacle => obstacle is null);
+        obstacles.RemoveAll(obstacle => obstacle == null);
 
-        if (enableDebugStageKey && Keyboard.current is not null && Keyboard.current.tKey.wasPressedThisFrame)
+        if (enableDebugStageKey && Keyboard.current != null && Keyboard.current.tKey.wasPressedThisFrame)
         {
             ChangeNextStage(CurrentStage);
         }
 
-        if (CurrentStage is null)
+        if (CurrentStage == null)
         {
             return;
         }
@@ -54,11 +54,11 @@ public class ObstacleSpawner : MonoBehaviour
 
     public void ChangeNextStage(StageDataSO currentStage)
     {
-        if (stages is null) return;
+        if (stages == null) return;
 
         for (int i = currentIndex + 1; i < stages.Count; i++)
         {
-            if (stages[i] is null)
+            if (stages[i] == null)
             {
                 continue;
             }
@@ -72,7 +72,7 @@ public class ObstacleSpawner : MonoBehaviour
 
     public void SpawnObstacle()
     {
-        if (CurrentStage is null || CurrentStage.obstacles is null)
+        if (CurrentStage == null || CurrentStage.obstacles == null)
         {
             return;
         }
@@ -80,7 +80,7 @@ public class ObstacleSpawner : MonoBehaviour
         if (!ChunkManager.Instance.TryGetFrontChunk(out Chunk frontChunk)) return;
 
         GameObject prefab = GetRandomObstaclePrefab();
-        if (prefab is null || !frontChunk.TryGetRandomSpawnPosition(edgePadding, spawnHeigh, out Vector3 position))
+        if (prefab == null || !frontChunk.TryGetRandomSpawnPosition(edgePadding, spawnHeigh, out Vector3 position))
         {
             return;
         }
@@ -97,7 +97,7 @@ public class ObstacleSpawner : MonoBehaviour
 
         foreach (var data in CurrentStage.obstacles)
         {
-            if (data is null || data.obstaclePrefab is null)
+            if (data == null || data.obstaclePrefab == null)
             {
                 continue;
             }

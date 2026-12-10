@@ -1,15 +1,20 @@
 using UnityEngine;
 
-internal sealed class ChunkShuffleBag
+public class ChunkShuffleBag
 {
     private readonly int[] order;
-    private int cursor;
-    private int previous = -1;
+    private int            cursor;
+    private int            previous = -1;
 
     public ChunkShuffleBag(int count)
     {
         order = new int[count];
-        for (int i = 0; i < count; i++) order[i] = i;
+        
+        for (int i = 0; i < count; i++)
+        {
+            order[i] = i;
+        }
+        
         cursor = count;
     }
 

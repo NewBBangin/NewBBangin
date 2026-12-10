@@ -4,31 +4,35 @@ using UnityEngine;
 public class MapManager : Singleton<MapManager>
 {
     [Header("References")]
-    public Transform playerTransform;
-    public Transform cameraTransform;
-    public GameObject[] chunkPrefabs = System.Array.Empty<GameObject>();
-
-    [Header("Settings")]
-    public int poolSize = 10;
-    public int visibleChunks = 4;
-    public int chunksBehindPlayer = 1;
+    public Transform           playerTransform;
+    public Transform           cameraTransform;
+    public GameObject[]        chunkPrefabs       = System.Array.Empty<GameObject>();
+   
+    [Header("Settings")]   
+    public int                 poolSize           = 10;
+    public int                 visibleChunks      = 4;
+    public int                 chunksBehindPlayer = 1;
+       
+    public bool                IsSetup => ChunkManager.Instance != null && ChunkManager.Instance.IsSetup;
     
-    public bool IsInitialized => ChunkManager.Instance != null && ChunkManager.Instance.IsInitialized;
-    
-    public Chunk FrontChunk => IsInitialized ? ChunkManager.Instance.FrontChunk : null;
+    public Chunk               FrontChunk => IsSetup ? ChunkManager.Instance.FrontChunk : null;
 
     private void Start()
     {
-        Initialize();
+        Setup();
     }
 
-    public void Initialize()
+    public void Setup()
     {
-        if (IsInitialized) return;
+        if (IsSetup)
+        {
+            return;
+        }
 
         if (playerTransform == null)
         {
             sungwook.CarMovement car = FindAnyObjectByType<sungwook.CarMovement>();
+            
             if (car != null)
             {
                 playerTransform = car.targetParent != null ? car.targetParent : car.transform;
@@ -38,6 +42,6 @@ public class MapManager : Singleton<MapManager>
         Transform target = playerTransform != null ? playerTransform : cameraTransform;
         
         GameObject[] validPrefabs = chunkPrefabs?.Where(prefab => prefab != null).Distinct().ToArray() ?? System.Array.Empty<GameObject>();
-        ChunkManager.Instance.Initialize(validPrefabs, target, poolSize, visibleChunks, chunksBehindPlayer, transform.position);
+        ChunkManager.Instance.Setup(validPrefabs, target, poolSize, visibleChunks, chunksBehindPlayer, transform.position);
     }
 }

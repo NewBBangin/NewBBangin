@@ -3,31 +3,37 @@ using UnityEngine;
 
 public class Chunk : MonoBehaviour
 {
-    [SerializeField] private BoxCollider floorCollider;
-
-    public int ChunkIndex { get; private set; }
-    public Bounds WorldBounds => TransformBounds(localBounds, transform.localToWorldMatrix);
-
-    private Bounds localBounds;
-    private bool isInitialized;
+    #region Fields
+    [SerializeField]
+    private BoxCollider               floorCollider;
+    
+    public  int                       ChunkIndex { get; private set; }
+    private bool                      isSetup;
     private readonly List<GameObject> spawnedObjects = new();
+    
+    private Bounds                    localBounds;
+    public  Bounds                    WorldBounds => TransformBounds(localBounds, transform.localToWorldMatrix);
+    #endregion
 
     public bool InitializeChunk()
     {
-        if (isInitialized) return true;
-        if (!TryGetLocalFloorBounds(transform, floorCollider, out localBounds)) return false;
+        if (isSetup == true)                                                      return true;
+        if (TryGetLocalFloorBounds(transform, floorCollider, out localBounds) == false) return false;
 
-        isInitialized = HasFloorArea(WorldBounds);
-        return isInitialized;
+        isSetup = HasFloorArea(WorldBounds);
+        return isSetup;
     }
 
-    internal static bool TryMeasurePrefab(GameObject prefab, out Bounds bounds)
+    public static bool TryMeasurePrefab(GameObject prefab, out Bounds bounds)
     {
-        bounds = default;
-        Chunk chunk = prefab.GetComponent<Chunk>();
+        bounds         = default;
+        Chunk chunk    = prefab.GetComponent<Chunk>();
         Transform root = prefab.transform;
+        
         if (!TryGetLocalFloorBounds(root, chunk != null ? chunk.floorCollider : null, out Bounds local))
+        {
             return false;
+        }
 
         bounds = TransformBounds(local, Matrix4x4.TRS(Vector3.zero, root.localRotation, root.localScale));
         return HasFloorArea(bounds);
@@ -40,30 +46,37 @@ public class Chunk : MonoBehaviour
 
     private static bool TryGetLocalFloorBounds(Transform root, BoxCollider floor, out Bounds bounds)
     {
-        if (floor == null) floor = root.GetComponent<BoxCollider>();
-        if (floor != null)
+        if (floor == null)
         {
-            bounds = TransformBounds(new Bounds(floor.center, floor.size),
-                root.worldToLocalMatrix * floor.transform.localToWorldMatrix);
+            floor = root.GetComponent<BoxCollider>();
+        }
+        else
+        {
+            bounds = TransformBounds(new Bounds(floor.center, floor.size), root.worldToLocalMatrix * floor.transform.localToWorldMatrix);
             return true;
         }
 
         Renderer[] renderers = root.GetComponentsInChildren<Renderer>(true);
+        
         bounds = default;
-        if (renderers.Length == 0) return false;
-        bounds = TransformBounds(renderers[0].localBounds,
-            root.worldToLocalMatrix * renderers[0].transform.localToWorldMatrix);
+        
+        if (renderers.Length == 0)
+        {
+            return false;
+        }
+        
+        bounds = TransformBounds(renderers[0].localBounds,root.worldToLocalMatrix * renderers[0].transform.localToWorldMatrix);
+        
         for (int i = 1; i < renderers.Length; i++)
         {
-            bounds.Encapsulate(TransformBounds(renderers[i].localBounds,
-                root.worldToLocalMatrix * renderers[i].transform.localToWorldMatrix));
+            bounds.Encapsulate(TransformBounds(renderers[i].localBounds,root.worldToLocalMatrix * renderers[i].transform.localToWorldMatrix));
         }
         return true;
     }
 
     public void Activate(int chunkIndex, Vector3 position)
     {
-        ChunkIndex = chunkIndex;
+        ChunkIndex         = chunkIndex;
         transform.position = position;
         gameObject.SetActive(true);
     }
@@ -77,21 +90,23 @@ public class Chunk : MonoBehaviour
     public bool TryGetRandomSpawnPosition(float edgePadding, float heightOffset, out Vector3 position)
     {
         position = default;
-        if (!isInitialized || !gameObject.activeInHierarchy) return false;
+        if (!isSetup || !gameObject.activeInHierarchy) return false;
 
-        Bounds bounds = WorldBounds;
+        Bounds bounds  = WorldBounds;
         float paddingX = Mathf.Clamp(edgePadding, 0f, bounds.extents.x);
         float paddingZ = Mathf.Clamp(edgePadding, 0f, bounds.extents.z);
-        position = new Vector3(
-            Random.Range(bounds.min.x + paddingX, bounds.max.x - paddingX),
-            bounds.max.y + heightOffset,
-            Random.Range(bounds.min.z + paddingZ, bounds.max.z - paddingZ));
+        position       = new Vector3(Random.Range(bounds.min.x + paddingX, bounds.max.x - paddingX), bounds.max.y + heightOffset, Random.Range(bounds.min.z + paddingZ, bounds.max.z - paddingZ));
+       
         return true;
     }
 
     public void RegisterSpawnedObject(GameObject spawnedObject)
     {
-        if (spawnedObject == null) return;
+        if (spawnedObject == null)
+        {
+            return;
+        }
+        
         spawnedObject.transform.SetParent(transform, true);
         spawnedObjects.Add(spawnedObject);
     }
@@ -100,7 +115,11 @@ public class Chunk : MonoBehaviour
     {
         foreach (GameObject spawnedObject in spawnedObjects)
         {
-            if (spawnedObject == null) continue;
+            if (spawnedObject == null)
+            {
+                continue;
+            }
+            
             spawnedObject.SetActive(false);
             Destroy(spawnedObject);
         }

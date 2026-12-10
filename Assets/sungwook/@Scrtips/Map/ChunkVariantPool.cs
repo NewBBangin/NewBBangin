@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-internal sealed class ChunkVariantPool
+public class ChunkVariantPool
 {
     private readonly IReadOnlyList<GameObject> prefabs;
     private readonly Queue<Chunk>[]            available;
