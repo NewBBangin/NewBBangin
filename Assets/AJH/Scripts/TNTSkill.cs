@@ -9,7 +9,8 @@ namespace AJH.Scripts
         private float _timer;
         [SerializeField]private float _interval = 5f;
         [SerializeField] private GameObject _prefab;
-
+        [SerializeField] private bool enable = true;
+        
         public override void Init()
         {
             _timer = 0;
@@ -17,6 +18,8 @@ namespace AJH.Scripts
 
         public override void Run()
         {
+            if (!enable) return;
+            
             _timer += Time.deltaTime;
             if (_timer > _interval)
             {

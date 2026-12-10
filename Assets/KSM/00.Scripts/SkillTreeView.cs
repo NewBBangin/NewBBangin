@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using DG.Tweening;
 using KSM._00.Scripts;
@@ -12,153 +11,196 @@ public class SkillTreeView : MonoBehaviour
     public SkillNodeUI nodePrefab;
     public RectTransform linePrefab;
     public SkillTreePanZoom zoomPan;
-   
+    public GameObject a;
+    public Button closeBtn;
+    public Button openBtn;
 
     public float spacing = 140f;
     public float lineThickness = 6f;
 
-    private Dictionary<string, SkillNodeUI> _nodeUIs = new();
-    
-    private List<SkillLineUI> _lineUIs = new();
-    
+    [Header("노드 열기 연출 · 전체 도달 시간 (초)")]
+    [Tooltip("창을 연 순간부터 마지막 연결선과 노드가 완전히 나타날 때까지의 시간입니다. 0이면 즉시 표시합니다.")]
+    [SerializeField, Min(0f)] private float openingRevealDuration = 0.75f;
+
+    [Header("계열 색상")]
+    [SerializeField] private Color startColor = new Color32(249, 245, 233, 255);
+    [SerializeField] private Color speedColor = new Color32(243, 198, 109, 255);
+    [SerializeField] private Color specialColor = new Color32(244, 155, 152, 255);
+    [SerializeField] private Color currencyColor = new Color32(114, 216, 189, 255);
+    [SerializeField] private Color boosterColor = new Color32(181, 162, 246, 255);
+    [SerializeField] private Color fuelColor = new Color32(128, 185, 244, 255);
+
+    private const float WaveArrival = 0.66f;
+    private const float WaveEnd = 0.92f;
+    private const float NodeFade = 0.16f;
+    private const float BranchStagger = 0.14f;
+
+    private sealed class OpeningNode
+    {
+        public SkillNodeUI ui;
+        public float distanceFromOrigin;
+        public float startTime;
+        public int remainingParents;
+        public int depth;
+    }
+
+    private sealed class OpeningLine
+    {
+        public Image image;
+        public float startTime;
+        public float endTime;
+    }
+
+    private readonly Dictionary<string, SkillNodeUI> _nodeUIs = new();
+    private readonly List<SkillLineUI> _lineUIs = new();
+    private readonly Dictionary<string, OpeningNode> _openingNodes = new();
+    private readonly List<OpeningLine> _openingLines = new();
+    private string _startId;
+    private SkillTreeRevealRing _ring;
+    private Tween _openingTween;
+    private float _waveRadius;
+    private float _timelineLength;
+    private bool _refreshAfterOpening;
+
+    private void Awake()
+    {
+        closeBtn.onClick.AddListener(Close);
+        openBtn.onClick.AddListener(Open);
+    }
 
     private void Start()
     {
-       
         Build();
-
         NodeManager.Instance.OnChanged += Refresh;
-        Refresh();
+        RefreshState(false);
+
+        if (a.activeInHierarchy)
+            BeginOpeningReveal();
+    }
+
+    private void OnDisable()
+    {
+        StopOpening();
     }
 
     private void OnDestroy()
-    { 
-        if(NodeManager.Instance != null)
+    {
+        if (closeBtn != null)
+            closeBtn.onClick.RemoveListener(Close);
+        if (openBtn != null)
+            openBtn.onClick.RemoveListener(Open);
+        if (NodeManager.Instance != null)
             NodeManager.Instance.OnChanged -= Refresh;
     }
 
-    public void Refresh()
+    public void Open()
     {
-        foreach (SkillNodeUI ui in _nodeUIs.Values)
-        {
-            
+        if (a.activeSelf)
+            return;
 
-            ui.ApplyState(NodeManager.Instance.IsBought(ui.NodeId), NodeManager.Instance.IsUnlock(ui.NodeId), NodeManager.Instance.CanBuy(ui.NodeId));
-        }
-        foreach (var line in _lineUIs)
-        {
-            bool fromVisible = _nodeUIs[line.fromId].gameObject.activeSelf;
-            bool toVisible = _nodeUIs[line.toId].gameObject.activeSelf;
-            bool visible = fromVisible && toVisible;
+        a.SetActive(true);
+        if (_nodeUIs.Count == 0)
+            return;
 
-            bool justShown = visible && !line.wasVisible;
-            line.wasVisible = visible;
-
-            line.image.gameObject.SetActive(visible);
-            if (!visible) continue;
-
-            bool highlighted = NodeManager.Instance.IsBought(line.fromId)
-                               && (NodeManager.Instance.IsBought(line.toId) || NodeManager.Instance.IsUnlock(line.toId));
-
-            Color target = highlighted
-                ? new Color(1f, 0.65f, 0.2f, 1f)
-                : new Color(0.25f, 0.22f, 0.18f, 1f);
-
-            line.image.DOKill(); 
-            if (justShown)
-            {
-                line.image.color = target;
-                line.image.fillAmount = 0f;
-                line.image.DOFillAmount(1f, 0.25f)
-                    .SetEase(Ease.OutQuad)
-                    .SetUpdate(true)
-                    .SetLink(line.image.gameObject);
-            }
-            else
-            {
-                line.image.fillAmount = 1f;
-                line.image.DOColor(target, 0.2f)
-                    .SetUpdate(true)
-                    .SetLink(line.image.gameObject);
-            }
-        }
+        RefreshState(false);
+        BeginOpeningReveal();
     }
-    private IEnumerator GrowLine(Image img, float duration)
+
+    public void Close()
     {
-        img.fillAmount = 0f;
-        float t = 0f;
-        while (t < duration)
-        {
-            t += Time.unscaledDeltaTime;
-            img.fillAmount = Mathf.SmoothStep(0f, 1f, t / duration);
-            yield return null;
-        }
-        img.fillAmount = 1f;
+        a.SetActive(false);
+        StopOpening();
     }
 
     public void Build()
     {
+        StopOpening();
         ClearView();
-        bool centered = false;
+        _startId = null;
 
-        var grid = NodeManager.Instance.LayoutGrid;
-        var nodes = NodeManager.Instance.Nodes;
+        NodeManager manager = NodeManager.Instance;
+        string[,] grid = manager.LayoutGrid;
+        Dictionary<string, NodeData> nodes = manager.Nodes;
+        float centerRow = (grid.GetLength(0) - 1) / 2f;
+        float centerColumn = (grid.GetLength(1) - 1) / 2f;
+        Bounds treeBounds = default;
 
-        int rowCount = grid.GetLength(0);
-        int colCount = grid.GetLength(1);
-        foreach (NodeData data in nodes.Values)
+        foreach (NodeData node in nodes.Values)
         {
-            SkillNodeUI ui = Instantiate(nodePrefab, nodesLayer);
-            ui.Setup(data);
+            SkillNodeUI nodeUI = Instantiate(nodePrefab, nodesLayer);
+            nodeUI.Setup(node);
 
-            RectTransform rt = (RectTransform)ui.transform;
-            rt.anchoredPosition =
-                GridToPos(data.row, data.col, rowCount, colCount);
+            RectTransform nodeRect = (RectTransform)nodeUI.transform;
+            float x = (node.col - centerColumn) * spacing;
+            float y = -(node.row - centerRow) * spacing;
+            nodeRect.anchoredPosition = new Vector2(x, y);
 
-            _nodeUIs[data.id] = ui;
-            if (data.parents.Count == 0 && !centered)
+            Vector2 nodeCenter = nodeRect.anchoredPosition + nodeRect.rect.center;
+            Bounds nodeBounds = new Bounds(nodeCenter, nodeRect.rect.size);
+            if (_nodeUIs.Count == 0)
+                treeBounds = nodeBounds;
+            else
+                treeBounds.Encapsulate(nodeBounds);
+
+            _nodeUIs[node.id] = nodeUI;
+            bool isRoot = node.parents.Count == 0;
+            if (isRoot && (_startId == null || node.id == "S"))
             {
-                zoomPan.CenterOn(rt.anchoredPosition);
-                centered = true;
+                zoomPan.CenterOn(nodeRect.anchoredPosition);
+                _startId = node.id;
             }
         }
-        foreach (NodeData data in nodes.Values)
+
+        zoomPan.SetTreeBounds(treeBounds);
+        BuildLines(nodes);
+    }
+
+    private void BuildLines(Dictionary<string, NodeData> nodes)
+    {
+        foreach (NodeData parent in nodes.Values)
         {
-            foreach (string childId in data.children)
+            foreach (string childId in parent.children)
             {
-               RectTransform fromNode = (RectTransform)_nodeUIs[data.id].transform;
+                RectTransform parentRect = (RectTransform)_nodeUIs[parent.id].transform;
+                RectTransform childRect = (RectTransform)_nodeUIs[childId].transform;
+                Vector2 from = parentRect.anchoredPosition;
+                Vector2 to = childRect.anchoredPosition;
 
-                RectTransform toNode = (RectTransform)_nodeUIs[childId].transform;
+                RectTransform lineRect = Instantiate(linePrefab, linesLayer);
+                Vector2 direction = to - from;
+                lineRect.anchoredPosition = (from + to) / 2f;
+                lineRect.sizeDelta = new Vector2(direction.magnitude, lineThickness);
+                float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+                lineRect.localEulerAngles = new Vector3(0f, 0f, angle);
 
-                Vector2 from = fromNode.anchoredPosition;
-                Vector2 to = toNode.anchoredPosition;
-
-                RectTransform line = CreateLine(from, to);
-                Image lineImage = line.GetComponent<Image>();
-                SkillLineUI lines = new();
-                lines.image = lineImage;
-                lines.fromId = data.id; 
-                lines.toId = childId;
-
-                _lineUIs.Add(lines);
-                
+                Image lineImage = lineRect.GetComponent<Image>();
+                lineImage.raycastTarget = false;
+                SkillLineUI line = new SkillLineUI
+                {
+                    fromId = parent.id,
+                    toId = childId,
+                    image = lineImage
+                };
+                _lineUIs.Add(line);
             }
         }
     }
 
     private void ClearView()
     {
-        foreach (SkillNodeUI ui in _nodeUIs.Values)
+        foreach (SkillNodeUI nodeUI in _nodeUIs.Values)
         {
-            if (ui == null) continue;
+            if (nodeUI == null)
+                continue;
 
-            ui.gameObject.SetActive(false);
-            Destroy(ui.gameObject);
+            nodeUI.gameObject.SetActive(false);
+            Destroy(nodeUI.gameObject);
         }
 
-        foreach (var line in _lineUIs)
+        foreach (SkillLineUI line in _lineUIs)
         {
-            if (line.image == null) continue;
+            if (line.image == null)
+                continue;
 
             line.image.gameObject.SetActive(false);
             Destroy(line.image.gameObject);
@@ -168,30 +210,266 @@ public class SkillTreeView : MonoBehaviour
         _lineUIs.Clear();
     }
 
-    private Vector2 GridToPos(
-        int row,
-        int col,
-        int rowCount,
-        int colCount)
+    public void Refresh()
     {
-        float x = (col - (colCount - 1) / 2f) * spacing;
-        float y = -(row - (rowCount - 1) / 2f) * spacing;
+        if (_openingTween != null)
+        {
+            _refreshAfterOpening = true;
+            return;
+        }
 
-        return new Vector2(x, y);
+        RefreshState(a.activeInHierarchy);
     }
 
-    private RectTransform CreateLine(Vector2 a, Vector2 b)
+    private void RefreshState(bool animateChanges)
     {
-        RectTransform line = Instantiate(linePrefab, linesLayer);
-        Vector2 diff = b - a;
+        NodeManager manager = NodeManager.Instance;
+        foreach (SkillNodeUI nodeUI in _nodeUIs.Values)
+        {
+            string id = nodeUI.NodeId;
+            bool isBought = manager.IsBought(id);
+            bool isUnlocked = manager.IsUnlock(id);
+            bool canBuy = manager.CanBuy(id);
+            Color? branchColor = GetBranchColor(manager.Nodes[id].branch);
+            nodeUI.ApplyState(isBought, isUnlocked, canBuy, branchColor, animateChanges);
+        }
 
-        line.anchoredPosition = (a + b) / 2f;
-        line.sizeDelta = new Vector2(diff.magnitude, lineThickness);
+        foreach (SkillLineUI line in _lineUIs)
+        {
+            bool parentVisible = _nodeUIs[line.fromId].gameObject.activeSelf;
+            bool childVisible = _nodeUIs[line.toId].gameObject.activeSelf;
+            bool visible = parentVisible && childVisible;
+            bool justShown = visible && !line.wasVisible;
+            line.wasVisible = visible;
 
-        float angle = Mathf.Atan2(diff.y, diff.x) * Mathf.Rad2Deg;
-        line.localEulerAngles = new Vector3(0f, 0f, angle);
-        line.GetComponent<Image>().raycastTarget = false;
+            Image image = line.image;
+            image.gameObject.SetActive(visible);
+            if (!visible)
+                continue;
 
-        return line;
+            bool parentBought = manager.IsBought(line.fromId);
+            bool highlighted = parentBought && (manager.IsBought(line.toId) || manager.IsUnlock(line.toId));
+            Color targetColor = highlighted
+                ? new Color(1f, 0.65f, 0.2f, 1f)
+                : new Color(0.25f, 0.22f, 0.18f, 1f);
+
+            Color? branchColor = GetBranchColor(manager.Nodes[line.toId].branch);
+            if (branchColor.HasValue)
+            {
+                Color darkColor = new Color32(17, 24, 33, 255);
+                float colorStrength = highlighted ? 0.77f : 0.35f;
+                targetColor = Color.Lerp(darkColor, branchColor.Value, colorStrength);
+            }
+
+            image.DOKill();
+            if (!animateChanges)
+            {
+                image.color = targetColor;
+                image.fillAmount = 1f;
+            }
+            else if (justShown)
+            {
+                image.color = targetColor;
+                image.fillAmount = 0f;
+                image.DOFillAmount(1f, 0.25f)
+                    .SetEase(Ease.OutQuad)
+                    .SetUpdate(true)
+                    .SetLink(image.gameObject);
+            }
+            else
+            {
+                image.fillAmount = 1f;
+                image.DOColor(targetColor, 0.2f)
+                    .SetUpdate(true)
+                    .SetLink(image.gameObject);
+            }
+        }
+    }
+
+    private Color? GetBranchColor(NodeBranch branch)
+    {
+        switch (branch)
+        {
+            case NodeBranch.Start: return startColor;
+            case NodeBranch.Speed: return speedColor;
+            case NodeBranch.Special: return specialColor;
+            case NodeBranch.Currency: return currencyColor;
+            case NodeBranch.Booster: return boosterColor;
+            case NodeBranch.Fuel: return fuelColor;
+            default: return null;
+        }
+    }
+
+    private void BeginOpeningReveal()
+    {
+        StopOpening();
+        if (openingRevealDuration <= 0f || _startId == null)
+            return;
+
+        RectTransform startRect = (RectTransform)_nodeUIs[_startId].transform;
+        Vector2 origin = startRect.anchoredPosition;
+        _waveRadius = Mathf.Max(1f, spacing * 0.7f);
+
+        foreach (KeyValuePair<string, SkillNodeUI> entry in _nodeUIs)
+        {
+            SkillNodeUI nodeUI = entry.Value;
+            if (!nodeUI.gameObject.activeSelf)
+                continue;
+
+            RectTransform nodeRect = (RectTransform)nodeUI.transform;
+            float distance = Vector2.Distance(origin, nodeRect.anchoredPosition);
+            _waveRadius = Mathf.Max(_waveRadius, distance);
+            _openingNodes.Add(entry.Key, new OpeningNode { ui = nodeUI, distanceFromOrigin = distance });
+            nodeUI.BeginOpening();
+        }
+
+        if (_openingNodes.Count == 0)
+            return;
+
+        foreach (KeyValuePair<string, OpeningNode> entry in _openingNodes)
+        {
+            OpeningNode node = entry.Value;
+            if (entry.Key == _startId)
+                node.startTime = 0f;
+            else
+                node.startTime = 0.04f + WaveArrival * node.distanceFromOrigin / _waveRadius;
+        }
+
+        ScheduleOpeningLines();
+        if (_ring == null)
+            _ring = SkillTreeRevealRing.Create(linesLayer);
+
+        _ring.rectTransform.anchoredPosition = origin;
+        _ring.gameObject.SetActive(true);
+        SampleOpening(0f);
+        _openingTween = DOVirtual.Float(0f, 1f, openingRevealDuration, SampleOpening)
+            .SetEase(Ease.Linear)
+            .SetUpdate(true)
+            .OnComplete(FinishOpening);
+    }
+
+    private void ScheduleOpeningLines()
+    {
+        Dictionary<string, NodeData> nodes = NodeManager.Instance.Nodes;
+        Queue<string> readyNodes = new Queue<string>();
+        foreach (KeyValuePair<string, OpeningNode> entry in _openingNodes)
+        {
+            OpeningNode node = entry.Value;
+            foreach (string parentId in nodes[entry.Key].parents)
+            {
+                if (_openingNodes.ContainsKey(parentId))
+                    node.remainingParents++;
+            }
+
+            if (node.remainingParents == 0)
+                readyNodes.Enqueue(entry.Key);
+        }
+
+        int maxDepth = 1;
+        while (readyNodes.Count > 0)
+        {
+            string parentId = readyNodes.Dequeue();
+            OpeningNode parent = _openingNodes[parentId];
+            foreach (string childId in nodes[parentId].children)
+            {
+                if (!_openingNodes.TryGetValue(childId, out OpeningNode child))
+                    continue;
+
+                child.startTime = Mathf.Max(child.startTime, parent.startTime);
+                child.depth = Mathf.Max(child.depth, parent.depth + 1);
+                maxDepth = Mathf.Max(maxDepth, child.depth);
+
+                child.remainingParents--;
+                if (child.remainingParents == 0)
+                    readyNodes.Enqueue(childId);
+            }
+        }
+
+        _timelineLength = WaveEnd;
+        foreach (OpeningNode node in _openingNodes.Values)
+        {
+            node.startTime += BranchStagger * node.depth / maxDepth;
+            float fadeEnd = node.startTime + NodeFade;
+            _timelineLength = Mathf.Max(_timelineLength, fadeEnd);
+        }
+
+        foreach (SkillLineUI line in _lineUIs)
+        {
+            if (!line.image.gameObject.activeSelf)
+                continue;
+
+            float parentStart = _openingNodes[line.fromId].startTime;
+            float childStart = _openingNodes[line.toId].startTime;
+            float lineDelay = Mathf.Clamp((childStart - parentStart) * 0.3f, 0f, 0.045f);
+            float start = parentStart + lineDelay;
+            float end = Mathf.Max(start, childStart) + 0.018f;
+            _openingLines.Add(new OpeningLine { image = line.image, startTime = start, endTime = end });
+            _timelineLength = Mathf.Max(_timelineLength, end);
+        }
+    }
+
+    private void SampleOpening(float progress)
+    {
+        float time = progress * _timelineLength;
+        if (time < WaveEnd)
+        {
+            float radius = _waveRadius * time / WaveArrival;
+            float alpha = 1f - Mathf.InverseLerp(WaveArrival * 0.75f, WaveEnd, time);
+            _ring.SetRadius(radius, alpha);
+        }
+        else if (_ring.gameObject.activeSelf)
+        {
+            _ring.gameObject.SetActive(false);
+        }
+
+        foreach (OpeningLine line in _openingLines)
+        {
+            float fillAmount = Mathf.InverseLerp(line.startTime, line.endTime, time);
+            line.image.fillAmount = fillAmount;
+        }
+
+        foreach (OpeningNode node in _openingNodes.Values)
+        {
+            float fade = Mathf.Clamp01((time - node.startTime) / NodeFade);
+            float easedFade = 1f - (1f - fade) * (1f - fade);
+            node.ui.SetOpeningProgress(easedFade);
+        }
+    }
+
+    private void StopOpening()
+    {
+        if (_openingTween == null)
+            return;
+
+        _openingTween.Kill();
+        FinishOpening();
+    }
+
+    private void FinishOpening()
+    {
+        _openingTween = null;
+        foreach (OpeningNode node in _openingNodes.Values)
+        {
+            if (node.ui != null)
+                node.ui.EndOpening();
+        }
+
+        foreach (OpeningLine line in _openingLines)
+        {
+            if (line.image != null)
+                line.image.fillAmount = 1f;
+        }
+
+        _openingNodes.Clear();
+        _openingLines.Clear();
+        if (_ring != null)
+            _ring.gameObject.SetActive(false);
+
+        if (_refreshAfterOpening)
+        {
+            _refreshAfterOpening = false;
+            if (NodeManager.Instance != null)
+                RefreshState(false);
+        }
     }
 }
