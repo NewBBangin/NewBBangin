@@ -1188,7 +1188,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CarMovement
   rigid: {fileID: 0}
   maxSpeed: 30
+  maxSpeedCap: 120
   acceleration: 20
+  deceleration: 30
+  brake: 40
+  coastDecel: 3
   impactResist: 0
   minSpeed: 0
   sideSpeed: 15
@@ -1199,6 +1203,8 @@ MonoBehaviour:
   useRoadLimit: 0
   roadCenterX: 0
   roadHalfWidth: 8
+  currentSpeed: 0
+  speedMultiplier: 1
 --- !u!1 &1408643385
 GameObject:
   m_ObjectHideFlags: 0
@@ -1663,6 +1669,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Minigun
   bullets: {fileID: 7272030104661662646, guid: bb70e1a02ddc6524798b78667fba0aa8, type: 3}
+  minigunDelay: 3
+  shootdelay: 0.75
 --- !u!1 &2065219975
 GameObject:
   m_ObjectHideFlags: 0

@@ -35,7 +35,7 @@ namespace KSM._00.Scripts
         private void Update()
         {
             
-            if (Keyboard.current != null && Keyboard.current.tKey.wasPressedThisFrame)
+            if (Keyboard.current.tKey.wasPressedThisFrame)
             {
                 CenterOn(_startNodePosition);
             }

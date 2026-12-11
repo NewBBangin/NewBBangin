@@ -10,7 +10,7 @@ public class GearGrinder : MonoBehaviour
         if (!target || target.IsGrinding) return;
 
         target.Grind(transform, other.ClosestPoint(transform.position));
-        
+        ComboSystem.Instance.ComboUp();
         
         // if (target.IsGrinding && grindSound)
         // {

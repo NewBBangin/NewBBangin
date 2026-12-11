@@ -14,6 +14,11 @@ public class CarMovement : MonoBehaviour
     private float forwardAccel;
     private CarStats stats;
 
+    //부스터: StartBoost~StopBoost 사이에는 boostSpeed까지 끌어올리고 유지 (최고속도 제한 무시)
+    private float boostSpeed;
+    private float boostRate;
+    public bool IsBoosting => boostSpeed > 0f;
+
     public event System.Action<float> OnImpact;//충돌 이벤트
 
     public CarStats Stats => stats != null ? stats : (stats = CarStats.For(this));
@@ -23,11 +28,8 @@ public class CarMovement : MonoBehaviour
     public float CurrentSpeed => currentSpeed;
     public float ForwardAccel => forwardAccel;
     public float Acceleration => Stats.Acceleration;
-    public float MaxSpeed => Stats.MaxSpeed;//업그레이드 포함 최고속도
-    public float TopSpeed => Stats.MaxSpeed;
+    public float TopSpeed => Stats.MaxSpeed;//업그레이드 포함 최고속도
     public float MinSpeed => Move.minSpeed;
-    public float MaxSpeedCap => Move.maxSpeedCap;
-    public float CruiseSpeed => Mathf.Lerp(MinSpeed, TopSpeed, Move.cruiseRatio);//아무것도 안 누를 때 머무는 속도
     public float InputX => inputX;
     public float SideRatio
     {
@@ -49,7 +51,7 @@ public class CarMovement : MonoBehaviour
             return;
         }
         instance = this;
-        DontDestroyOnLoad(carRoot);
+        // DontDestroyOnLoad(carRoot);
 
         if (rigid == null) rigid = GetComponentInParent<Rigidbody>();
         if (rigid == null)
@@ -128,6 +130,13 @@ public class CarMovement : MonoBehaviour
             rate = Mathf.Max(rate, move.deceleration);
         }
 
+        //부스터 중: 입력과 상관없이 부스터 속도로 (끝나면 위의 감속으로 최고속도까지 자연스럽게 내려옴)
+        if (IsBoosting)
+        {
+            target = Mathf.Max(target, boostSpeed);
+            rate = boostRate;
+        }
+
         currentSpeed = Mathf.MoveTowards(currentSpeed, target, rate * dt);
         forwardAccel = (currentSpeed - before) / dt;
     }
@@ -164,8 +173,15 @@ public class CarMovement : MonoBehaviour
         OnImpact?.Invoke(before - currentSpeed);
     }
 
-    public void UpSpeed(float value)
+    //부스터 시작: 지금 속도에서 speed까지 rampTime초 만에 올라가고, StopBoost 전까지 유지
+    public void StartBoost(float speed, float rampTime)
     {
-        currentSpeed += value;
+        boostSpeed = speed;
+        boostRate = Mathf.Max(0f, speed - currentSpeed) / Mathf.Max(rampTime, 0.01f);
+    }
+
+    public void StopBoost()
+    {
+        boostSpeed = 0f;
     }
 }

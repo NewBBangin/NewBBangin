@@ -18,7 +18,6 @@ public class CarCollision : MonoBehaviour
 
    private void OnCollisionEnter(Collision collision)
    {
-      Debug.Log('l');
       HitObstacle(collision);
    }
 
@@ -35,6 +34,7 @@ public class CarCollision : MonoBehaviour
       if (Time.time - _lastHitTime < settings.hitCooldown) return;
 
       _lastHitTime = Time.time;
-      movement.DownSpeed(settings.speedLossPerHit);
+      //movement.DownSpeed(settings.speedLossPerHit);
+      movement.DownSpeed(settings.speedLossPerHit / 3);
    }
 }

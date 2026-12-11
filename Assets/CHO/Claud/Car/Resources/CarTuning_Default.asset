@@ -22,7 +22,7 @@ MonoBehaviour:
     coastDecel: 3
     deceleration: 30
   side:
-    sideSpeed: 14.6
+    sideSpeed: 21.8
     pressTime: 0.3
     turnTime: 0.34
     releaseTime: 0.45
@@ -43,3 +43,15 @@ MonoBehaviour:
     damping: 0.8
     counterKick: 40
     impactPitchKick: 40
+  booster:
+    boostSpeed: 120
+    duration: 3
+    gaugeGain: 10
+    rampTime: 1
+  fuel:
+    capacity: 100
+    consumption: 1
+    recovery: 1
+  currency:
+    gain: 1
+    comboMultiplier: 1
