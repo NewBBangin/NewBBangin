@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using sungwook;
 using UnityEngine;
 
 public class ChunkManager : Singleton<ChunkManager>
@@ -7,6 +8,8 @@ public class ChunkManager : Singleton<ChunkManager>
     [SerializeField]
     private Transform                playerTransform;
     public  bool                     IsSetup { get; private set; }
+    public  StageDataSO              CurrentStage { get; private set; }
+    public  bool                     UsesStages => CurrentStage != null;
     
     private float                    chunkLength;
     public  float                    ChunkLength      => chunkLength;
@@ -15,7 +18,7 @@ public class ChunkManager : Singleton<ChunkManager>
     public  IReadOnlyList<Chunk>     ActiveChunks     => activeChunks;
     
     private ChunkVariantPool         pool;
-    private ChunkShuffleBag          order;
+    private ChunkStageSequence       sequence;
     private int                      visibleCount;
     private int                      behindCount;
     private int                      firstChunkIndex  = int.MinValue;
@@ -32,7 +35,7 @@ public class ChunkManager : Singleton<ChunkManager>
     }
     #endregion
     
-    public bool Setup(IReadOnlyList<GameObject> prefabs, Transform player, int poolSize, int visibleChunks, int chunksBehindPlayer, Vector3 mapOrigin)
+    public bool Setup(IReadOnlyList<GameObject> prefabs, Transform player, int poolSize, int visibleChunks, int chunksBehindPlayer, Vector3 mapOrigin, IReadOnlyList<StageDataSO> stages = null)
     {
         if (IsSetup)
         {
@@ -43,20 +46,20 @@ public class ChunkManager : Singleton<ChunkManager>
             playerTransform = player;
         }
 
-        List<GameObject> types  = new List<GameObject>(prefabs?.Count ?? 0);
-        Bounds reference        = default;
-        
-        foreach (GameObject prefab in prefabs ?? System.Array.Empty<GameObject>())
+        if (playerTransform == null) return false;
+        sequence = new ChunkStageSequence();
+        if (!sequence.Configure(stages, prefabs)) return false;
+
+        IReadOnlyList<GameObject> types = sequence.Prefabs;
+        Bounds reference = default;
+        for (int i = 0; i < types.Count; i++)
         {
-            if (prefab == null || types.Contains(prefab))
-            {
-                continue;
-            }
+            GameObject prefab = types[i];
             if (!Chunk.TryMeasurePrefab(prefab, out Bounds bounds))
             {
                 return false;
             }
-            if (types.Count == 0)
+            if (i == 0)
             {
                 reference = bounds;
             }
@@ -64,11 +67,7 @@ public class ChunkManager : Singleton<ChunkManager>
             {
                 return false;
             }
-            types.Add(prefab);
         }
-        
-        if (types.Count == 0)           return false;
-        if (playerTransform == null) return false;
 
         visibleCount     = Mathf.Max(1, visibleChunks);
         behindCount      = Mathf.Clamp(chunksBehindPlayer, 0, visibleCount - 1);
@@ -84,7 +83,6 @@ public class ChunkManager : Singleton<ChunkManager>
             return StopPool();
         }
 
-        order     = new ChunkShuffleBag(types.Count);
         IsSetup   = true;
         RefreshChunks();
         return IsSetup;
@@ -107,7 +105,8 @@ public class ChunkManager : Singleton<ChunkManager>
         Destroy(poolRoot.gameObject);
         poolRoot = null;
         pool = null;
-        order = null;
+        sequence = null;
+        CurrentStage = null;
         
         return false;
     }
@@ -154,17 +153,19 @@ public class ChunkManager : Singleton<ChunkManager>
             }
             if (alreadyActive) continue;
 
-            Chunk next = pool.Rent(order.Next());
+            int prefabIndex = sequence.NextPrefab(index, out StageDataSO stage);
+            Chunk next = pool.Rent(prefabIndex);
             if (next == null)
             {
                 StopPool();
                 return;
             }
-            next.Activate(index, origin + Vector3.forward * (index * chunkLength));
+            next.Activate(index, origin + Vector3.forward * (index * chunkLength), stage);
             activeChunks.Add(next);
         }
 
         activeChunks.Sort((left, right) => left.ChunkIndex.CompareTo(right.ChunkIndex));
+        CurrentStage = activeChunks[behindCount].Stage;
         firstChunkIndex = desiredFirst;
     }
 

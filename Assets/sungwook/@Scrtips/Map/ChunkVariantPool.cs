@@ -69,7 +69,7 @@ public class ChunkVariantPool
             chunk = instance.AddComponent<Chunk>();
         }
         
-        if (!chunk.InitializeChunk())
+        if (!chunk.Setup())
         {
             Object.Destroy(instance);
             return null;

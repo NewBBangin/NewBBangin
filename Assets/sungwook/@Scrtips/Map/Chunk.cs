@@ -1,24 +1,35 @@
 using System.Collections.Generic;
+using sungwook;
 using UnityEngine;
 
 public class Chunk : MonoBehaviour
 {
     #region Fields
     [SerializeField]
-    private BoxCollider               floorCollider;
+    private BoxCollider                     floorCollider;
+    [SerializeField]
+    private MapThemeSO                theme;
     
     public  int                       ChunkIndex { get; private set; }
+    public  StageDataSO               Stage      { get; private set; }
     private bool                      isSetup;
     private readonly List<GameObject> spawnedObjects = new();
+    private readonly List<RoadPickup> pickups        = new();
     
     private Bounds                    localBounds;
     public  Bounds                    WorldBounds => TransformBounds(localBounds, transform.localToWorldMatrix);
     #endregion
 
-    public bool InitializeChunk()
+    public bool Setup()
     {
-        if (isSetup == true)                                                      return true;
-        if (TryGetLocalFloorBounds(transform, floorCollider, out localBounds) == false) return false;
+        if (isSetup == true)
+        {
+            return true;
+        }
+        if (TryGetLocalFloorBounds(transform, floorCollider, out localBounds) == false)
+        {
+            return false;
+        }
 
         isSetup = HasFloorArea(WorldBounds);
         return isSetup;
@@ -74,17 +85,53 @@ public class Chunk : MonoBehaviour
         return true;
     }
 
-    public void Activate(int chunkIndex, Vector3 position)
+    public void Activate(int chunkIndex, Vector3 position, StageDataSO stage = null)
     {
         ChunkIndex         = chunkIndex;
+        Stage              = stage;
         transform.position = position;
+        PlacePickups();
         gameObject.SetActive(true);
     }
 
     public void Recycle()
     {
         ClearSpawnedObjects();
+        Stage = null;
         gameObject.SetActive(false);
+        foreach (RoadPickup pickup in pickups)
+        {
+            pickup.gameObject.SetActive(false);
+        }
+    }
+
+    private void PlacePickups()
+    {
+        if (ChunkIndex < 0 || theme == null || theme.PickupPrefab == null) return;
+
+        RoadPickup prefab  = theme.PickupPrefab;
+        BoxCollider hitbox = prefab.GetComponent<BoxCollider>();
+        Vector3 scale      = prefab.transform.localScale;
+        Bounds footprint   = new Bounds(Vector3.Scale(hitbox.center, scale), Vector3.Scale(hitbox.size, scale));
+        Bounds road        = WorldBounds;
+        float minX         = road.min.x - footprint.min.x;
+        float maxX         = road.max.x - footprint.max.x;
+        float minZ         = road.min.z - footprint.min.z;
+        float maxZ         = road.max.z - footprint.max.z;
+        if (minX > maxX || minZ > maxZ) return;
+
+        float spacing = (maxZ - minZ) / (theme.PickupsPerChunk + 1);
+        for (int i = 0; i < theme.PickupsPerChunk; i++)
+        {
+            if (i == pickups.Count)
+                pickups.Add(Instantiate(prefab, transform, true));
+
+            float x = Random.Range(minX, maxX);
+            float z = minZ + (i + 1) * spacing;
+            RoadPickup pickup = pickups[i];
+            pickup.transform.position = new Vector3(x, road.max.y + 1f, z);
+            pickup.gameObject.SetActive(true);
+        }
     }
 
     public bool TryGetRandomSpawnPosition(float edgePadding, float heightOffset, out Vector3 position)
