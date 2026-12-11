@@ -20,7 +20,6 @@ internal sealed class ChunkStageSequence
             if (stage == null) continue;
             if (!AddStage(stage, stage.chunkPrefabs))
             {
-                Debug.LogError($"Stage '{stage.name}' has no road prefabs.", stage);
                 return false;
             }
         }

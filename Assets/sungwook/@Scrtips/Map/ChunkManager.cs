@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System;
 using sungwook;
 using UnityEngine;
 
@@ -7,8 +8,10 @@ public class ChunkManager : Singleton<ChunkManager>
     #region Fields
     [SerializeField]
     private Transform                playerTransform;
+    public  Transform                PlayerTransform => playerTransform;
     public  bool                     IsSetup { get; private set; }
     public  StageDataSO              CurrentStage { get; private set; }
+    public  event Action<StageDataSO> StageChanged;
     public  bool                     UsesStages => CurrentStage != null;
     
     private float                    chunkLength;
@@ -106,7 +109,7 @@ public class ChunkManager : Singleton<ChunkManager>
         poolRoot = null;
         pool = null;
         sequence = null;
-        CurrentStage = null;
+        SetCurrentStage(null);
         
         return false;
     }
@@ -118,7 +121,7 @@ public class ChunkManager : Singleton<ChunkManager>
 
     public void RefreshChunks()
     {
-        if (!IsSetup || playerTransform == null)
+        if (!IsSetup || !isActiveAndEnabled || playerTransform == null)
         {
             return;
         }
@@ -165,8 +168,16 @@ public class ChunkManager : Singleton<ChunkManager>
         }
 
         activeChunks.Sort((left, right) => left.ChunkIndex.CompareTo(right.ChunkIndex));
-        CurrentStage = activeChunks[behindCount].Stage;
         firstChunkIndex = desiredFirst;
+        SetCurrentStage(activeChunks[behindCount].Stage);
+    }
+
+    private void SetCurrentStage(StageDataSO stage)
+    {
+        if (CurrentStage == stage) return;
+
+        CurrentStage = stage;
+        StageChanged?.Invoke(stage);
     }
 
     public bool TryGetFrontChunk(out Chunk chunk)
@@ -190,11 +201,14 @@ public class ChunkManager : Singleton<ChunkManager>
     private void OnEnable()
     {
         if (poolRoot != null) poolRoot.gameObject.SetActive(true);
+        RefreshChunks();
     }
 
     private void OnDisable()
     {
         if (poolRoot != null) poolRoot.gameObject.SetActive(false);
+        firstChunkIndex = int.MinValue;
+        SetCurrentStage(null);
     }
 
     private void OnDestroy()

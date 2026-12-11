@@ -7,11 +7,16 @@ namespace sungwook
     public class StageDataSO : ScriptableObject
     {
         [Header("Road")]
-        public int                            chunkCount   = 3;
-        public GameObject[]         chunkPrefabs = new GameObject[0];
+        public Locations            location;
+        public int                  chunkCount   = 3;
+        public GameObject[]         chunkPrefabs;
+
+        [Header("Desert")]
+        [Range(0.1f, 1f)]
+        public float                desertGrip   = 0.45f;
 
         [Header("Obstacles")]
-        public float                               spawnTime    = 1f;
+        public float                spawnTime    = 1f;
         public List<ObstacleDataSO> obstacles    = new();
     }
 }
