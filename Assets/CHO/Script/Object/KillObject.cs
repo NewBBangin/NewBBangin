@@ -19,14 +19,15 @@ public class KillObject : MonoBehaviour
     private void OnCollisionEnter(Collision collision)
     {
         float currentSpeed = CarMovement.instance.CurrentSpeed;
-         if (currentSpeed > 40)
-         {
-             DistroyCollision(collision);
-         }
-         else
-         {
-            FlyCollision(collision);
-         }
+         // if (currentSpeed > 40)
+         // {
+         //     DistroyCollision(collision);
+         // }
+         // else
+         // {
+         //    FlyCollision(collision);
+         // }
+         FlyCollision(collision);
     }
 
     private void FlyCollision(Collision collision)
@@ -52,6 +53,7 @@ public class KillObject : MonoBehaviour
             }
         }
 
+        _breakable.brokenEffect.Play();
         StartCoroutine(Fall());
     }
 
