@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-internal sealed class ChunkVariantPool
+public class ChunkVariantPool
 {
     private readonly IReadOnlyList<GameObject> prefabs;
     private readonly Queue<Chunk>[]            available;
@@ -69,7 +69,7 @@ internal sealed class ChunkVariantPool
             chunk = instance.AddComponent<Chunk>();
         }
         
-        if (!chunk.InitializeChunk())
+        if (!chunk.Setup())
         {
             Object.Destroy(instance);
             return null;
