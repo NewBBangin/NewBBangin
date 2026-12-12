@@ -10,27 +10,32 @@ public class ObstacleSpawner : MonoBehaviour
     [SerializeField]
     private bool             enableDebugStageKey = true;
 
-    [Header("Front Chunk Spawning")]
+    [Header("Initial Chunks")]
+    [SerializeField, Min(0.1f)]
+    private float            initialSpawnSeconds = 4f;
+    [SerializeField, Min(0f)]
+    private float            startClearance      = 15f;
+
+    [Header("Obstacle Placement")]
     [SerializeField]
     private float            edgePadding         = 0.5f;
     [SerializeField]
     private float            spawnHeigh          = 1f;
-    [HideInInspector]
-    public List<GameObject>  obstacles           = new();
+
+    [HideInInspector] public List<GameObject> obstacles;
 
     private ChunkManager     chunkManager;
     private StageDataSO      standaloneStage;
     private StageDataSO      lastSpawnStage;
     private int              currentIndex        = -1;
     private float            timer;
+    private bool             initialSpawnDone;
 
-    public StageDataSO CurrentStage => chunkManager != null && chunkManager.UsesStages
-        ? chunkManager.CurrentStage
-        : standaloneStage;
+    public StageDataSO CurrentStage => chunkManager != null && chunkManager.UsesStages ? chunkManager.CurrentStage : standaloneStage;
 
     private void Awake()
     {
-        obstacles ??= new List<GameObject>();
+        obstacles = new List<GameObject>();
         chunkManager = ChunkManager.Instance;
         ChangeNextStage(null);
     }
@@ -46,6 +51,12 @@ public class ObstacleSpawner : MonoBehaviour
 
         if (!TryGetSpawnTarget(out Chunk chunk, out StageDataSO stage)) return;
 
+        if (!initialSpawnDone)
+        {
+            SpawnInitialObstacles(chunk);
+            initialSpawnDone = true;
+        }
+
         if (lastSpawnStage != stage)
         {
             lastSpawnStage = stage;
@@ -53,10 +64,31 @@ public class ObstacleSpawner : MonoBehaviour
         }
 
         timer += Time.deltaTime;
-        if (timer >= Mathf.Max(0.1f, stage.spawnTime))
+        if (timer >= stage.SpawnInterval)
         {
             SpawnObstacle(chunk, stage);
             timer = 0f;
+        }
+    }
+
+    private void SpawnInitialObstacles(Chunk front)
+    {
+        float startZ = chunkManager.PlayerTransform.position.z + startClearance;
+
+        foreach (Chunk chunk in chunkManager.ActiveChunks)
+        {
+            StageDataSO stage = chunk.Stage != null ? chunk.Stage : standaloneStage;
+            Bounds road = chunk.WorldBounds;
+            float length = road.max.z - Mathf.Max(road.min.z, startZ);
+            if (stage == null || length <= 0f) continue;
+
+            float seconds = initialSpawnSeconds * length / road.size.z;
+            int count = chunk == front ? 1 : Mathf.Max(1, Mathf.RoundToInt(seconds / stage.SpawnInterval));
+
+            for (int i = 0; i < count; i++)
+            {
+                SpawnObstacle(chunk, stage, startZ);
+            }
         }
     }
 
@@ -92,12 +124,12 @@ public class ObstacleSpawner : MonoBehaviour
         }
     }
 
-    private void SpawnObstacle(Chunk chunk, StageDataSO stage)
+    private void SpawnObstacle(Chunk chunk, StageDataSO stage, float minimumZ = float.NegativeInfinity)
     {
         if (stage.obstacles == null) return;
 
         GameObject prefab = GetRandomObstaclePrefab(stage);
-        if (prefab == null || !chunk.TryGetRandomSpawnPosition(edgePadding, spawnHeigh, out Vector3 position)) return;
+        if (prefab == null || !chunk.TryGetRandomSpawnPosition(edgePadding, spawnHeigh, out Vector3 position, minimumZ)) return;
 
         GameObject obstacle = Instantiate(prefab, position, Quaternion.identity);
         obstacles.Add(obstacle);

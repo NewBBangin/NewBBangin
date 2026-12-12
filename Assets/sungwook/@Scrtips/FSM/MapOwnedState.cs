@@ -19,7 +19,7 @@ namespace MapOwnedState
 
     public class DesertState : State
     {
-        private CarMovement vehicle;
+        private CarMovement         vehicle;
         private float               previousGrip;
 
         public override void Enter(StageDataSO stage)
@@ -45,7 +45,7 @@ namespace MapOwnedState
         }
     }
 
-    public class MarketSatate : State
+    public class MarketState : State
     {
         public override void Enter(StageDataSO stage)
         {

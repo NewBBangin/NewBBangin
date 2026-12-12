@@ -7,28 +7,28 @@ public class ChunkManager : Singleton<ChunkManager>
 {
     #region Fields
     [SerializeField]
-    private Transform                playerTransform;
-    public  Transform                PlayerTransform => playerTransform;
-    public  bool                     IsSetup { get; private set; }
-    public  StageDataSO              CurrentStage { get; private set; }
+    private Transform                 playerTransform;
+    public  Transform                 PlayerTransform => playerTransform;
+    public  bool                      IsSetup { get; private set; }
+    public  StageDataSO               CurrentStage { get; private set; }
     public  event Action<StageDataSO> StageChanged;
-    public  bool                     UsesStages => CurrentStage != null;
+    public  bool                      UsesStages => CurrentStage != null;
     
-    private float                    chunkLength;
-    public  float                    ChunkLength      => chunkLength;
+    private float                     chunkLength;
+    public  float                     ChunkLength      => chunkLength;
     
-    private readonly List<Chunk>     activeChunks     = new();
-    public  IReadOnlyList<Chunk>     ActiveChunks     => activeChunks;
+    private readonly List<Chunk>      activeChunks     = new();
+    public  IReadOnlyList<Chunk>      ActiveChunks     => activeChunks;
     
-    private ChunkVariantPool         pool;
-    private ChunkStageSequence       sequence;
-    private int                      visibleCount;
-    private int                      behindCount;
-    private int                      firstChunkIndex  = int.MinValue;
-    private float                    chunkStartOffset;
-    private Vector3                  origin;
-    private Transform                poolRoot;
-    public Chunk                     FrontChunk
+    private ChunkVariantPool          pool;
+    private ChunkStageSequence        sequence;
+    private int                       visibleCount;
+    private int                       behindCount;
+    private int                       firstChunkIndex  = int.MinValue;
+    private float                     chunkStartOffset;
+    private Vector3                   origin;
+    private Transform                 poolRoot;
+    public Chunk                      FrontChunk
     {
         get
         {
