@@ -1,0 +1,50 @@
+Truck Flash FX   /   Unity 6000.3.18f1 · URP 17.3.0
+
+Prefabs 폴더의 두 효과 중 하나를 선택하세요.
+
+• Flash_Cartoon
+  짙은 외곽선과 노란 섬광에 별 모양 불티와 망점 연기가 따라옵니다.
+  트럭을 위에서 내려다보는 화면에 추천합니다.
+
+• Flash_Realistic
+  흰빛과 주황빛이 겹쳐 번지고, 가느다란 불티와 회색 연기가 남습니다.
+
+장착하기
+
+1. 씬에서 사진 속 모델의 MiniGun > MinigunTurret을 찾습니다.
+   선택한 효과 프리팹을 MinigunTurret 바로 아래에 넣습니다.
+   이 모델은 루트가 이미 효과의 시작점에 있습니다.
+2. 효과의 Transform을 Reset합니다. 로컬 위치와 회전은 모두 0, 스케일은 모두 1입니다.
+   다른 모델에서는 원하는 위치에 빈 오브젝트를 놓고 파란색 Z축을 효과 방향에 맞춰 사용합니다.
+3. 두 프리팹은 Play On Awake와 Loop가 꺼져 있어 필요할 때만 재생됩니다.
+   Play 모드에서 이펙트의 Truck Flash 컴포넌트 메뉴를 열고
+   Preview pulse (Play Mode)를 선택하면 실제 재생을 확인할 수 있습니다.
+
+게임 이벤트와 연결하기
+
+이미 UnityEvent를 사용한다면 효과의 루트를 이벤트에 넣고 TruckFlash → Pulse()를 선택합니다.
+C#으로 연결한다면 기존 Minigun.cs의 클래스 안에 아래 필드를 추가합니다.
+
+    [SerializeField] private TruckFlashFX.TruckFlash flash;
+
+기존 Shoot()에서 화면에 효과를 보여 줄 시점에 다음 한 줄을 넣습니다.
+
+    if (flash != null) flash.Pulse();
+
+Inspector에서 MiniGun의 Minigun 컴포넌트에 나타난 Flash 필드에
+씬에 배치한 효과를 드래그합니다. 프로젝트 창에 있는 원본 에셋 대신 씬의 인스턴스를 사용하세요.
+이벤트 방식과 C# 방식 중 하나만 연결하면 됩니다.
+
+조정하기
+
+• 전체 크기는 루트의 Scale X, Y, Z를 같은 비율로 바꿉니다. 0.8 또는 1.2부터 비교해 보세요.
+• 중심 화염의 크기와 지속 시간은 루트 Particle System의 Start Size, Start Lifetime에서 조절합니다.
+• 불티와 연기 수는 각 자식의 Emission > Bursts > Count에서 바꿉니다.
+• 연기만 숨기려면 Halftone puffs 또는 Drifting smoke와 Golden vapor 자식을 끕니다.
+• 루트 Renderer의 Custom Vertex Streams와 Mesh 목록은 화염 방향과 변형을 결정합니다.
+  머티리얼과 셰이더는 함께 유지하세요.
+• 연기와 실사풍 불티는 World 공간에 남고 섬광은 트럭의 움직임을 따라갑니다.
+  Pulse()를 다시 호출하면 남은 연기를 지우지 않고 다음 섬광을 재생합니다.
+  루트 자체를 비활성화하면 남은 파티클도 지워집니다.
+
+이 패키지는 두 효과에 필요한 파일만 포함합니다. 기존 씬과 트럭 모델, 게임 스크립트는 변경하지 않습니다.

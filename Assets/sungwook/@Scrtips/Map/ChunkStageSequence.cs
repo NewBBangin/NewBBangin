@@ -17,7 +17,7 @@ internal sealed class ChunkStageSequence
 
         foreach (StageDataSO stage in stages)
         {
-            if (stage == null) continue;
+            if (stage == null || stage.chunkPrefabs == null || stage.chunkPrefabs.Length == 0) continue;
             if (!AddStage(stage, stage.chunkPrefabs))
             {
                 return false;

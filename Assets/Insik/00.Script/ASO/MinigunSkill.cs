@@ -15,7 +15,7 @@ public class MinigunSkill : SkillSO
 
     public override void Run()
     {
-        if(Keyboard.current.pKey.wasPressedThisFrame) miniGun.SetActive(true);
+        // if(Keyboard.current.pKey.wasPressedThisFrame) miniGun.SetActive(true);
 
     }
 

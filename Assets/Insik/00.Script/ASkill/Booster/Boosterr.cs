@@ -16,12 +16,13 @@ public class Boosterr : MonoBehaviour
     private Coroutine _boostRoutine;
 
     public bool IsBoosting => _boostRoutine != null;
+    public int MaxCharges { get; set; } = 1;    
 
     private void Update()
     {
         if (IsBoosting) return;
 
-        _booster = Mathf.Min(_boosterMax, _booster + _car.Stats.BoostGain * Time.deltaTime);
+        _booster = Mathf.Min(_boosterMax * MaxCharges, _booster + _car.Stats.BoostGain * Time.deltaTime);
 
         if (Keyboard.current != null && Keyboard.current.shiftKey.wasPressedThisFrame && _booster >= _boosterMax)
         {
@@ -33,7 +34,7 @@ public class Boosterr : MonoBehaviour
     {
         CarStats stats = _car.Stats;
 
-        _booster = 0;
+        _booster -= _boosterMax; 
      //   _boosterFire.SetActive(true);
         _car.StartBoost(stats.BoostSpeed, stats.Tuning.booster.rampTime);
 
