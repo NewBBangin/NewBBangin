@@ -1,16 +1,25 @@
 using UnityEngine;
 
-internal sealed class ChunkShuffleBag
+public class ChunkShuffleBag
 {
     private readonly int[] order;
-    private int cursor;
-    private int previous = -1;
+    private readonly bool  avoidBoundaryRepeat;
+    private int            cursor;
+    private int            previous = -1;
 
-    public ChunkShuffleBag(int count)
+    public ChunkShuffleBag(int count) : this(new int[count], true)
     {
-        order = new int[count];
-        for (int i = 0; i < count; i++) order[i] = i;
-        cursor = count;
+        for (int i = 0; i < count; i++)
+        {
+            order[i] = i;
+        }
+    }
+
+    public ChunkShuffleBag(int[] prefabIndices, bool avoidBoundaryRepeat)
+    {
+        order                    = prefabIndices;
+        cursor                   = order.Length;
+        this.avoidBoundaryRepeat = avoidBoundaryRepeat;
     }
 
     public int Next()
@@ -23,7 +32,7 @@ internal sealed class ChunkShuffleBag
                 (order[i], order[other]) = (order[other], order[i]);
             }
 
-            if (order.Length > 1 && order[0] == previous)
+            if (avoidBoundaryRepeat && order.Length > 1 && order[0] == previous)
             {
                 int other = Random.Range(1, order.Length);
                 (order[0], order[other]) = (order[other], order[0]);

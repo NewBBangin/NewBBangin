@@ -28,12 +28,11 @@ public class CarMovement : MonoBehaviour
     public float CurrentSpeed => currentSpeed;
     public float ForwardAccel => forwardAccel;
     public float Acceleration => Stats.Acceleration;
-    public float MaxSpeed => Stats.MaxSpeed;//업그레이드 포함 최고속도
-    public float TopSpeed => Stats.MaxSpeed;
+    public float TopSpeed => Stats.MaxSpeed;//업그레이드 포함 최고속도
     public float MinSpeed => Move.minSpeed;
-    public float MaxSpeedCap => Move.maxSpeedCap;
-    public float CruiseSpeed => Mathf.Lerp(MinSpeed, TopSpeed, Move.cruiseRatio);//아무것도 안 누를 때 머무는 속도
     public float InputX => inputX;
+    public float InputY => inputY;
+    public float LateralGrip { get; set; } = 1f;
     public float SideRatio
     {
         get
@@ -42,19 +41,19 @@ public class CarMovement : MonoBehaviour
             return sideSpeed > 0f ? currentSide / sideSpeed : 0f;
         }
     }
+    
+    [Header("for skill")]
+    private float lockSpeed; // 0이면 꺼짐
+    public void LockSpeed(float speed) => lockSpeed = speed;
+    public void UnlockSpeed() => lockSpeed = 0f;
 
     public static CarMovement instance;
     private void Awake()
     {
-        // CarMovement는 자식(CarMover)에 붙어 있어서 DontDestroyOnLoad/Destroy는 차 루트에 해야 함
-        GameObject carRoot = transform.root.gameObject;
-        if (instance != null && instance != this)
-        {
-            Destroy(carRoot);
-            return;
-        }
+        // 차는 씬마다 새로 생김 → 판이 다시 시작되면 위치·속도도 처음부터.
+        // (업그레이드 값은 씬이 바뀌어도 살아있는 VehicleStats에서 받아오므로 차를 살려둘 필요 없음)
+        // 씬이 바뀌는 순간 예전 차가 아직 남아있을 수 있어서, 항상 새로 생긴 차를 instance로 씀
         instance = this;
-        DontDestroyOnLoad(carRoot);
 
         if (rigid == null) rigid = GetComponentInParent<Rigidbody>();
         if (rigid == null)
@@ -78,8 +77,6 @@ public class CarMovement : MonoBehaviour
 
     private void FixedUpdate()
     {
-        Debug.Log(currentSpeed);
-        
         float dt = Time.fixedDeltaTime;
 
         UpdateForward(dt);
@@ -143,6 +140,7 @@ public class CarMovement : MonoBehaviour
         }
 
         currentSpeed = Mathf.MoveTowards(currentSpeed, target, rate * dt);
+        if (lockSpeed > 0f) currentSpeed = lockSpeed; 
         forwardAccel = (currentSpeed - before) / dt;
     }
 
@@ -153,15 +151,17 @@ public class CarMovement : MonoBehaviour
         float input = Mathf.Abs(inputX) < side.inputDeadZone ? 0f : inputX;
         float target = input * sideSpeed;
 
+        bool reversing = currentSide != 0f && Mathf.Sign(target) != Mathf.Sign(currentSide);
         float time;
         if (input == 0f)
             time = side.releaseTime;
-        else if (currentSide != 0f && Mathf.Sign(target) != Mathf.Sign(currentSide))
+        else if (reversing)
             time = side.turnTime;
         else
             time = side.pressTime;
 
         float rate = sideSpeed / Mathf.Max(time, 0.0001f);
+        if (input == 0f || reversing) rate *= LateralGrip;
         currentSide = Mathf.MoveTowards(currentSide, target, rate * dt);
     }
 
@@ -176,11 +176,6 @@ public class CarMovement : MonoBehaviour
         float before = currentSpeed;
         currentSpeed = Mathf.Max(MinSpeed, currentSpeed - value * (1f - Stats.ImpactResist));
         OnImpact?.Invoke(before - currentSpeed);
-    }
-
-    public void UpSpeed(float value)
-    {
-        currentSpeed += value;
     }
 
     //부스터 시작: 지금 속도에서 speed까지 rampTime초 만에 올라가고, StopBoost 전까지 유지

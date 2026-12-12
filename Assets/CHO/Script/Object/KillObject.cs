@@ -1,8 +1,5 @@
-using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.ProBuilder.MeshOperations;
-
 
 public class KillObject : MonoBehaviour
 {
@@ -22,16 +19,14 @@ public class KillObject : MonoBehaviour
     private void OnCollisionEnter(Collision collision)
     {
         float currentSpeed = CarMovement.instance.CurrentSpeed;
-        // if (currentSpeed > 40)
-        // {
-        //     DistroyCollision(collision);
-        // }
-        // else
-        // {
-        //    FlyCollision(collision);
-        // }
-        
-        FlyCollision(collision);
+         if (currentSpeed > 40)
+         {
+             DistroyCollision(collision);
+         }
+         else
+         {
+            FlyCollision(collision);
+         }
     }
 
     private void FlyCollision(Collision collision)
@@ -50,8 +45,11 @@ public class KillObject : MonoBehaviour
 
         if (!_isCombo)
         { 
-            ComboSystem.Instance.ComboUp();
-            _isCombo = true;
+            if (ComboSystem.Instance != null)
+            {
+                ComboSystem.Instance.ComboUp();
+                _isCombo = true;
+            }
         }
 
         StartCoroutine(Fall());
@@ -72,6 +70,14 @@ public class KillObject : MonoBehaviour
         if (!collision.gameObject.CompareTag("Car")) return;
         
         //연출쪽 코드나 함수 넣기
+        if (!_isCombo)
+        { 
+            if (ComboSystem.Instance != null)
+            {
+                ComboSystem.Instance.ComboUp();
+                _isCombo = true;
+            }
+        }
         
         Destroy(gameObject);
     }

@@ -48,16 +48,18 @@ public class NodeManager : MonoBehaviour
 
     private void Awake()
     {
-        if (Instance != null)
+        if (Instance != null && Instance != this)
         {
+            // 스킬트리 씬에 다시 들어온 경우: 이미 살아있는 NodeManager(산 노드 기록 있음)를 계속 쓰고,
+            // 이 씬의 돈 텍스트만 넘겨준 뒤 새로 생긴 쪽은 지움
+            Instance.SetMoneyText(moneyText);
             Destroy(gameObject);
             return;
         }
-        else
-        {
-            Instance = this;  
-        }
-        
+
+        Instance = this;
+        DontDestroyOnLoad(gameObject);//씬이 바뀌어도 산 노드·코인 유지 (저장은 아직 없음)
+
         ParseLayout();
         ParseNodes();
         BuildLinks();
@@ -442,6 +444,14 @@ public class NodeManager : MonoBehaviour
         {
             moneyText.SetText($"{Coin}원");
         }
+    }
+
+    // 스킬트리 씬에 다시 들어왔을 때 그 씬의 돈 텍스트로 바꿔 끼움
+    public void SetMoneyText(TextMeshProUGUI text)
+    {
+        if (text == null) return;
+        moneyText = text;
+        TextUpdate();
     }
 
     public bool CanBuy(string id)

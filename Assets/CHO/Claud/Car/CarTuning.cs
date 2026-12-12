@@ -23,7 +23,14 @@ public class CarTuning : ScriptableObject
     [Tooltip("차체 기울기 연출 (CarVisualTween)")]
     public VisualSettings visual = new VisualSettings();
 
-    // 카메라 값(FOV·기울기·흔들림)은 여기 없음 → CinemachineCamera의 CarCameraFX 컴포넌트에서 조정
+    [Tooltip("부스터 (Shift, Boosterr)")]
+    public BoosterSettings booster = new BoosterSettings();
+
+    [Tooltip("연료 게이지 (아직 연료 스크립트가 이 값을 안 읽음)")]
+    public FuelSettings fuel = new FuelSettings();
+
+    [Tooltip("재화 (아직 재화 스크립트가 이 값을 안 읽음)")]
+    public CurrencySettings currency = new CurrencySettings();
 
     [Serializable]
     public class MovementSettings
@@ -121,5 +128,44 @@ public class CarTuning : ScriptableObject
 
         [Tooltip("충돌할 때 앞으로 꾸벅하는 힘")]
         public float impactPitchKick = 40f;
+    }
+
+    [Serializable]
+    public class BoosterSettings
+    {
+        [Tooltip("[업글] 부스터 속도")]
+        public float boostSpeed = 120f;
+
+        [Tooltip("[업글] 부스터가 켜져 있는 시간(초). 올라가는 시간 포함")]
+        public float duration = 3f;
+
+        [Tooltip("[업글] 부스터 게이지 상승량 (초당). 게이지가 꽉 차야 쓸 수 있음")]
+        public float gaugeGain = 10f;
+
+        [Tooltip("부스터 속도까지 올라가는 시간(초)")]
+        public float rampTime = 1f;
+    }
+
+    [Serializable]
+    public class FuelSettings
+    {
+        [Tooltip("[업글] 최대 연료")]
+        public float capacity = 100f;
+
+        [Tooltip("[업글] 연료 소비량 (초당)")]
+        public float consumption = 1f;
+
+        [Tooltip("[업글] 연료 회복 배율. 1 = 그대로, 1.2 = 20% 더 회복")]
+        public float recovery = 1f;
+    }
+
+    [Serializable]
+    public class CurrencySettings
+    {
+        [Tooltip("[업글] 재화 획득 배율. 1 = 그대로, 1.1 = 10% 더 획득")]
+        public float gain = 1f;
+
+        [Tooltip("[업글] 콤보 재화 배수. 1 = 그대로")]
+        public float comboMultiplier = 1f;
     }
 }
