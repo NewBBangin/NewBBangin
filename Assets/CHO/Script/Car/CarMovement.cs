@@ -31,6 +31,7 @@ public class CarMovement : MonoBehaviour
     public float TopSpeed => Stats.MaxSpeed;//업그레이드 포함 최고속도
     public float MinSpeed => Move.minSpeed;
     public float InputX => inputX;
+    public float InputY => inputY;
     public float SideRatio
     {
         get
@@ -39,19 +40,19 @@ public class CarMovement : MonoBehaviour
             return sideSpeed > 0f ? currentSide / sideSpeed : 0f;
         }
     }
+    
+    [Header("for skill")]
+    private float lockSpeed; // 0이면 꺼짐
+    public void LockSpeed(float speed) => lockSpeed = speed;
+    public void UnlockSpeed() => lockSpeed = 0f;
 
     public static CarMovement instance;
     private void Awake()
     {
-        // CarMovement는 자식(CarMover)에 붙어 있어서 DontDestroyOnLoad/Destroy는 차 루트에 해야 함
-        GameObject carRoot = transform.root.gameObject;
-        if (instance != null && instance != this)
-        {
-            Destroy(carRoot);
-            return;
-        }
+        // 차는 씬마다 새로 생김 → 판이 다시 시작되면 위치·속도도 처음부터.
+        // (업그레이드 값은 씬이 바뀌어도 살아있는 VehicleStats에서 받아오므로 차를 살려둘 필요 없음)
+        // 씬이 바뀌는 순간 예전 차가 아직 남아있을 수 있어서, 항상 새로 생긴 차를 instance로 씀
         instance = this;
-        DontDestroyOnLoad(carRoot);
 
         if (rigid == null) rigid = GetComponentInParent<Rigidbody>();
         if (rigid == null)
@@ -138,6 +139,7 @@ public class CarMovement : MonoBehaviour
         }
 
         currentSpeed = Mathf.MoveTowards(currentSpeed, target, rate * dt);
+        if (lockSpeed > 0f) currentSpeed = lockSpeed; 
         forwardAccel = (currentSpeed - before) / dt;
     }
 
