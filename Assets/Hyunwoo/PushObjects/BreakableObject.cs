@@ -7,6 +7,7 @@ public class BreakableObject : MonoBehaviour
     [Header("Components")]
     [SerializeField] private GameObject brokenPrefab;
     [SerializeField] private ParticleSystem impactEffect;
+    [SerializeField] private ParticleSystem brokenEffect;   
     
     [Header("Settings")]
     [SerializeField] private float launchSpeed = 9f;
