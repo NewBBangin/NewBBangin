@@ -1,15 +1,11 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 [DisallowMultipleComponent]
 [RequireComponent(typeof(MapStateController))]
 public sealed class GameManager : Singleton<GameManager>
 {
-    [SerializeField] private MapStateController mapStateController;
-
-    private ChunkManager boundMap;
-
-    public MapStateController MapStateController => mapStateController;
+    [SerializeField]
+    private MapStateController mapStateController;
 
     private void OnEnable()
     {
@@ -19,22 +15,11 @@ public sealed class GameManager : Singleton<GameManager>
             return;
         }
 
-        if (mapStateController == null) mapStateController = GetComponent<MapStateController>();
+        if (mapStateController == null)
+            mapStateController = GetComponent<MapStateController>();
+
         mapStateController.Setup();
-        SceneManager.sceneLoaded += OnSceneLoaded;
-        BindMap();
-    }
-
-    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
-        if (boundMap == null) BindMap();
-    }
-
-    private void BindMap()
-    {
-        boundMap = ChunkManager.Instance;
-        boundMap.StageChanged += mapStateController.ChangeState;
-        mapStateController.ChangeState(boundMap.CurrentStage);
+        mapStateController.Updated();
     }
 
     private void LateUpdate()
@@ -44,9 +29,7 @@ public sealed class GameManager : Singleton<GameManager>
 
     private void OnDisable()
     {
-        SceneManager.sceneLoaded -= OnSceneLoaded;
-        if (boundMap != null) boundMap.StageChanged -= mapStateController.ChangeState;
-        if (mapStateController != null) mapStateController.ChangeState(null);
-        boundMap = null;
+        if (mapStateController != null)
+            mapStateController.ChangeState(null);
     }
 }

@@ -5,9 +5,9 @@ namespace sungwook
     public class CarController : MonoBehaviour
     {
         [Header("References")]
-        [field : SerializeField]
+        [field: SerializeField]
         public CarInputReader CarInputReader { get; private set; }
-        [field : SerializeField]
+        [field: SerializeField]
         public CarMovement    CarMovement    { get; private set; }
 
         private void Update()
