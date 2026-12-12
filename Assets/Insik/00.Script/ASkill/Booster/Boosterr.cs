@@ -2,6 +2,10 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+// Shift를 한 번 누르면: rampTime초 만에 부스터 속도까지 "빡" 올라가고, 지속시간 동안 유지.
+// 끝나면 차가 최고속도까지 자연스럽게 감속함 (CarMovement 쪽 처리).
+// 게이지가 꽉 차 있어야 쓸 수 있고, 쓰면 0이 됐다가 초당 게이지 상승량만큼 다시 참.
+// 부스터 속도·지속시간·게이지 상승량·rampTime은 CarTuning의 booster 항목 (업그레이드는 CarStats로)
 public class Boosterr : MonoBehaviour
 {
    // [SerializeField] private GameObject _boosterFire;
@@ -9,46 +13,44 @@ public class Boosterr : MonoBehaviour
     [SerializeField] private float _boosterMax;
     [SerializeField] private CarMovement _car;
 
-    bool _canBoost = true;
-    float count = 0;
-    
+    private Coroutine _boostRoutine;
 
+    public bool IsBoosting => _boostRoutine != null;
+    public int MaxCharges { get; set; } = 1;    
 
     private void Update()
     {
+        if (IsBoosting) return;
 
-        if(Keyboard.current.shiftKey.isPressed && _canBoost)
+        _booster = Mathf.Min(_boosterMax * MaxCharges, _booster + _car.Stats.BoostGain * Time.deltaTime);
+
+        if (Keyboard.current != null && Keyboard.current.shiftKey.wasPressedThisFrame && _booster >= _boosterMax)
         {
-            if(_booster <= 0)
-            {
-                _booster = 0;
-                StartCoroutine(Wait());
-                return;
-            }
-
-         //   _boosterFire.SetActive(true);
-            _car.UpSpeed(0.5f);
-            count += 0.5f;
-            _booster -= 0.5f;
-
-        }
-        if(Keyboard.current.shiftKey.wasReleasedThisFrame || !_canBoost)
-        {
-            _car.DownSpeed(count);
-            count = 0;
-        }
-
-        _booster += 0.1f;
-        if(_booster >= _boosterMax)
-        {
-            _booster = _boosterMax;
+            _boostRoutine = StartCoroutine(Boost());
         }
     }
 
-    IEnumerator Wait()
+    IEnumerator Boost()
     {
-        _canBoost = false;
-        yield return new WaitForSeconds(5f);
-        _canBoost = true;
+        CarStats stats = _car.Stats;
+
+        _booster -= _boosterMax; 
+     //   _boosterFire.SetActive(true);
+        _car.StartBoost(stats.BoostSpeed, stats.Tuning.booster.rampTime);
+
+        yield return new WaitForSeconds(stats.BoostDuration);
+
+        _car.StopBoost();
+     //   _boosterFire.SetActive(false);
+        _boostRoutine = null;
+    }
+
+    private void OnDisable()
+    {
+        if (_boostRoutine == null) return;
+
+        StopCoroutine(_boostRoutine);
+        _boostRoutine = null;
+        if (_car != null) _car.StopBoost();
     }
 }

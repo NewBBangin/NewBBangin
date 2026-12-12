@@ -7,6 +7,7 @@ public class BreakableObject : MonoBehaviour
     [Header("Components")]
     [SerializeField] private GameObject brokenPrefab;
     [SerializeField] private ParticleSystem impactEffect;
+    [SerializeField] public ParticleSystem brokenEffect;   
     
     [Header("Settings")]
     [SerializeField] private float launchSpeed = 9f;
@@ -80,7 +81,7 @@ public class BreakableObject : MonoBehaviour
         _rb.AddTorque(Random.onUnitSphere * Random.Range(8f, 16f), ForceMode.VelocityChange);
     }
 
-    private void TakeEffect(Vector3 hitPoint, Vector3 direction)
+    public void TakeEffect(Vector3 hitPoint, Vector3 direction)
     {
         ParticleSystem effect = Instantiate(impactEffect, hitPoint, Quaternion.LookRotation(direction));
         effect.Play();

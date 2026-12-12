@@ -9,8 +9,7 @@ public class CarCameraFX : MonoBehaviour
 
     [Header("FOV")]
     [SerializeField] private float baseFov = 56f;
-    [SerializeField] private float maxFov = 72f;
-    [SerializeField] private float fovSpeedRef = 50f;
+    [SerializeField] private float maxFov = 72f;//최저속도일 때 baseFov, 최고속도일 때 maxFov
     [SerializeField] private float fovSmooth = 4f;
 
     [Header("Dutch")]
@@ -42,7 +41,7 @@ public class CarCameraFX : MonoBehaviour
         if (vcam == null || movement == null) return;
 
         float dt = Time.deltaTime;
-        float speedT = Mathf.Clamp01(movement.CurrentSpeed / fovSpeedRef);
+        float speedT = Mathf.InverseLerp(movement.MinSpeed, movement.TopSpeed, movement.CurrentSpeed);
 
         LensSettings lens = vcam.Lens;
         lens.FieldOfView = Mathf.Lerp(lens.FieldOfView, Mathf.Lerp(baseFov, maxFov, speedT), 1f - Mathf.Exp(-fovSmooth * dt));

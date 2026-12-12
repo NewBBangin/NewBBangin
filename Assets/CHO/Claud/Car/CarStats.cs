@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
+using KSM._00.Scripts;
 using UnityEngine;
 
 // 차의 "업그레이드 되는 값"을 한 곳에서 관리하는 곳. Car 루트에 붙임.
+// (속도·가속·핸들링·충돌 + 부스터·연료·재화. 목록은 CarStat 참고)
 //
-//   최종값 = (기본값 + 더하기 합계) × (1 + 퍼센트 합계 / 100)  → 그 다음 범위 제한
-//   - 기본값: CarTuning 에셋의 [업글] 값
-//   - 보너스: SetBonus / SetTimedBonus 로 넣음 (튜닝 에셋은 절대 안 건드림)
+//   최종값 = (업그레이드 값 + 더하기 합계) × (1 + 퍼센트 합계 / 100)  → 그 다음 범위 제한
+//   - 업그레이드 값: 씬에 KSM의 VehicleStats가 있으면 그 값(노드 업그레이드 포함),
+//                    없으면 CarTuning 에셋의 [업글] 기본값
+//   - 보너스: SetBonus / SetTimedBonus 로 넣음 (20폭주 같은 일시적인 버프용. 튜닝 에셋은 절대 안 건드림)
 //
 // 사용 예)
 //   CarStats.Current.SetBonus("엔진강화", CarStat.MaxSpeed, add: 5f);               // 최고속도 +5 (계속 유지)
@@ -54,11 +57,28 @@ public class CarStats : MonoBehaviour
         }
     }
 
+    // 업그레이드(노드) 최종값을 계산해 주는 KSM의 VehicleStats (씬이 바뀌어도 하나만 살아있음).
+    // 아직 없으면(스킬트리에 한 번도 안 가봤으면) null → 튜닝 에셋 값 사용
+    public VehicleStats Vehicle => Application.isPlaying ? VehicleStats.Instance : null;//VehicleStats 값은 플레이 중에만 계산됨
+
     // ── 최종값 (업그레이드 포함) ─────────────────────────
     public float MaxSpeed => Get(CarStat.MaxSpeed);
     public float Acceleration => Get(CarStat.Acceleration);
     public float SideSpeed => Get(CarStat.SideSpeed);
     public float ImpactResist => Get(CarStat.ImpactResist);
+
+    public float BoostGain => Get(CarStat.BoostGain);
+    public float BoostSpeed => Get(CarStat.BoostSpeed);
+    public float BoostDuration => Get(CarStat.BoostDuration);
+
+    public float FuelCapacity => Get(CarStat.FuelCapacity);
+    public float FuelConsumption => Get(CarStat.FuelConsumption);
+    public float FuelRecovery => Get(CarStat.FuelRecovery);
+
+    public float CurrencyGain => Get(CarStat.CurrencyGain);
+    public float ComboCurrencyMultiplier => Get(CarStat.ComboCurrencyMultiplier);
+
+    public float CollisionSpeedLoss => Get(CarStat.CollisionSpeedLoss);
 
     public IReadOnlyList<CarStatBonus> Bonuses => bonuses;
 
@@ -70,8 +90,31 @@ public class CarStats : MonoBehaviour
         Sum(bonuses, stat, now, ref add, ref percent);
         Sum(testBonuses, stat, now, ref add, ref percent);
 
-        float value = (GetBase(stat) + add) * Mathf.Max(0f, 1f + percent / 100f);
+        float value = (GetUpgraded(stat) + add) * Mathf.Max(0f, 1f + percent / 100f);
         return Limit(stat, value);
+    }
+
+    // 노드 업그레이드까지 들어간 값: VehicleStats가 있으면 그 값, 없으면 튜닝 에셋 기본값
+    public float GetUpgraded(CarStat stat)
+    {
+        VehicleStats v = Vehicle;
+        if (v == null) return GetBase(stat);
+
+        switch (stat)
+        {
+            case CarStat.MaxSpeed: return v.MaxSpeed;
+            case CarStat.Acceleration: return v.Acceleration;
+            case CarStat.CollisionSpeedLoss: return v.CollisionSpeedLoss;
+            case CarStat.BoostGain: return v.BoostGain;
+            case CarStat.BoostSpeed: return v.BoostSpeed;
+            case CarStat.BoostDuration: return v.BoostDuration;
+            case CarStat.FuelCapacity: return v.FuelCapacity;
+            case CarStat.FuelConsumption: return v.FuelConsumption;
+            case CarStat.FuelRecovery: return v.FuelRecovery;
+            case CarStat.CurrencyGain: return v.CurrencyGain;
+            case CarStat.ComboCurrencyMultiplier: return v.ComboCurrencyMultiplier;
+            default: return GetBase(stat);//SideSpeed, ImpactResist는 업글 노드가 없어서 튜닝 에셋 값 그대로
+        }
     }
 
     // 업그레이드 전 기본값 (튜닝 에셋 값)
@@ -84,6 +127,15 @@ public class CarStats : MonoBehaviour
             case CarStat.Acceleration: return t.movement.acceleration;
             case CarStat.SideSpeed: return t.side.sideSpeed;
             case CarStat.ImpactResist: return t.collision.impactResist;
+            case CarStat.BoostGain: return t.booster.gaugeGain;
+            case CarStat.BoostSpeed: return t.booster.boostSpeed;
+            case CarStat.BoostDuration: return t.booster.duration;
+            case CarStat.FuelCapacity: return t.fuel.capacity;
+            case CarStat.FuelConsumption: return t.fuel.consumption;
+            case CarStat.FuelRecovery: return t.fuel.recovery;
+            case CarStat.CurrencyGain: return t.currency.gain;
+            case CarStat.ComboCurrencyMultiplier: return t.currency.comboMultiplier;
+            case CarStat.CollisionSpeedLoss: return t.collision.speedLossPerHit;
             default: return 0f;
         }
     }
@@ -98,12 +150,14 @@ public class CarStats : MonoBehaviour
             case CarStat.Acceleration: return Mathf.Max(0.01f, value);
             case CarStat.SideSpeed: return Mathf.Max(0f, value);
             case CarStat.ImpactResist: return Mathf.Clamp01(value);
-            default: return value;
+            case CarStat.FuelCapacity: return Mathf.Max(1f, value);
+            default: return Mathf.Max(0f, value);//부스터·연료·재화 값은 음수가 되지 않게
         }
     }
 
     // ── 보너스 넣기 / 빼기 ─────────────────────────────
-    // 계속 유지되는 보너스 (업그레이드). 같은 source + stat 이 있으면 덮어씀
+    // 이 차가 있는 동안 계속 유지되는 보너스 (씬이 바뀌어 차가 새로 생기면 사라짐). 같은 source + stat 이 있으면 덮어씀
+    // ※ 노드 업그레이드는 여기 말고 VehicleStats에서 자동으로 들어옴
     public void SetBonus(string source, CarStat stat, float add = 0f, float percent = 0f)
     {
         SetBonusInternal(source, stat, add, percent, 0f);
@@ -189,7 +243,7 @@ public class CarStats : MonoBehaviour
         if (stats == null)
         {
             stats = from.transform.root.gameObject.AddComponent<CarStats>();
-            Debug.LogWarning($"CarStats가 없어서 '{stats.gameObject.name}'에 자동으로 붙였습니다. (튜닝 에셋: {DefaultTuningName})", stats);
+            Debug.LogWarning("CarStats없음, 알아서 붙힘");
         }
         return stats;
     }

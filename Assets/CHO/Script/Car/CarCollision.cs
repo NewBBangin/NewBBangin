@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // 차 루트(Rigidbody + Collider가 있는 오브젝트)에 붙여야 충돌 이벤트를 받음
-// 감속값·쿨타임은 CarTuning의 collision 항목에서 읽어옴 (Car 루트의 CarStats 인스펙터에서 조정)
+// 감속값은 CarStats.CollisionSpeedLoss(업그레이드 포함), 쿨타임은 CarTuning의 collision 항목에서 읽어옴
 public class CarCollision : MonoBehaviour
 {
    [SerializeField] private CarMovement movement;
@@ -18,7 +18,6 @@ public class CarCollision : MonoBehaviour
 
    private void OnCollisionEnter(Collision collision)
    {
-      Debug.Log('l');
       HitObstacle(collision);
    }
 
@@ -35,6 +34,7 @@ public class CarCollision : MonoBehaviour
       if (Time.time - _lastHitTime < settings.hitCooldown) return;
 
       _lastHitTime = Time.time;
-      movement.DownSpeed(settings.speedLossPerHit);
+      //movement.DownSpeed(settings.speedLossPerHit);
+      movement.DownSpeed(movement.Stats.CollisionSpeedLoss / 3);//감속량: VehicleStats(노드 업글 포함), 없으면 튜닝 에셋 speedLossPerHit
    }
 }

@@ -10,6 +10,17 @@ public enum CarStat
     Acceleration,  // 가속력
     SideSpeed,     // 좌우 최고속도 (핸들링)
     ImpactResist,  // 충돌 저항 (0~1)
+
+    // 아래 이름은 KSM 노드(UpgradeTarget)와 같은 이름으로 맞춤
+    BoostGain,                // 부스터 게이지 상승량 (초당)
+    BoostSpeed,               // 부스터 속도
+    BoostDuration,            // 부스터 지속시간 (초)
+    FuelCapacity,             // 최대 연료
+    FuelConsumption,          // 연료 소비량 (초당)
+    FuelRecovery,             // 연료 회복 배율 (1 = 그대로)
+    CurrencyGain,             // 재화 획득 배율 (1 = 그대로)
+    ComboCurrencyMultiplier,  // 콤보 재화 배수 (1 = 그대로)
+    CollisionSpeedLoss,       // 충돌 한 번에 줄어드는 속도
 }
 
 // 값 하나에 붙는 보너스 한 개.

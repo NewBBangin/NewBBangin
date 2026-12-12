@@ -1,5 +1,80 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &286591369847527951
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 542762690097315181}
+  - component: {fileID: 1736640423806044270}
+  - component: {fileID: 3572528909578716528}
+  - component: {fileID: 5444178257105883847}
+  m_Layer: 7
+  m_Name: CarSkills
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &542762690097315181
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 286591369847527951}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 162359830935590196}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1736640423806044270
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 286591369847527951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a346bd03039c4cadb810d58d73325992, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CHO.Script.CarSpacialNode.ComboSpeedUp
+  _needCombo: 20
+  _speedUp: 20
+--- !u!114 &3572528909578716528
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 286591369847527951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 00a8518120393e246984112bf8ea80c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CHO.Script.CarSpacialNode.Slingshot
+  _ratio: 0.724
+  _window: 0.3
+--- !u!114 &5444178257105883847
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 286591369847527951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f979066bb729b74ab7748388effd637, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CHO.Script.CarSpacialNode.StillFaul
+  faulValue: 2
 --- !u!1 &402818724909291884
 GameObject:
   m_ObjectHideFlags: 0
@@ -120,12 +195,13 @@ GameObject:
   - component: {fileID: 8821683909911637129}
   - component: {fileID: 6899749265435141983}
   - component: {fileID: 1738908372988468186}
-  - component: {fileID: 7303856477525306863}
-  - component: {fileID: 5178055972888823187}
-  - component: {fileID: 786771565426938806}
   - component: {fileID: 6516582997971355446}
+  - component: {fileID: 5178055972888823187}
+  - component: {fileID: 7303856477525306863}
+  - component: {fileID: 786771565426938806}
   - component: {fileID: 302575630485155581}
   - component: {fileID: 4718293056172839461}
+  - component: {fileID: -8049329293328506793}
   m_Layer: 7
   m_Name: Car
   m_TagString: Car
@@ -148,6 +224,7 @@ Transform:
   m_Children:
   - {fileID: 6378759407705021449}
   - {fileID: 8787866606520723694}
+  - {fileID: 542762690097315181}
   - {fileID: 2306956432446554193}
   - {fileID: 81901044295074091}
   - {fileID: 627199794877012812}
@@ -232,53 +309,6 @@ MonoBehaviour:
   m_DefaultActionMap: Player
   m_SplitScreenIndex: -1
   m_Camera: {fileID: 0}
---- !u!114 &7303856477525306863
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3803222363694732121}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dab4e1ebf3cd569409417881e819afcf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CarInput
---- !u!114 &5178055972888823187
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3803222363694732121}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5f947c426626f0941bae8c1425eb0eff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Car
---- !u!114 &786771565426938806
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3803222363694732121}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dfed8e19a31dd2940ab799178fd39649, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CarCameraFX
-  vcam: {fileID: 6869913553659138005}
-  movement: {fileID: 3577604465991780463}
-  impulse: {fileID: 6516582997971355446}
-  baseFov: 74.5
-  maxFov: 103.3
-  fovSpeedRef: 58.2
-  fovSmooth: 4.52
-  dutchAngle: 1.5
-  dutchSmooth: 6
-  shakePerSpeedLoss: 0.1
-  maxShake: 1.5
 --- !u!114 &6516582997971355446
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -332,6 +362,52 @@ MonoBehaviour:
     DissipationDistance: 100
     PropagationSpeed: 343
   DefaultVelocity: {x: 0, y: -1, z: 0}
+--- !u!114 &5178055972888823187
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3803222363694732121}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f947c426626f0941bae8c1425eb0eff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Car
+--- !u!114 &7303856477525306863
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3803222363694732121}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dab4e1ebf3cd569409417881e819afcf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarInput
+--- !u!114 &786771565426938806
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3803222363694732121}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfed8e19a31dd2940ab799178fd39649, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarCameraFX
+  vcam: {fileID: 6869913553659138005}
+  movement: {fileID: 3577604465991780463}
+  impulse: {fileID: 6516582997971355446}
+  baseFov: 74.5
+  maxFov: 103.3
+  fovSmooth: 4.52
+  dutchAngle: 1.5
+  dutchSmooth: 6
+  shakePerSpeedLoss: 0.1
+  maxShake: 1.5
 --- !u!114 &302575630485155581
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -362,6 +438,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CarStats
   tuning: {fileID: 11400000, guid: acffae66a323444fab45a188a4fc2ecd, type: 2}
   testBonuses: []
+--- !u!114 &-8049329293328506793
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3803222363694732121}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78ddd252416178c4d90fbbecc3406fa3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Boosterr
+  _booster: 100
+  _boosterMax: 100
+  _car: {fileID: 3577604465991780463}
 --- !u!1 &7666763694769176056
 GameObject:
   m_ObjectHideFlags: 0
@@ -391,7 +482,7 @@ Transform:
   m_GameObject: {fileID: 7666763694769176056}
   serializedVersion: 2
   m_LocalRotation: {x: 0.12170914, y: -6.815433e-18, z: 1.1309325e-16, w: 0.9925658}
-  m_LocalPosition: {x: 1.9899998, y: 5.88, z: -7.0199995}
+  m_LocalPosition: {x: 1.9899998, y: 8.35, z: -7.0199995}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -458,7 +549,7 @@ MonoBehaviour:
     AngularDampingMode: 0
     RotationDamping: {x: 1, y: 1, z: 1}
     QuaternionDamping: 1
-  FollowOffset: {x: 0, y: 5.66, z: -7.39}
+  FollowOffset: {x: 0, y: 8.13, z: -7.39}
 --- !u!114 &876557525881003547
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -466,7 +557,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7666763694769176056}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f38bda98361e1de48a4ca2bd86ea3c17, type: 3}
   m_Name: 
@@ -511,7 +602,7 @@ MonoBehaviour:
     AmplitudeGain: 1
     FrequencyGain: 1
     Duration: 1
-    m_NoiseOffsets: {x: 0, y: 0, z: 0}
+    m_NoiseOffsets: {x: 433.13168, y: -106.20938, z: 279.34665}
 --- !u!1 &9179939008889478613
 GameObject:
   m_ObjectHideFlags: 0
