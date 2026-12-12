@@ -59,6 +59,6 @@ public class GaugeSystem : MonoBehaviour
     private void GameOver()
     {
         GameOverEvent?.Invoke();
-        SceneManager.LoadScene(2);
+        SceneManager.LoadScene(6);
     }
 }
