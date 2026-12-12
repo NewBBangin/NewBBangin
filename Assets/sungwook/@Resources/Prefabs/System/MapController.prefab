@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &3249763973585331382
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4751894189703654500}
+  - component: {fileID: 2675180622725359964}
+  m_Layer: 0
+  m_Name: MapController
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4751894189703654500
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3249763973585331382}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 20, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2675180622725359964
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3249763973585331382}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b55409dca8af38b4abe014b5bb89605a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MapManager
+  playerTransform: {fileID: 0}
+  cameraTransform: {fileID: 0}
+  chunkPrefabs:
+  - {fileID: 409173386582881714, guid: a57ea51e90b344545a2dece23a277066, type: 3}
+  - {fileID: 7845461866269843110, guid: 0fb3901a53a59a7499263600bcab7f44, type: 3}
+  - {fileID: 6171422898954398412, guid: c23833a0ab2193243985e935b8f02f5a, type: 3}
+  - {fileID: 8664249944979102668, guid: f3393c72532b2aa48926c5d10f26720d, type: 3}
+  - {fileID: 6371597308717523437, guid: fd4395d3f7f19ad4ab13dc115223526c, type: 3}
+  poolSize: 6
+  visibleChunks: 5
+  chunksBehindPlayer: 1
