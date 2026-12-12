@@ -21,6 +21,11 @@ public enum CarStat
     CurrencyGain,             // 재화 획득 배율 (1 = 그대로)
     ComboCurrencyMultiplier,  // 콤보 재화 배수 (1 = 그대로)
     CollisionSpeedLoss,       // 충돌 한 번에 줄어드는 속도
+
+    // 특수 능력 (KSM 노드 TNT·SAW·MG 계열)
+    TntDamage,                // TNT 피해량 (폭발 힘에 배율로 적용)
+    SawSize,                  // 톱날 크기 배율 (1 = 그대로)
+    MinigunFireRate,          // 미니건 발사속도 배율 (1 = 그대로)
 }
 
 // 값 하나에 붙는 보너스 한 개.

@@ -4,7 +4,7 @@ using KSM._00.Scripts;
 using UnityEngine;
 
 // 차의 "업그레이드 되는 값"을 한 곳에서 관리하는 곳. Car 루트에 붙임.
-// (속도·가속·핸들링·충돌 + 부스터·연료·재화. 목록은 CarStat 참고)
+// (속도·가속·핸들링·충돌 + 부스터·연료·재화 + TNT·톱날·미니건. 목록은 CarStat 참고)
 //
 //   최종값 = (업그레이드 값 + 더하기 합계) × (1 + 퍼센트 합계 / 100)  → 그 다음 범위 제한
 //   - 업그레이드 값: 씬에 KSM의 VehicleStats가 있으면 그 값(노드 업그레이드 포함),
@@ -80,7 +80,19 @@ public class CarStats : MonoBehaviour
 
     public float CollisionSpeedLoss => Get(CarStat.CollisionSpeedLoss);
 
+    public float TntDamage => Get(CarStat.TntDamage);
+    public float SawSize => Get(CarStat.SawSize);
+    public float MinigunFireRate => Get(CarStat.MinigunFireRate);
+
     public IReadOnlyList<CarStatBonus> Bonuses => bonuses;
+
+    // 기본값(튜닝 에셋) 대비 몇 배인지. 업그레이드·보너스가 없으면 1.
+    // 씬/프리팹에 이미 들어있는 수치(게이지 최대치, 폭발 힘, 발사 간격 등)에 곱해서 쓰는 곳에서 사용
+    public float GetMultiplier(CarStat stat)
+    {
+        float baseValue = GetBase(stat);
+        return baseValue > 0f ? Get(stat) / baseValue : 1f;
+    }
 
     public float Get(CarStat stat)
     {
@@ -113,6 +125,11 @@ public class CarStats : MonoBehaviour
             case CarStat.FuelRecovery: return v.FuelRecovery;
             case CarStat.CurrencyGain: return v.CurrencyGain;
             case CarStat.ComboCurrencyMultiplier: return v.ComboCurrencyMultiplier;
+            // 특수 능력은 VehicleStats의 기본값(전부 1)이 아니라 튜닝 에셋 기본값에 노드를 적용
+            // (TNT1 노드가 "+25"라서 기본값이 1이면 26배가 돼버림)
+            case CarStat.TntDamage: return v.GetStat(UpgradeTarget.TntDamage, GetBase(stat));
+            case CarStat.SawSize: return v.GetStat(UpgradeTarget.SawSize, GetBase(stat));
+            case CarStat.MinigunFireRate: return v.GetStat(UpgradeTarget.MinigunFireRate, GetBase(stat));
             default: return GetBase(stat);//SideSpeed, ImpactResist는 업글 노드가 없어서 튜닝 에셋 값 그대로
         }
     }
@@ -136,6 +153,9 @@ public class CarStats : MonoBehaviour
             case CarStat.CurrencyGain: return t.currency.gain;
             case CarStat.ComboCurrencyMultiplier: return t.currency.comboMultiplier;
             case CarStat.CollisionSpeedLoss: return t.collision.speedLossPerHit;
+            case CarStat.TntDamage: return t.special.tntDamage;
+            case CarStat.SawSize: return t.special.sawSize;
+            case CarStat.MinigunFireRate: return t.special.minigunFireRate;
             default: return 0f;
         }
     }
