@@ -226,6 +226,52 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 729389666524699650, guid: 7a44d012518d39544852b964fe99b6fd, type: 3}
   m_PrefabInstance: {fileID: 856466408}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &449103759
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 449103761}
+  - component: {fileID: 449103760}
+  m_Layer: 0
+  m_Name: CarManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &449103760
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 449103759}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2a88107687d37f4e86278345f0920e7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo._5thMerge.CarManager
+  carTrm: {fileID: 162359829273240462}
+  <Distance>k__BackingField: 0
+--- !u!4 &449103761
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 449103759}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 25.49655, y: -107.28813, z: 243.6219}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &533430276
 GameObject:
   m_ObjectHideFlags: 0
@@ -865,6 +911,7 @@ MonoBehaviour:
   _minValue: 0
   _maxValue: 100
   _currentValue: 100
+  gameOverDelay: 0
 --- !u!4 &1125860556
 Transform:
   m_ObjectHideFlags: 0
@@ -22497,3 +22544,4 @@ SceneRoots:
   - {fileID: 1559127402}
   - {fileID: 162359829273240462}
   - {fileID: 152239725}
+  - {fileID: 449103761}

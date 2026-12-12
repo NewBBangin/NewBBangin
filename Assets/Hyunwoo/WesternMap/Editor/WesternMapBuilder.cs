@@ -31,7 +31,7 @@ namespace Hyunwoo.WesternMapTools
         private const string ForeignScenePath = "Assets/Hyunwoo/5thMerge/CarScene_Foreign.unity";
         private const string ThemePath        = "Assets/sungwook/@Resources/Data/OldWest.asset";
         private const string OldWestStagePath = "Assets/sungwook/@Resources/Data/OldWestStage.asset";
-        private const string CityStagePath    = "Assets/sungwook/@Resources/Data/CityStage.asset";
+        private const string CityStagePath    = "Assets/sungwook/@Resources/Data/StageData/CityStage.asset";
         #endregion
 
         #region Road spec
@@ -226,7 +226,7 @@ namespace Hyunwoo.WesternMapTools
             }
 
             BuildStage(prefabs);
-            AssetDatabase.SaveAssets();
+            SaveOwnAssets(); // never a global SaveAssets(): it would also write the pack assets Unity touched while loading
             Debug.Log($"[WesternMap] Built {prefabs.Count} chunks ({roadHalf * 2f:F2} x {length:F2} m, top y = {ground:F2}) in {ChunkDir}");
         }
 
@@ -705,6 +705,7 @@ namespace Hyunwoo.WesternMapTools
                     LayDesertScatter(ctx);
                 }
 
+                BuildGate(root);
                 Finalise(root);
                 return PrefabUtility.SaveAsPrefabAsset(root, $"{ChunkDir}/{name}.prefab");
             }
@@ -1412,10 +1413,11 @@ namespace Hyunwoo.WesternMapTools
                     stage.spawnTime  = template.spawnTime;
                     stage.obstacles  = new List<sungwook.ObstacleDataSO>(template.obstacles);
                 }
+                stage.chunkCount = 5;
                 AssetDatabase.CreateAsset(stage, StagePath);
             }
+            // chunkCount (stage length) is left alone on rebuilds: set it in Tools > Stage Length or the stage Inspector
             stage.location     = Locations.Desert;
-            stage.chunkCount   = 3; // same run length as the old-west placeholder stage
             stage.chunkPrefabs = chunks.Where(p => p != null).ToArray();
             EditorUtility.SetDirty(stage);
         }
@@ -1466,6 +1468,130 @@ namespace Hyunwoo.WesternMapTools
                 cam.fieldOfView  = 50f;
                 cam.farClipPlane = 1500f;
                 cam.clearFlags   = CameraClearFlags.Skybox;
+            }
+        }
+        #endregion
+
+        #region Stage gate
+        private const string GateFontPath = "Assets/Hyunwoo/Assets/Fonts/Bithumb Gothic Basic SDF.asset";
+
+        /// <summary>
+        /// Entrance dressing that StageGate shows only on the first western chunk after another stage:
+        /// a timber welcome arch over the road, and a sand apron under the end of the previous chunk, so the
+        /// gaps beside the last city block show desert instead of the empty sky under the map.
+        /// </summary>
+        private static void BuildGate(GameObject root)
+        {
+            var entrance = new GameObject("Gate_Entrance").transform;
+            entrance.SetParent(root.transform, false);
+
+            Material atlas = materialsByName["PolygonWestern_Material_01_A"];
+            Mesh apron = BuildPlane($"{MeshDir}/Western_GateApron.asset", -GroundHalfWidth, GroundHalfWidth,
+                                    floor.min.z - 170f, floor.min.z + 0.5f, 28, 8, TopUv(Env + "SM_Env_Sand_Ground_01"));
+            AddSurface(entrance, "SandApron", apron, atlas, ground - 0.4f);
+
+            float z     = floor.min.z + 8f;
+            float postX = roadHalf + 1.6f;
+            var timber = new List<(Vector3, Vector3, Quaternion)>
+            {
+                (new Vector3(-postX, 9.5f, z), new Vector3(1.4f, 19f, 1.4f), Quaternion.identity),
+                (new Vector3( postX, 9.5f, z), new Vector3(1.4f, 19f, 1.4f), Quaternion.identity),
+                (new Vector3(0f, 18.4f, z),    new Vector3(postX * 2f + 6f, 1.4f, 1.8f), Quaternion.identity),
+                (new Vector3(0f, 16.3f, z),    new Vector3(postX * 2f + 1.4f, 0.8f, 1.1f), Quaternion.identity),
+            };
+            foreach (int side in new[] { -1, 1 })
+            {
+                // knee braces between post and beam, and chains holding the sign
+                timber.Add((new Vector3(side * (postX - 2.1f), 14.6f, z), new Vector3(0.6f, 5.2f, 0.7f), Quaternion.Euler(0f, 0f, side * 45f)));
+                timber.Add((new Vector3(side * 7f, 15.45f, z), new Vector3(0.22f, 0.9f, 0.22f), Quaternion.identity));
+            }
+            AddSurface(entrance, "ArchTimber", BoxMesh($"{MeshDir}/Western_GateTimber.asset", timber, TopUv(Bld + "SM_Bld_FencePost_01")), atlas, 0f);
+
+            var board = new List<(Vector3, Vector3, Quaternion)>
+            {
+                (new Vector3(0f, 12.4f, z), new Vector3(22f, 5.8f, 0.5f), Quaternion.identity),
+            };
+            AddSurface(entrance, "ArchBoard", BoxMesh($"{MeshDir}/Western_GateBoard.asset", board, TopUv(Prp + "SM_Prop_MessageBoard")), atlas, 0f);
+
+            AddSignText(entrance, "<size=55%>WELCOME TO</size>\nDUST CREEK", new Vector3(0f, 12.4f, z - 0.3f), new Vector2(20.5f, 5.2f),
+                        new Color(0.22f, 0.12f, 0.06f));
+
+            foreach (int side in new[] { -1, 1 })
+                Spawn(entrance, Prp + "SM_Prop_Lantern_01", new Vector3(side * postX, 12.5f, z - 1.1f), 0f, 2.2f);
+
+            entrance.gameObject.SetActive(false);
+
+            var gate = root.AddComponent<Hyunwoo.StageTools.StageGate>();
+            var so   = new SerializedObject(gate);
+            so.FindProperty("entrance").objectReferenceValue = entrance.gameObject;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void AddSignText(Transform parent, string text, Vector3 localPos, Vector2 size, Color color)
+        {
+            var go = new GameObject("Text", typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = localPos;
+            var tmp = go.AddComponent<TMPro.TextMeshPro>();
+            tmp.font               = AssetDatabase.LoadAssetAtPath<TMPro.TMP_FontAsset>(GateFontPath);
+            tmp.text               = text;
+            tmp.color              = color;
+            tmp.alignment          = TMPro.TextAlignmentOptions.Center;
+            tmp.enableAutoSizing   = true;
+            tmp.fontSizeMin        = 4f;
+            tmp.fontSizeMax        = 60f;
+            tmp.rectTransform.sizeDelta = size;
+            tmp.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        // Boxes (centre, size, rotation) in one mesh, every vertex on the same atlas colour.
+        private static Mesh BoxMesh(string path, IEnumerable<(Vector3 c, Vector3 s, Quaternion r)> boxes, Vector2 uv)
+        {
+            Mesh mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            bool create = mesh == null;
+            if (create) mesh = new Mesh { name = System.IO.Path.GetFileNameWithoutExtension(path) };
+            mesh.Clear();
+
+            var verts = new List<Vector3>();
+            var norms = new List<Vector3>();
+            var tris  = new List<int>();
+            Vector3[] axes = { Vector3.right, Vector3.left, Vector3.up, Vector3.down, Vector3.forward, Vector3.back };
+            foreach (var (c, s, r) in boxes)
+            {
+                foreach (Vector3 n in axes)
+                {
+                    Vector3 u = Mathf.Abs(n.y) > 0.5f ? Vector3.right : Vector3.up;
+                    Vector3 v = Vector3.Cross(n, u);
+                    int start = verts.Count;
+                    foreach (var (a, b) in new[] { (-1f, -1f), (1f, -1f), (1f, 1f), (-1f, 1f) })
+                    {
+                        Vector3 p = (n + u * a + v * b) * 0.5f;
+                        verts.Add(c + r * Vector3.Scale(p, s));
+                        norms.Add(r * n);
+                    }
+                    tris.AddRange(new[] { start, start + 1, start + 2, start, start + 2, start + 3 }); // clockwise seen from outside
+                }
+            }
+            mesh.SetVertices(verts);
+            mesh.SetNormals(norms);
+            mesh.SetUVs(0, Enumerable.Repeat(uv, verts.Count).ToList());
+            mesh.SetTriangles(tris, 0);
+            mesh.RecalculateBounds();
+
+            if (create) AssetDatabase.CreateAsset(mesh, path);
+            else EditorUtility.SetDirty(mesh);
+            return mesh;
+        }
+
+        // Writes only what this builder owns (meshes, materials, stage asset under Root).
+        private static void SaveOwnAssets()
+        {
+            foreach (string guid in AssetDatabase.FindAssets("", new[] { Root }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (AssetDatabase.IsValidFolder(path)) continue;
+                Object main = AssetDatabase.LoadMainAssetAtPath(path);
+                if (main != null) AssetDatabase.SaveAssetIfDirty(main);
             }
         }
         #endregion

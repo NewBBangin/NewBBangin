@@ -12,6 +12,7 @@ public class ComboSystem : MonoBehaviour
     [SerializeField] private GaugeSystem gauge;
     [SerializeField] private TextMeshProUGUI comboText;
     [SerializeField, Min(0)] private int _comboCount = 0;
+    public int ComboCount => _comboCount;
     private Coroutine _waitCoroutine;
 
     private void Awake()

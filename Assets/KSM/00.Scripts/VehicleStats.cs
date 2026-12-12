@@ -4,8 +4,9 @@ namespace KSM._00.Scripts
 {
     public class VehicleStats : MonoBehaviour
     {
+        // 차 관련 기본값은 자동차 튜닝 에셋(CarTuning_Default)에서 쓰던 값과 맞춤
         [Header("기본 능력치")]
-        [SerializeField] private float baseSpeed = 20f;
+        [SerializeField] private float baseSpeed = 74.9f;
         [SerializeField] private float baseMaxHP = 100f;
         [SerializeField] private float baseMaxEnginAmount = 250f;
         [SerializeField] private float basefortune = 1f;
@@ -19,12 +20,12 @@ namespace KSM._00.Scripts
         [SerializeField] private float baseComboCurrencyMultiplier = 1f;
 
         [Header("부스터")]
-        [SerializeField] private float baseBoostGain = 1f;
-        [SerializeField] private float baseBoostSpeed = 1f;
-        [SerializeField] private float baseBoostDuration = 1f;
+        [SerializeField] private float baseBoostGain = 10f;//게이지 초당 상승량
+        [SerializeField] private float baseBoostSpeed = 120f;
+        [SerializeField] private float baseBoostDuration = 3f;//초
 
         [Header("연료")]
-        [SerializeField] private float baseFuelCapacity = 1f;
+        [SerializeField] private float baseFuelCapacity = 100f;
         [SerializeField] private float baseFuelRecovery = 1f;
         [SerializeField] private float baseFuelConsumption = 1f;
 
@@ -32,6 +33,9 @@ namespace KSM._00.Scripts
         [SerializeField] private float baseTntDamage = 1f;
         [SerializeField] private float baseSawSize = 1f;
         [SerializeField] private float baseMinigunFireRate = 1f;
+
+        // 씬이 바뀌어도 하나만 살아있음 (차의 CarStats가 여기서 업그레이드 값을 읽어감)
+        public static VehicleStats Instance { get; private set; }
 
         public float MaxSpeed { get; private set; }
         public float MaxHP { get; private set; }
@@ -73,12 +77,22 @@ namespace KSM._00.Scripts
 
         private void Awake()
         {
+            // 스킬트리 씬에 다시 들어오면 새로 생긴 쪽은 지우고, 원래 있던 것을 계속 씀
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
             RefreshStats();
         }
 
         private void Start()
         {
-           
+            if (Instance != this) return;
+
             if (NodeManager.Instance == null)
             {
                 Debug.LogError("VehicleStats가 사용할 NodeManager가 없습니다.", this);
@@ -91,6 +105,8 @@ namespace KSM._00.Scripts
 
         private void OnDestroy()
         {
+            if (Instance == this) Instance = null;
+
             if (NodeManager.Instance != null)
             {
                 NodeManager.Instance.OnChanged -= RefreshStats;

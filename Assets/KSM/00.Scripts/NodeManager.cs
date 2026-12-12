@@ -1,11 +1,25 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using TMPro;
 using UnityEngine;
 
 public class NodeManager : MonoBehaviour
 {
+    [Serializable]
+    private class NodeSaveData
+    {
+        public int saveVersion;
+        public int coin;
+        public long spentOnNodes;
+        public List<string> boughtNodeIds;
+    }
+
+    private const int StartingCoin = 100;
+    private const int SaveVersion = 1;
+    private string SavePath => Path.Combine(Application.persistentDataPath, "skill-tree.json");
+
     public static NodeManager Instance;
     public TextAsset layoutCsv;
     public TextAsset nodesCsv;
@@ -14,6 +28,7 @@ public class NodeManager : MonoBehaviour
     private string[,] _layoutGrid;
     private readonly Dictionary<string, NodeData> _nodeDict = new();
     private readonly HashSet<string> _bought = new();
+    private long _spentOnNodes;
     private readonly Dictionary<string, Vector2Int> _dirOffset = new()
     {
         { "U",  new Vector2Int(-1,  0) },
@@ -28,25 +43,36 @@ public class NodeManager : MonoBehaviour
 
     public string[,] LayoutGrid => _layoutGrid;
     public Dictionary<string, NodeData> Nodes => _nodeDict;
-    public int Coin { get; private set; } = 100;
+    public int Coin { get; private set; } = StartingCoin;
     public event Action OnChanged;
 
     private void Awake()
     {
-        if (Instance != null)
+        if (Instance != null && Instance != this)
         {
+            // 스킬트리 씬에 다시 들어온 경우: 이미 살아있는 NodeManager(산 노드 기록 있음)를 계속 쓰고,
+            // 이 씬의 돈 텍스트만 넘겨준 뒤 새로 생긴 쪽은 지움
+            Instance.SetMoneyText(moneyText);
             Destroy(gameObject);
             return;
         }
-        else
-        {
-            Instance = this;  
-        }
-        
+
+        Instance = this;
+        DontDestroyOnLoad(gameObject);//씬이 바뀌어도 산 노드·코인 유지 (저장은 아직 없음)
+
         ParseLayout();
         ParseNodes();
         BuildLinks();
+        LoadProgress();
         TextUpdate();
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
     }
 
     private List<string> SplitLines(string text)
@@ -276,7 +302,8 @@ public class NodeManager : MonoBehaviour
 
     public void AddMoney(int amount)
     {
-        Coin += amount;
+        if (amount == 0) return;
+        SaveProgress((long)Coin + amount, new List<string>(_bought), _spentOnNodes);
     }
 
     public bool TryBuy(string id)
@@ -287,17 +314,144 @@ public class NodeManager : MonoBehaviour
         }
 
         NodeData node = _nodeDict[id];
-        Coin -= node.price;
+        List<string> boughtNodeIds = new(_bought) { id };
+        if (!SaveProgress(Coin - node.price, boughtNodeIds, _spentOnNodes + node.price))
+        {
+            return false;
+        }
+
+        Debug.Log($"{id} 노드를 {node.price} 코인에 구매했습니다. 남은 코인 {Coin}", this);
+        return true;
+    }
+
+    public void ResetNodes()
+    {
+        SaveProgress(Coin + _spentOnNodes, new List<string>(), 0);
+    }
+
+    private bool SaveProgress(long coin, List<string> boughtNodeIds, long spentOnNodes)
+    {
+        if (coin < int.MinValue || coin > int.MaxValue || spentOnNodes < 0)
+        {
+            Debug.LogWarning("처리할 코인 금액이 지원 범위를 벗어났습니다.", this);
+            return false;
+        }
+
+        NodeSaveData data = new NodeSaveData
+        {
+            saveVersion = SaveVersion,
+            coin = (int)coin,
+            spentOnNodes = spentOnNodes,
+            boughtNodeIds = boughtNodeIds
+        };
+        if (!WriteSaveFile(data)) return false;
+
+        ApplyProgress(data);
         TextUpdate();
-        _bought.Add(id);
-        Debug.Log($"{id}노드를{node.price}가격에 구매하였습니다 남은 코인 {Coin}");
         OnChanged?.Invoke();
         return true;
     }
 
+    private bool WriteSaveFile(NodeSaveData data)
+    {
+        string path = SavePath;
+        string tempPath = path + ".tmp";
+
+        try
+        {
+            Directory.CreateDirectory(Application.persistentDataPath);
+            File.WriteAllText(tempPath, JsonUtility.ToJson(data, true));
+            if (File.Exists(path))
+            {
+                File.Replace(tempPath, path, null);
+            }
+            else
+            {
+                File.Move(tempPath, path);
+            }
+        }
+        catch (Exception error)
+        {
+            Debug.LogError($"스킬 트리를 저장하지 못했습니다. {path}\n{error.Message}", this);
+            return false;
+        }
+
+        return true;
+    }
+
+    private void LoadProgress()
+    {
+        string path = SavePath;
+        if (!File.Exists(path)) return;
+
+        try
+        {
+            NodeSaveData data = new NodeSaveData { coin = StartingCoin };
+            JsonUtility.FromJsonOverwrite(File.ReadAllText(path), data);
+            if (data.boughtNodeIds == null)
+            {
+                throw new InvalidDataException("구매한 노드 ID 목록을 찾을 수 없습니다.");
+            }
+
+            bool oldSave = data.saveVersion == 0;
+            if (oldSave)
+            {
+                data.saveVersion = SaveVersion;
+                data.spentOnNodes = 0;
+                foreach (string id in new HashSet<string>(data.boughtNodeIds))
+                {
+                    if (!string.IsNullOrEmpty(id) && _nodeDict.TryGetValue(id, out NodeData node))
+                    {
+                        data.spentOnNodes += Math.Max(0, node.price);
+                    }
+                }
+            }
+
+            if (data.spentOnNodes < 0)
+            {
+                throw new InvalidDataException("저장된 노드 구매 금액이 올바르지 않습니다.");
+            }
+            ApplyProgress(data);
+            if (oldSave)
+            {
+                data.boughtNodeIds = new List<string>(_bought);
+                WriteSaveFile(data);
+            }
+        }
+        catch (Exception error)
+        {
+            Debug.LogWarning($"스킬 트리를 불러오지 못해 기본 상태로 시작합니다. {path}\n{error.Message}", this);
+        }
+    }
+
+    private void ApplyProgress(NodeSaveData data)
+    {
+        Coin = data.coin;
+        _spentOnNodes = data.spentOnNodes;
+        _bought.Clear();
+        foreach (string id in data.boughtNodeIds)
+        {
+            if (!string.IsNullOrEmpty(id) && _nodeDict.ContainsKey(id))
+            {
+                _bought.Add(id);
+            }
+        }
+    }
+
     private void TextUpdate()
     {
-        moneyText.SetText($"{Coin}원");
+        if (moneyText != null)
+        {
+            moneyText.SetText($"{Coin}원");
+        }
+    }
+
+    // 스킬트리 씬에 다시 들어왔을 때 그 씬의 돈 텍스트로 바꿔 끼움
+    public void SetMoneyText(TextMeshProUGUI text)
+    {
+        if (text == null) return;
+        moneyText = text;
+        TextUpdate();
     }
 
     public bool CanBuy(string id)
@@ -310,7 +464,7 @@ public class NodeManager : MonoBehaviour
         {
             return false;
         }
-        return Coin >= node.price;
+        return node.price >= 0 && Coin >= node.price;
     }
 
     public bool IsBought(string id)
