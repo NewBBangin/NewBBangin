@@ -11,7 +11,7 @@ using Object = UnityEngine.Object;
 
 namespace Hyunwoo.StageObstacles
 {
-    // Builds the themed road obstacles for CityStage (1), WesternStage (2) and MarketStage (3),
+    // Builds the themed road obstacles for CityStage (1), WesternStage (2), MarketStage (3) and SubwayStage (4),
     // their shard prefabs, ObstacleDataSO assets, and fills each stage's obstacle list.
     // Every obstacle: layer Target, Rigidbody, Collider, BreakableObject, KillObject.
     // Re-run Tools > Stage Obstacles > Build All after changing a recipe; never hand-edit the outputs.
@@ -27,6 +27,7 @@ namespace Hyunwoo.StageObstacles
         private const string CityStagePath    = "Assets/sungwook/@Resources/Data/StageData/CityStage.asset";
         private const string WesternStagePath = "Assets/Hyunwoo/WesternMap/WesternStage.asset";
         private const string MarketStagePath  = "Assets/sungwook/@Resources/Data/StageData/MarketStage.asset";
+        private const string SubwayStagePath  = "Assets/sungwook/@Resources/Data/StageData/SubwayStage.asset";
 
         private const string ShardMeshPath = "Assets/Hyunwoo/PushObjects/Prefabs/Shard.asset";
         private const string ImpactPath    = "Assets/Hyunwoo/PushObjects/Prefabs/GrindImpact.prefab";
@@ -53,9 +54,19 @@ namespace Hyunwoo.StageObstacles
 
         // Models are built at real-world proportions. The in-game size is the prefab root's Scale
         // (set on the prefab itself, matched to each map's backdrop scale); rebuilding keeps it.
+        // A prefab built for the first time starts at its map's backdrop scale.
+        private static float DefaultScale(Stage stage) => stage switch
+        {
+            // x1.5 (subway x1.3, it has a ceiling) over each map's backdrop scale so obstacles read from the truck camera
+            Stage.City    => 3.0f,  // PolygonCity placed at x2.03 in Map1
+            Stage.Western => 2.25f,
+            Stage.Market  => 2.7f,
+            Stage.Subway  => 3.4f,  // SubwayMapBuilder places the subway pack at x2.6
+            _             => 1f,
+        };
 
         #region Recipes
-        private enum Stage { City, Western, Market }
+        private enum Stage { City, Western, Market, Subway }
         private enum Shape { Box, Sphere }
 
         private sealed class Recipe
@@ -73,6 +84,7 @@ namespace Hyunwoo.StageObstacles
 
         private static string C(string p) => CityPack + "Props/" + p + ".prefab";
         private static string W(string p) => WestPack + "Props/" + p + ".prefab";
+        private static string U(string p) => SubPack + p + ".prefab";
 
         private static readonly Recipe[] Recipes =
         {
@@ -106,6 +118,8 @@ namespace Hyunwoo.StageObstacles
             R(Stage.City, "City_StopSign", 1, 0.9f, k => k.Prefab(C("SM_Prop_Sign_Stop_01"), Vector3.zero, 180)),
             // axis-aligned so the box collider stays tight
             R(Stage.City, "City_Taxi", 1, 3.0f, k => k.Prefab(CityPack + "Vehicles/SM_Veh_Car_Taxi_01.prefab", Vector3.zero, 180)),
+            R(Stage.City, "City_PoliceCar", 1, 3.0f, k => k.Prefab(CityPack + "Vehicles/SM_Veh_Car_Police_01.prefab", Vector3.zero, 180)),
+            R(Stage.City, "City_Van", 1, 3.2f, k => k.Prefab(CityPack + "Vehicles/SM_Veh_Car_Van_01.prefab", Vector3.zero, 180)),
 
             // ── 2. Western ──────────────────────────────────────────
             R(Stage.Western, "West_Barrel", 3, 1.2f, k => k.Prefab(W("SM_Prop_Barrel_01"), Vector3.zero)),
@@ -148,6 +162,9 @@ namespace Hyunwoo.StageObstacles
                 k.Prefab(W("SM_Prop_Vegetables_Box_05"), new Vector3(0.5f, 0.7f, 0.05f), new Vector3(0, 93, -11), 1.1f);
             }),
             R(Stage.Western, "West_HitchingPost", 1, 1.2f, k => k.Prefab(W("SM_Prop_HitchingPost_01"), Vector3.zero, 0)),
+            R(Stage.Western, "West_Cart", 1, 2.4f, k => k.Prefab(WestPack + "Vehicles/SM_Veh_Cart_01.prefab", Vector3.zero, 180)),
+            R(Stage.Western, "West_Stagecoach", 1, 3.5f, k => k.Prefab(WestPack + "Vehicles/SM_Veh_Stagecoach_01.prefab", Vector3.zero, 180)),
+            R(Stage.Western, "West_Outhouse", 1, 2.2f, k => k.Prefab(WestPack + "Buildings/SM_Bld_Outhouse_01.prefab", Vector3.zero, 180)),
 
             // ── 3. Market (furniture warehouse) ─────────────────────
             R(Stage.Market, "Mkt_FlatPacks", 3, 1.4f, k =>
@@ -187,6 +204,69 @@ namespace Hyunwoo.StageObstacles
             R(Stage.Market, "Mkt_Bookcase", 1, 1.8f, BuildBookcase),
             R(Stage.Market, "Mkt_Bed", 1, 2.0f, BuildBed),
             R(Stage.Market, "Mkt_Armchair", 1, 1.2f, BuildArmchair),
+            R(Stage.Market, "Mkt_Wardrobe", 1, 2.4f, BuildWardrobe),
+            R(Stage.Market, "Mkt_Fridge", 1, 2.2f, BuildFridge),
+            R(Stage.Market, "Mkt_BoxTower", 2, 2.0f, k =>
+            {
+                float y = 0f;
+                float[] yaw = { 0, 8, -6, 12, -3 };
+                for (int i = 0; i < yaw.Length; i++)
+                    y = k.Top(k.Prefab(WarePack + "Carton_Cube.prefab", new Vector3(0.02f * (i % 2), y, 0), yaw[i]));
+            }),
+
+            // ── 4. Subway (abandoned metro, POLY Survival Subway) ───
+            R(Stage.Subway, "Sub_WaterBarrier", 3, 1.6f, k => k.Prefab(U("Exteriors/SM_Bumb_Stop_01"), Vector3.zero, 180)),
+            R(Stage.Subway, "Sub_ConcreteBarrier", 2, 2.6f, k => k.Prefab(U("Exteriors/SM_Bumb_Stop_03"), Vector3.zero, 180)),
+            R(Stage.Subway, "Sub_BufferStop", 2, 3.0f, k => k.Prefab(U("Addons/SM_Dead_End_Stop_A"), Vector3.zero, 180)),
+            R(Stage.Subway, "Sub_StripedBarrier", 2, 0.9f, k =>
+            {
+                k.Prefab(U("Exteriors/SM_Fence"), Vector3.zero, 180);
+                k.Prefab(U("Props/SM_Cone"), new Vector3(-1.6f, 0, -0.2f), 0);
+                k.Prefab(U("Props/SM_Cone"), new Vector3(1.4f, 0, -0.15f), 35);
+            }),
+            R(Stage.Subway, "Sub_Cones", 2, 0.8f, k =>
+            {
+                k.Prefab(U("Props/SM_Cone"), new Vector3(-0.5f, 0, 0.2f), 0);
+                k.Prefab(U("Props/SM_Cone"), new Vector3(0.5f, 0, 0.25f), 25);
+                k.Prefab(U("Props/SM_Cone"), new Vector3(0f, 0, -0.35f), 50);
+            }),
+            R(Stage.Subway, "Sub_TrashBins", 2, 1.2f, k =>
+            {
+                k.Prefab(U("Exteriors/SM_Trash_Can_04"), new Vector3(-0.3f, 0, 0), 180);
+                k.Prefab(U("Exteriors/SM_Trash_Bag_02"), new Vector3(0.55f, 0, -0.1f), 30);
+                k.Prefab(U("Exteriors/SM_Trash_Bag_05"), new Vector3(0.35f, 0, -0.65f), -40, 0.9f);
+            }),
+            R(Stage.Subway, "Sub_Barrels", 2, 1.5f, k =>
+            {
+                k.Prefab(U("Props/SM_Barrel_01"), new Vector3(-0.32f, 0, 0), 0);
+                k.Prefab(U("Props/SM_Barrel_01"), new Vector3(0.32f, 0, 0.05f), 40);
+                k.Prefab(U("Props/SM_Water_Barrel"), new Vector3(0f, 0, -0.55f), 15);
+            }),
+            R(Stage.Subway, "Sub_VendingMachine", 1, 2.5f, k => k.Prefab(U("Exteriors/SM_Vending_Machine_Soda"), Vector3.zero, 180)),
+            R(Stage.Subway, "Sub_Turnstile", 1, 2.0f, k => k.Prefab(U("Exteriors/SM_Turnstile_Round_A"), Vector3.zero, 180)),
+            R(Stage.Subway, "Sub_ElectricalBox", 1, 2.0f, k => k.Prefab(U("Exteriors/SM_Electrical_Panel_01"), Vector3.zero, 180)),
+            R(Stage.Subway, "Sub_Bench", 1, 1.2f, k => k.Prefab(U("Interiors/SM_Bench"), Vector3.zero, 0)),
+            R(Stage.Subway, "Sub_GarbagePile", 1, 1.0f, k =>
+            {
+                k.Prefab(U("Exteriors/SM_Garbage_Heaps_01"), Vector3.zero, 0);
+                k.Prefab(U("Exteriors/SM_Trash_Bag_01"), new Vector3(-0.6f, 0.1f, 0.1f), 20);
+                k.Prefab(U("Props/SM_Cardboard_Box_01"), new Vector3(0.7f, 0.1f, 0.2f), -15);
+            }),
+            R(Stage.Subway, "Sub_PropanePallet", 1, 1.8f, k =>
+            {
+                float top = k.Top(k.Prefab(U("Props/SM_Pallet"), Vector3.zero));
+                k.Prefab(U("Props/SM_Propane_Barrel"), new Vector3(-0.5f, top, -0.3f), 0);
+                k.Prefab(U("Props/SM_Propane_Barrel"), new Vector3(-0.15f, top, -0.3f), 40);
+                k.Prefab(U("Props/SM_Propane_Barrel"), new Vector3(0.2f, top, -0.3f), 80);
+                k.Prefab(U("Props/SM_Water_Barrel"), new Vector3(0.45f, top, 0.25f), 0);
+                k.Prefab(U("Props/SM_Box_01"), new Vector3(-0.35f, top, 0.35f), 10);
+            }),
+            R(Stage.Subway, "Sub_Suitcases", 1, 0.9f, k =>
+            {
+                k.Prefab(U("Props/SM_Suitcase_01"), new Vector3(-0.35f, 0, 0), 10);
+                k.Prefab(U("Props/SM_Suitcase_03"), new Vector3(0.15f, 0, 0.05f), -12);
+                k.Prefab(U("Props/SM_Suitcase_02"), new Vector3(0.55f, 0, -0.1f), 25);
+            }),
         };
 
         private static void BuildShoppingCart(Kit k)
@@ -218,6 +298,25 @@ namespace Hyunwoo.StageObstacles
             k.Cylinder("Steel", new Vector3(0, 0.78f, 0), 0.035f, 1.5f);
             k.Cylinder("Shade", new Vector3(0, 1.6f, 0), 0.5f, 0.38f);
             k.Cylinder("Birch", new Vector3(0, 1.405f, 0), 0.52f, 0.02f);
+        }
+
+        private static void BuildWardrobe(Kit k)
+        {
+            const float w = 1.2f, h = 2.1f, d = 0.6f;
+            k.Box("White", new Vector3(0, h / 2, 0), new Vector3(w, h, d));
+            k.Box("Birch", new Vector3(0, 0.04f, -0.01f), new Vector3(w + 0.02f, 0.08f, d + 0.02f));          // plinth
+            k.Box("DarkSteel", new Vector3(0, h / 2 + 0.04f, -d / 2 - 0.003f), new Vector3(0.012f, h - 0.16f, 0.006f)); // door gap
+            foreach (float x in new[] { -0.06f, 0.06f })
+                k.Box("Steel", new Vector3(x, 1.05f, -d / 2 - 0.02f), new Vector3(0.02f, 0.3f, 0.03f));            // handles
+        }
+
+        private static void BuildFridge(Kit k)
+        {
+            const float w = 0.75f, h = 1.85f, d = 0.7f;
+            k.Box("Steel", new Vector3(0, h / 2, 0), new Vector3(w, h, d));
+            k.Box("DarkSteel", new Vector3(0, 1.2f, -d / 2 - 0.003f), new Vector3(w - 0.04f, 0.012f, 0.006f));      // freezer split
+            k.Box("DarkSteel", new Vector3(w / 2 - 0.08f, 1.45f, -d / 2 - 0.02f), new Vector3(0.025f, 0.25f, 0.03f));
+            k.Box("DarkSteel", new Vector3(w / 2 - 0.08f, 0.8f, -d / 2 - 0.02f), new Vector3(0.025f, 0.45f, 0.03f));
         }
 
         private static void BuildBookcase(Kit k)
@@ -309,10 +408,15 @@ namespace Hyunwoo.StageObstacles
 
             Material m = LitMaterial($"{MatDir}/OB_{name}.mat", p.color, p.smooth, p.metal);
             bool emissive = p.emission.maxColorComponent > 0f;
-            m.SetColor("_EmissionColor", p.emission);
-            if (emissive) m.EnableKeyword("_EMISSION"); else m.DisableKeyword("_EMISSION");
-            m.globalIlluminationFlags = emissive ? MaterialGlobalIlluminationFlags.RealtimeEmissive : MaterialGlobalIlluminationFlags.EmissiveIsBlack;
-            Touch(m);
+            bool changed  = SetColor(m, "_EmissionColor", p.emission);
+            if (m.IsKeywordEnabled("_EMISSION") != emissive)
+            {
+                if (emissive) m.EnableKeyword("_EMISSION"); else m.DisableKeyword("_EMISSION");
+                changed = true;
+            }
+            var gi = emissive ? MaterialGlobalIlluminationFlags.RealtimeEmissive : MaterialGlobalIlluminationFlags.EmissiveIsBlack;
+            if (m.globalIlluminationFlags != gi) { m.globalIlluminationFlags = gi; changed = true; }
+            if (changed) Touch(m); // rewrite only real changes
             return paintCache[name] = m;
         }
 
@@ -320,6 +424,7 @@ namespace Hyunwoo.StageObstacles
         {
             Shader lit = Shader.Find("Universal Render Pipeline/Lit");
             Material m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            bool changed = m == null;
             if (m == null)
             {
                 m = new Material(lit);
@@ -328,13 +433,29 @@ namespace Hyunwoo.StageObstacles
             else if (m.shader != lit)
             {
                 m.shader = lit;
+                changed = true;
             }
-            m.SetColor("_BaseColor", color);
-            m.SetColor("_Color", color);
-            m.SetFloat("_Smoothness", smooth);
-            m.SetFloat("_Metallic", metal);
-            Touch(m);
+            // Rewrite only real changes, so a rebuild leaves existing materials byte-identical.
+            changed |= SetColor(m, "_BaseColor", color) | SetColor(m, "_Color", color);
+            changed |= SetFloat(m, "_Smoothness", smooth) | SetFloat(m, "_Metallic", metal);
+            if (changed) Touch(m);
             return m;
+        }
+
+        private static bool SetColor(Material m, string prop, Color value)
+        {
+            Color old = m.GetColor(prop);
+            if (Mathf.Abs(old.r - value.r) < 1e-4f && Mathf.Abs(old.g - value.g) < 1e-4f &&
+                Mathf.Abs(old.b - value.b) < 1e-4f && Mathf.Abs(old.a - value.a) < 1e-4f) return false;
+            m.SetColor(prop, value);
+            return true;
+        }
+
+        private static bool SetFloat(Material m, string prop, float value)
+        {
+            if (Mathf.Abs(m.GetFloat(prop) - value) < 1e-4f) return false;
+            m.SetFloat(prop, value);
+            return true;
         }
         #endregion
 
@@ -464,7 +585,19 @@ namespace Hyunwoo.StageObstacles
             Debug.Log("[StageObstacles] " + report);
         }
 
-        public static string BuildAll()
+        // Rebuilds only the subway obstacles and SubwayStage's list, leaving the other stages' files untouched.
+        [MenuItem("Tools/Stage Obstacles/Build Subway Only", priority = 31)]
+        public static void BuildSubwayMenu()
+        {
+            string report = BuildSubway();
+            Debug.Log("[StageObstacles] " + report);
+        }
+
+        public static string BuildAll() => Build((Stage[])Enum.GetValues(typeof(Stage)));
+
+        public static string BuildSubway() => Build(new[] { Stage.Subway });
+
+        private static string Build(IReadOnlyCollection<Stage> stages)
         {
             EnsureFolder(Root);
             EnsureFolder(PrefabDir);
@@ -472,7 +605,7 @@ namespace Hyunwoo.StageObstacles
             EnsureFolder(DataDir);
             EnsureFolder(MatDir);
             EnsureFolder(DebrisDir);
-            foreach (Stage s in Enum.GetValues(typeof(Stage))) EnsureFolder($"{PrefabDir}/{s}");
+            foreach (Stage s in stages) EnsureFolder($"{PrefabDir}/{s}");
 
             paintCache.Clear();
             pixelCache.Clear();
@@ -489,7 +622,7 @@ namespace Hyunwoo.StageObstacles
             Scene work = EditorSceneManager.NewPreviewScene();
             try
             {
-                foreach (Recipe recipe in Recipes)
+                foreach (Recipe recipe in Recipes.Where(r => stages.Contains(r.Stage)))
                     built[recipe] = BuildObstacle(recipe, work, targetLayer, shardMesh, impact, flyHit);
             }
             finally
@@ -497,16 +630,17 @@ namespace Hyunwoo.StageObstacles
                 EditorSceneManager.ClosePreviewScene(work);
             }
 
-            AssignStage(CityStagePath, Stage.City, built);
-            AssignStage(WesternStagePath, Stage.Western, built);
-            AssignStage(MarketStagePath, Stage.Market, built);
+            if (stages.Contains(Stage.City))    AssignStage(CityStagePath, Stage.City, built);
+            if (stages.Contains(Stage.Western)) AssignStage(WesternStagePath, Stage.Western, built);
+            if (stages.Contains(Stage.Market))  AssignStage(MarketStagePath, Stage.Market, built);
+            if (stages.Contains(Stage.Subway))  AssignStage(SubwayStagePath, Stage.Subway, built);
 
             // Save only what this builder wrote. A global SaveAssets() would also flush assets Unity
             // auto-fixed on load (e.g. GGW particle materials used by FX_FlyHit) into teammates' folders.
             foreach (Object asset in touched)
                 if (asset != null) AssetDatabase.SaveAssetIfDirty(asset);
             touched.Clear();
-            return $"Built {built.Count} obstacles (City {Count(Stage.City)}, Western {Count(Stage.Western)}, Market {Count(Stage.Market)}).";
+            return $"Built {built.Count} obstacles ({string.Join(", ", stages.Select(s => $"{s} {Count(s)}"))}).";
         }
 
         private static readonly HashSet<Object> touched = new();
@@ -566,6 +700,10 @@ namespace Hyunwoo.StageObstacles
                 {
                     ParticleSystem.MainModule main = ps.main;
                     main.playOnAwake = false;
+                    // FX_FlyHit's root ships with Stop Action = Destroy: after its first burst the
+                    // child GameObject destroys itself, and the next KillObject hit calls Play() on a
+                    // destroyed ParticleSystem (MissingReferenceException). Keep it alive for replays.
+                    main.stopAction = ParticleSystemStopAction.None;
                 }
                 ParticleSystem brokenEffect = fx.GetComponent<ParticleSystem>();
                 if (brokenEffect == null) brokenEffect = fx.GetComponentInChildren<ParticleSystem>(true);
@@ -592,7 +730,7 @@ namespace Hyunwoo.StageObstacles
                 string path = $"{PrefabDir}/{recipe.Stage}/{recipe.Name}.prefab";
                 // Keep the Scale set on the existing prefab (BreakableObject scales the shards by it too).
                 GameObject existing = AssetDatabase.LoadAssetAtPath<GameObject>(path);
-                if (existing != null) root.transform.localScale = existing.transform.localScale;
+                root.transform.localScale = existing != null ? existing.transform.localScale : Vector3.one * DefaultScale(recipe.Stage);
                 GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, path, out bool ok);
                 if (!ok || prefab == null) throw new InvalidOperationException("Could not save " + path);
 

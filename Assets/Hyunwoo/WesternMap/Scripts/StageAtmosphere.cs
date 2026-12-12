@@ -8,6 +8,7 @@ namespace Hyunwoo.WesternMap
     /// While one of the listed stages is current, fades the fog to a warm, long desert haze and raises a wall of
     /// distant mesas that stays a fixed distance ahead of the camera, so the end of the straight road meets
     /// mountains instead of empty sky. On any other stage the scene's own fog comes back and the mesas sink away.
+    /// Also used for the subway (dark haze, dimmer sun, no horizon); one component per stage look.
     /// </summary>
     public class StageAtmosphere : MonoBehaviour
     {
@@ -24,6 +25,13 @@ namespace Hyunwoo.WesternMap
         [SerializeField] private float      horizonDistance = 560f;
         [SerializeField] private float      horizonSink     = 140f;
 
+        [Header("Light (1 = leave the scene's light alone)")]
+        [SerializeField, Range(0f, 2f)] private float sunScale     = 1f;
+        [SerializeField, Range(0f, 2f)] private float ambientScale = 1f;
+
+        private Light        sun;
+        private float        baseSun;
+        private float        baseAmbient;
         private bool         baseFog;
         private FogMode      baseMode;
         private Color        baseColor;
@@ -41,6 +49,11 @@ namespace Hyunwoo.WesternMap
             baseColor = RenderSettings.fogColor;
             baseStart = RenderSettings.fogStartDistance;
             baseEnd   = RenderSettings.fogEndDistance;
+
+            sun         = RenderSettings.sun != null ? RenderSettings.sun
+                        : Array.Find(FindObjectsByType<Light>(FindObjectsSortMode.None), l => l.type == LightType.Directional);
+            baseSun     = sun != null ? sun.intensity : 1f;
+            baseAmbient = RenderSettings.ambientIntensity;
 
             if (horizonPrefab != null)
             {
@@ -107,6 +120,9 @@ namespace Hyunwoo.WesternMap
             RenderSettings.fogColor         = Color.Lerp(baseColor, fogColor, w);
             RenderSettings.fogStartDistance = Mathf.Lerp(baseStart, fogStart, w);
             RenderSettings.fogEndDistance   = Mathf.Lerp(baseEnd, fogEnd, w);
+
+            if (sun != null && !Mathf.Approximately(sunScale, 1f)) sun.intensity = baseSun * Mathf.Lerp(1f, sunScale, w);
+            if (!Mathf.Approximately(ambientScale, 1f)) RenderSettings.ambientIntensity = baseAmbient * Mathf.Lerp(1f, ambientScale, w);
         }
     }
 }
