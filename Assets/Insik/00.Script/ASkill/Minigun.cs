@@ -60,6 +60,8 @@ public class Minigun : MonoBehaviour
 
     IEnumerator MinigunTime()
     {
+        yield break;
+        
         gameObject.SetActive(true);
         yield return new WaitForSeconds(minigunDelay);
         gameObject.SetActive(false);
