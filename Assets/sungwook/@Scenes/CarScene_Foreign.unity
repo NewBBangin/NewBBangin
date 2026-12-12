@@ -164,6 +164,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ObstacleSpawner
   obstacles: []
+  initialSpawnSeconds: 4
+  startClearance: 15
   edgePadding: 1.6
   spawnHeigh: 1
 --- !u!4 &313849596 stripped
@@ -375,6 +377,8 @@ MonoBehaviour:
   stages:
   - {fileID: 11400000, guid: 0b1e08462d0d44e4a81535eae95148ce, type: 2}
   - {fileID: 11400000, guid: f81c4e5035b2499c949dfc0dc1aa356a, type: 2}
+  - {fileID: 11400000, guid: 4a2d32073277487e9730bc6327e05552, type: 2}
+  - {fileID: 11400000, guid: 089109271b49465c83b55af7f03efac8, type: 2}
   poolSize: 6
   visibleChunks: 5
   chunksBehindPlayer: 1

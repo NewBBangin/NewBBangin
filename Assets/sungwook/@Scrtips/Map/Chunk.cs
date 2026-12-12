@@ -8,16 +8,16 @@ public class Chunk : MonoBehaviour
     [SerializeField]
     private BoxCollider                     floorCollider;
     [SerializeField]
-    private MapThemeSO                theme;
+    private MapThemeSO                      theme;
     
-    public  int                       ChunkIndex { get; private set; }
-    public  StageDataSO               Stage      { get; private set; }
-    private bool                      isSetup;
-    private readonly List<GameObject> spawnedObjects = new();
-    private readonly List<RoadPickup> pickups        = new();
+    public  int                             ChunkIndex { get; private set; }
+    public  StageDataSO                     Stage      { get; private set; }
+    private bool                            isSetup;
+    private readonly List<GameObject>       spawnedObjects = new();
+    private readonly List<RoadPickup>       pickups        = new();
     
-    private Bounds                    localBounds;
-    public  Bounds                    WorldBounds => TransformBounds(localBounds, transform.localToWorldMatrix);
+    private Bounds                          localBounds;
+    public  Bounds                          WorldBounds => TransformBounds(localBounds, transform.localToWorldMatrix);
     #endregion
 
     public bool Setup()
@@ -134,7 +134,7 @@ public class Chunk : MonoBehaviour
         }
     }
 
-    public bool TryGetRandomSpawnPosition(float edgePadding, float heightOffset, out Vector3 position)
+    public bool TryGetRandomSpawnPosition(float edgePadding, float heightOffset, out Vector3 position, float minimumZ = float.NegativeInfinity)
     {
         position = default;
         if (!isSetup || !gameObject.activeInHierarchy) return false;
@@ -142,7 +142,12 @@ public class Chunk : MonoBehaviour
         Bounds bounds  = WorldBounds;
         float paddingX = Mathf.Clamp(edgePadding, 0f, bounds.extents.x);
         float paddingZ = Mathf.Clamp(edgePadding, 0f, bounds.extents.z);
-        position       = new Vector3(Random.Range(bounds.min.x + paddingX, bounds.max.x - paddingX), bounds.max.y + heightOffset, Random.Range(bounds.min.z + paddingZ, bounds.max.z - paddingZ));
+        float minZ     = Mathf.Max(bounds.min.z + paddingZ, minimumZ);
+        float maxZ     = bounds.max.z - paddingZ;
+        if (minZ > maxZ) return false;
+
+        position = new Vector3(Random.Range(bounds.min.x + paddingX, bounds.max.x - paddingX),
+                               bounds.max.y + heightOffset, Random.Range(minZ, maxZ));
        
         return true;
     }
