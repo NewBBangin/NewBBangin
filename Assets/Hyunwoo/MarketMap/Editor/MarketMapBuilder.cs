@@ -16,7 +16,8 @@ namespace Hyunwoo.MarketMapTools
     /// Builds the furniture-store (map 3) chunks for MarketStage as Prefab Variants of GGW's warehouse
     /// chunk (GGWMarket.prefab is not modified). Each variant turns some rack blocks into showroom rooms
     /// (living room, bedroom, kitchen), and adds store dressing: yellow walkway lines and floor arrows,
-    /// aisle number boards, section signs, ceiling lights and wall banners.
+    /// aisle number boards, section signs, ceiling lights and logo boards on the walls.
+    /// Colours and logo follow the store's logo (Assets/MarketWallSign, a teammate's 3D letters, linked as a prefab).
     /// A store front facade (entrance) and a checkout + exit wall (exit) are added too; StageGate shows them
     /// only where the market stage starts / ends, so consecutive market chunks join into one long store.
     /// Furniture comes from the Market obstacle prefabs (stripped of physics), boxes are batched into one
@@ -33,6 +34,10 @@ namespace Hyunwoo.MarketMapTools
         private const string StagePath   = "Assets/sungwook/@Resources/Data/StageData/MarketStage.asset";
         private const string FontPath    = "Assets/Hyunwoo/Assets/Fonts/Bithumb Gothic Basic SDF.asset";
         private const string Furniture   = "Assets/Hyunwoo/StageObstacles/Prefabs/Market/";
+        // The store logo as 3D letters, made by a teammate (app1ewine). Referenced, never modified: the mesh is
+        // about 6 x 2.06 units, centred on its pivot, letters standing out toward -z from z = 0.
+        private const string LogoPath    = "Assets/MarketWallSign/BuiltIn/MarketWallSign.prefab";
+        private const float  LogoMeshW   = 6f;
         #endregion
 
         #region Layout spec (GGWMarket, chunk space)
@@ -135,6 +140,7 @@ namespace Hyunwoo.MarketMapTools
                 rng      = new Random(seed);
                 Dressing = Group(root, "Store_Dressing");
                 Entrance = Group(root, "Gate_Entrance");
+                Boxes.CastShadows.Add(Entrance); // the sunlit store front shades the floor behind it; the doorway lets the sun in
                 Exit     = Group(root, "Gate_Exit");
                 Furniture = Group(Dressing, "Showrooms");
                 Text     = Group(Dressing, "Signs");
@@ -255,15 +261,17 @@ namespace Hyunwoo.MarketMapTools
             }
         }
 
+        // Logo boards high on the side walls, left and right in turn, so the store's name keeps coming past.
+        // The logo is blue and yellow, so it sits on white; a thin blue rim keeps the board off the pale wall.
         private static void WallBanners(Ctx c)
         {
             int i = 0;
-            for (float z = -135f; z < 140f; z += 30f, i++)
-            foreach (int side in new[] { -1, 1 })
+            for (float z = -120f; z < 140f; z += 30f, i++)
             {
-                Material m = (i + (side > 0 ? 1 : 0)) % 2 == 0 ? Mats.Blue : Mats.Yellow;
-                c.Boxes.Add(c.Dressing, m, new Vector3(side * (WallIn - 0.15f), 16.5f, z), new Vector3(0.2f, 9f, 6f));
-                c.Boxes.Add(c.Dressing, Mats.White, new Vector3(side * (WallIn - 0.3f), 16.5f, z), new Vector3(0.1f, 1.2f, 6f));
+                int side = i % 2 == 0 ? -1 : 1;
+                c.Boxes.Add(c.Dressing, Mats.Blue, new Vector3(side * (WallIn - 0.15f), 17f, z), new Vector3(0.3f, 7.6f, 19.6f));
+                c.Boxes.Add(c.Dressing, Mats.Sign, new Vector3(side * (WallIn - 0.45f), 17f, z), new Vector3(0.3f, 7f, 19f));
+                Logo(c.Dressing, new Vector3(side * (WallIn - 0.6f), 17f, z), 16f, side * 90f, false);
             }
         }
 
@@ -414,29 +422,61 @@ namespace Hyunwoo.MarketMapTools
         #endregion
 
         #region Gates
-        // Store front: blue facade with a doorway, yellow canopy and band, store name. Stands just before the chunk
-        // so it hides the open end of the warehouse box when the store follows the desert.
+        // Store front: a blue box with a roof cap, corner piers and a yellow band, the logo on a white light box
+        // over the doorway, glass shop windows either side under one long canopy. Stands just before the chunk so
+        // it hides the open end of the warehouse box when the store follows the desert. The canopy hangs off the
+        // wall with no posts, because the end of the western chunk (rocks, a house) reaches right up to the wall.
         private static void Entrance(Ctx c)
         {
             var g = c.Entrance;
-            const float z = ZStart - 0.9f, thick = 1.4f, w = 62f, h = 33f;
+            const float z = ZStart - 0.9f, thick = 1.4f, w = 62f, h = 36f;
+            const float face = z - thick * 0.5f; // street side of the wall
             WallWithDoor(c, g, Mats.Blue, z, thick, w, h);
-            c.Boxes.Add(g, Mats.Yellow, new Vector3(0f, 29.5f, z - thick * 0.5f - 0.15f), new Vector3(w * 2f, 3f, 0.3f));
-            c.Boxes.Add(g, Mats.Yellow, new Vector3(0f, DoorTop + 0.5f, z - 3.5f), new Vector3(DoorHalf * 2f + 4f, 0.8f, 6f)); // canopy
+
+            c.Boxes.Add(g, Mats.Blue,   new Vector3(0f, h + 0.6f, z - 0.8f), new Vector3(w * 2f + 2f, 1.2f, thick + 1.6f)); // roof cap
+            c.Boxes.Add(g, Mats.Yellow, new Vector3(0f, h - 2.6f, face - 0.15f), new Vector3(w * 2f - 4.8f, 2.4f, 0.3f));
             foreach (int k in new[] { -1, 1 })
-                c.Boxes.Add(g, Mats.Steel, new Vector3(k * (DoorHalf + 1.6f), DoorTop * 0.5f, z - 6f), new Vector3(0.4f, DoorTop, 0.4f));
-            Text(g, "가구창고 <size=60%>HOME STORE</size>", new Vector3(0f, 21.5f, z - thick * 0.5f - 0.2f), new Vector2(56f, 9f), Mats.YellowColor);
-            Text(g, "어서 오세요  WELCOME", new Vector3(0f, 16.4f, z - thick * 0.5f - 0.2f), new Vector2(30f, 2.4f), Color.white);
+                c.Boxes.Add(g, Mats.Blue, new Vector3(k * (w - 1.2f), h * 0.5f, face - 0.6f), new Vector3(2.4f, h, 1.2f)); // corner piers
+
+            const float signY = 23.6f;
+            c.Boxes.Add(g, Mats.Sign, new Vector3(0f, signY, face - 0.6f), new Vector3(39f, 13.6f, 1.2f));
+            Logo(g, new Vector3(0f, signY, face - 1.2f), 32f, 0f, true);
+
+            // shop windows: dark glass with white mullions, a grey kick plate and a white head
+            const float glassIn = DoorHalf + 2.5f, glassOut = w - 5f, glassTop = 11f, kick = 0.7f;
+            foreach (int k in new[] { -1, 1 })
+            {
+                float cx = k * (glassIn + glassOut) * 0.5f, gw = glassOut - glassIn;
+                c.Boxes.Add(g, Mats.Glass, new Vector3(cx, (kick + glassTop) * 0.5f, face - 0.05f), new Vector3(gw, glassTop - kick, 0.1f));
+                c.Boxes.Add(g, Mats.Grey,  new Vector3(cx, kick * 0.5f, face - 0.15f), new Vector3(gw + 0.6f, kick, 0.3f));
+                c.Boxes.Add(g, Mats.White, new Vector3(cx, glassTop + 0.2f, face - 0.15f), new Vector3(gw + 0.6f, 0.4f, 0.3f));
+                const int panes = 8;
+                for (int i = 0; i <= panes; i++)
+                {
+                    float x = k * (glassIn + gw * i / panes);
+                    c.Boxes.Add(g, Mats.White, new Vector3(x, (kick + glassTop) * 0.5f, face - 0.15f), new Vector3(0.3f, glassTop - kick, 0.25f));
+                }
+            }
+
+            // canopy over the windows and the doorway, blue fascia along its front edge with the way in
+            const float canopyY = DoorTop + 0.6f, depth = 4.4f, canopyHalf = w - 3.6f;
+            c.Boxes.Add(g, Mats.Yellow, new Vector3(0f, canopyY, face - depth * 0.5f), new Vector3(canopyHalf * 2f, 0.7f, depth));
+            c.Boxes.Add(g, Mats.Blue,   new Vector3(0f, canopyY, face - depth - 0.15f), new Vector3(canopyHalf * 2f, 1.8f, 0.3f));
+            Text(g, "입구  <size=80%>ENTRANCE</size>", new Vector3(0f, canopyY, face - depth - 0.35f), new Vector2(14f, 1.5f), Color.white);
         }
 
-        // Back of the store: checkout counters in the gap after the last racks, then a wall with the exit doorway.
+        // Back of the store: checkout counters in the gap after the last racks, then a wall with the exit doorway,
+        // the logo on a light box over it.
         private static void Exit(Ctx c)
         {
             var g = c.Exit;
             const float z = ZEnd + 0.9f, thick = 1.4f;
+            const float face = z - thick * 0.5f; // store side of the wall
             WallWithDoor(c, g, Mats.Blue, z, thick, 48f, 24.4f);
-            c.Boxes.Add(g, Mats.Green, new Vector3(0f, 16.6f, z - thick * 0.5f - 0.2f), new Vector3(13f, 3.6f, 0.3f));
-            Text(g, "출구  <size=75%>EXIT</size>", new Vector3(0f, 16.6f, z - thick * 0.5f - 0.4f), new Vector2(12f, 3.2f), Color.white);
+            c.Boxes.Add(g, Mats.Sign, new Vector3(0f, 19.4f, face - 0.4f), new Vector3(21f, 6.6f, 0.8f));
+            Logo(g, new Vector3(0f, 19.4f, face - 0.8f), 14.5f, 0f, false);
+            c.Boxes.Add(g, Mats.Green, new Vector3(0f, 15.25f, face - 0.2f), new Vector3(9f, 1.5f, 0.3f));
+            Text(g, "출구  <size=80%>EXIT</size>", new Vector3(0f, 15.25f, face - 0.4f), new Vector2(8.4f, 1.3f), Color.white);
 
             int lane = 1;
             foreach (int side in new[] { -1, 1 })
@@ -463,6 +503,24 @@ namespace Hyunwoo.MarketMapTools
         #endregion
 
         #region Helpers
+        private static GameObject logoPrefab;
+
+        // The store logo, kept as a link to the teammate's prefab so a change to it reaches the map on the next build.
+        // localPos is where the back of the letters touches the board; yaw 0 faces -z (toward the oncoming truck).
+        private static void Logo(Transform parent, Vector3 localPos, float width, float yaw, bool shadows)
+        {
+            if (logoPrefab == null) logoPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(LogoPath);
+            if (logoPrefab == null) { Debug.LogWarning($"[MarketMap] Missing {LogoPath}: the boards stay blank"); return; }
+
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(logoPrefab, parent);
+            go.name = "Logo";
+            go.transform.localPosition = localPos;
+            go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            go.transform.localScale    = Vector3.one * (width / LogoMeshW);
+            foreach (Renderer r in go.GetComponentsInChildren<Renderer>(true))
+                r.shadowCastingMode = shadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
+        }
+
         private static TextMeshPro Text(Transform parent, string text, Vector3 localPos, Vector2 size, Color color)
         {
             var go = new GameObject("Text", typeof(RectTransform));
@@ -490,10 +548,11 @@ namespace Hyunwoo.MarketMapTools
             return b;
         }
 
-        // Boxes collected per (group, material) and written as one mesh asset each, no shadows.
+        // Boxes collected per (group, material) and written as one mesh asset each; only groups in CastShadows cast shadows.
         private sealed class Boxes
         {
             private readonly Dictionary<(Transform g, Material m), List<(Vector3 c, Vector3 s, Quaternion r)>> sets = new();
+            public readonly HashSet<Transform> CastShadows = new();
 
             public void Add(Transform g, Material m, Vector3 centre, Vector3 size, Quaternion? rot = null)
             {
@@ -519,7 +578,7 @@ namespace Hyunwoo.MarketMapTools
                     go.GetComponent<MeshFilter>().sharedMesh = mesh;
                     var r = go.GetComponent<MeshRenderer>();
                     r.sharedMaterial    = m;
-                    r.shadowCastingMode = ShadowCastingMode.Off;
+                    r.shadowCastingMode = CastShadows.Contains(g) ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 }
                 sets.Clear();
             }
@@ -558,10 +617,11 @@ namespace Hyunwoo.MarketMapTools
         // Flat-colour URP Lit materials owned by this builder.
         private static class Mats
         {
-            public static readonly Color BlueColor   = new(0.0f, 0.32f, 0.63f);
-            public static readonly Color YellowColor = new(1.0f, 0.82f, 0.05f);
+            // the logo's own two colours (#3F48CC, #FFC90E), the same as the teammate's LogoBlue / LogoYellow
+            public static readonly Color BlueColor   = new(0.247f, 0.282f, 0.8f);
+            public static readonly Color YellowColor = new(1.0f, 0.788f, 0.055f);
 
-            public static Material Blue, Yellow, White, Black, Grey, Steel, Stone, Green, Glow, Tile,
+            public static Material Blue, Yellow, White, Black, Grey, Steel, Stone, Green, Glow, Tile, Sign, Glass,
                                    WoodLight, WoodDark, Sage, Peach, Sky, Lavender, Cream, Navy, Mustard, Rose;
 
             public static void Load()
@@ -569,6 +629,8 @@ namespace Hyunwoo.MarketMapTools
                 Blue      = Get("Blue",      BlueColor);
                 Yellow    = Get("Yellow",    YellowColor);
                 White     = Get("White",     new Color(0.93f, 0.93f, 0.91f));
+                Sign      = Get("Sign",      new Color(0.97f, 0.97f, 0.96f), 0.3f, new Color(1f, 1f, 1f) * 0.45f); // light box face
+                Glass     = Get("Glass",     new Color(0.13f, 0.18f, 0.24f), 0.9f);
                 Black     = Get("Black",     new Color(0.08f, 0.08f, 0.09f));
                 Grey      = Get("Grey",      new Color(0.45f, 0.46f, 0.48f));
                 Steel     = Get("Steel",     new Color(0.68f, 0.70f, 0.73f), 0.5f);
