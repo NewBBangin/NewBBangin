@@ -29,6 +29,9 @@ public class MapStateController : BaseStateController
 
         CurrentState?.Exit(CurrentStage);
         CurrentStage = stage;
+        
+        if (CurrentStage == null) return; 
+            
         CurrentState = states[(int)CurrentLocation];
         CurrentState?.Enter(stage);
     }
