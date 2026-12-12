@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea9f972772f64ae9a797dc1bb23fd31c, type: 3}
+  m_Name: WesternStage
+  m_EditorClassIdentifier: Assembly-CSharp::sungwook.StageDataSO
+  location: 1
+  chunkCount: 3
+  chunkPrefabs:
+  - {fileID: 6287271191082793874, guid: c941e0b65d9bd9c45aa444774b6054d9, type: 3}
+  - {fileID: 5264733403492347451, guid: 1baeda95a2625f34aa8d51c04624e7c7, type: 3}
+  - {fileID: 3775347576468145674, guid: 0638bf97dd3129446b1e2c1e324a91f9, type: 3}
+  - {fileID: 298502851045877198, guid: 9a05415fa63b25542ae2d09dcb03600e, type: 3}
+  desertGrip: 0.45
+  spawnTime: 2
+  obstacles:
+  - {fileID: 11400000, guid: 13cf0ea2d817ef64187d073697d0c58c, type: 2}
