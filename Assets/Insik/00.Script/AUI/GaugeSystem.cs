@@ -14,10 +14,23 @@ public class GaugeSystem : MonoBehaviour
     [HideInInspector] public float gameOverDelay;  // ← 추가: 0이 된 뒤 게임오버까지 기다릴 시간 (라스트 스퍼트가 3초로 바꿈)
     private bool _isEmpty;               
 
-    public event Action GameOverEvent; 
+    public event Action GameOverEvent;
+
+    // 연료 노드 업그레이드 (CarStats 기본값 대비 배율. 차나 업그레이드가 없으면 1 → 원래 수치 그대로)
+    //  최대 연료 → _maxValue에 곱함 / 연료 소모량 → 초당 감소량에 곱함 / 연료 회복량 → GaugeRecover 양에 곱함
+    private static float FuelUpgrade(CarStat stat)
+    {
+        CarStats stats = CarStats.Current;
+        return stats != null ? stats.GetMultiplier(stat) : 1f;
+    }
+
+    private float MaxFuel => _maxValue * FuelUpgrade(CarStat.FuelCapacity);
+    private int MaxGauge => Mathf.Max(_minValue + 1, Mathf.RoundToInt(MaxFuel));
+
     private void Start()
     {
-        SetGauge(_minValue, _maxValue, 100);
+        _currentValue *= FuelUpgrade(CarStat.FuelCapacity); // 최대 연료가 늘어난 만큼 시작 연료도 같이
+        SetGauge(_minValue, MaxGauge, (int)_currentValue);
     }
 
     private void SetGauge(int min, int max, int curVal)
@@ -27,13 +40,8 @@ public class GaugeSystem : MonoBehaviour
 
     public void GaugeRecover(int amount)
     {
-        if (_currentValue + amount > 100)
-        {
-            _currentValue = 100;
-            return;
-        }
-         _currentValue += amount;
-        
+        // 최대치에서 잘라줌 (예전엔 100으로 고정돼 있어서 최대치가 250이어도 100까지만 찼음)
+        _currentValue = Mathf.Min(_currentValue + amount * FuelUpgrade(CarStat.FuelRecovery), MaxFuel);
     }
 
     private void Update()
@@ -44,15 +52,15 @@ public class GaugeSystem : MonoBehaviour
         {
             _currentValue = 0;
             _isEmpty = true;
-            SetGauge(_minValue, _maxValue, 0);
+            SetGauge(_minValue, MaxGauge, 0);
             OnEmpty?.Invoke();
             Invoke(nameof(GameOver), gameOverDelay); // 기본 0초 → 지금처럼 바로 게임오버
             return;
         }
 
         //_currentValue -= Time.deltaTime;
-        _currentValue -= Time.deltaTime * 4;
-        SetGauge(_minValue, _maxValue, (int)_currentValue);
+        _currentValue -= Time.deltaTime * 4 * FuelUpgrade(CarStat.FuelConsumption);
+        SetGauge(_minValue, MaxGauge, (int)_currentValue);
 
     }
     

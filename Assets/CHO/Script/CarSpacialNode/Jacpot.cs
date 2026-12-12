@@ -26,10 +26,17 @@ namespace CHO.Script.CarSpacialNode
             {
                 // 지난 프레임부터 지금까지 지나간 7의 배수 개수
                 int count = combo / _everyCombo - _lastCombo / _everyCombo;
-                if (count > 0) NodeManager.Instance.AddMoney(_reward * count);
+                if (count > 0) NodeManager.Instance.AddMoney(Mathf.RoundToInt(_reward * count * CurrencyUpgrade()));
             }
 
             _lastCombo = combo; // 콤보가 끊기면 0으로 같이 내려감
+        }
+
+        // 재화 노드: 재화 획득량 × 콤보 재화 배수 (잭팟은 콤보로 버는 재화라서 둘 다 적용)
+        private static float CurrencyUpgrade()
+        {
+            CarStats stats = CarStats.Current;
+            return stats != null ? stats.CurrencyGain * stats.ComboCurrencyMultiplier : 1f;
         }
     }
 }
