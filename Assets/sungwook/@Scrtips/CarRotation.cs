@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 namespace sungwook
@@ -8,22 +7,13 @@ namespace sungwook
         [SerializeField]
         private CarMovement movement;
         [SerializeField]
-        private float minAngle;
+        private float       minAngle;
         [SerializeField]
-        private float maxAngle;
+        private float       maxAngle;
         [SerializeField, Range(0f, 1f)]
-        private float rotateSpeed;
+        private float       rotateSpeed;
 
         private float angle;
-
-        public float Angle
-        {
-            get => angle;
-            set
-            {
-                angle = Mathf.Clamp(value, minAngle, maxAngle);
-            }
-        }
 
         private void LateUpdate()
         {
@@ -40,9 +30,9 @@ namespace sungwook
             }
             else
             {
-                angle =  Mathf.Lerp(angle, 0, rotateSpeed);
+                angle = Mathf.Lerp(angle, 0, rotateSpeed);
             }
-            
+
             transform.rotation = Quaternion.Euler(0, angle, 0);
         }
     }

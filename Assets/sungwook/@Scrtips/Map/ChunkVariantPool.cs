@@ -11,11 +11,11 @@ public class ChunkVariantPool
 
     public ChunkVariantPool(IReadOnlyList<GameObject> prefabs, Transform poolRoot)
     {
-        this.prefabs  = prefabs;
+        this.prefabs = prefabs;
         this.poolRoot = poolRoot;
-        
+
         available = new Queue<Chunk>[prefabs.Count];
-        
+
         for (int i = 0; i < available.Length; i++)
         {
             available[i] = new Queue<Chunk>();
@@ -32,22 +32,25 @@ public class ChunkVariantPool
         {
             int type = i % prefabs.Count;
             Chunk chunk = Create(type);
-            
+
             if (chunk == null)
             {
                 return false;
             }
-            
+
             available[type].Enqueue(chunk);
         }
-        
+
         return true;
     }
 
     public Chunk Rent(int type)
     {
         Chunk chunk = available[type].Count > 0 ? available[type].Dequeue() : Create(type);
-        if (chunk != null) chunk.transform.SetParent(poolRoot, false);
+
+        if (chunk != null)
+            chunk.transform.SetParent(poolRoot, false);
+
         return chunk;
     }
 
@@ -63,18 +66,18 @@ public class ChunkVariantPool
         GameObject instance = Object.Instantiate(prefabs[type], storage);
         instance.SetActive(false);
         instance.transform.localPosition = Vector3.zero;
-        
+
         if (!instance.TryGetComponent(out Chunk chunk))
         {
             chunk = instance.AddComponent<Chunk>();
         }
-        
+
         if (!chunk.Setup())
         {
             Object.Destroy(instance);
             return null;
         }
-        
+
         owners.Add(chunk, type);
         return chunk;
     }
