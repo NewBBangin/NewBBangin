@@ -1,109 +1,119 @@
+using System.Collections.Generic;
 using sungwook;
 using UnityEngine;
-using System.Collections.Generic;
 using UnityEngine.InputSystem;
 
 public class ObstacleSpawner : MonoBehaviour
 {
-    [Header("Stage Data")]
-    public List<StageDataSO>    stages;
-    public StageDataSO          CurrentStage { get; private set; }
-   
-    [HideInInspector]   
-    public List<GameObject>     obstacles = new();
+    [Header("Standalone Stages")]
+    public List<StageDataSO> stages;
+    [SerializeField]
+    private bool             enableDebugStageKey = true;
 
     [Header("Front Chunk Spawning")]
-    [SerializeField]        
-    private float               edgePadding         = 0.5f;
-    [SerializeField]         
-    private float               spawnHeigh          = 1f;
-    [SerializeField]        
-    private bool                enableDebugStageKey = true;
+    [SerializeField]
+    private float            edgePadding         = 0.5f;
+    [SerializeField]
+    private float            spawnHeigh          = 1f;
+    [HideInInspector]
+    public List<GameObject>  obstacles           = new();
 
-    private int                 currentIndex        = -1;
-    private float               timer;
+    private ChunkManager     chunkManager;
+    private StageDataSO      standaloneStage;
+    private StageDataSO      lastSpawnStage;
+    private int              currentIndex        = -1;
+    private float            timer;
+
+    public StageDataSO CurrentStage => chunkManager != null && chunkManager.UsesStages
+        ? chunkManager.CurrentStage
+        : standaloneStage;
 
     private void Awake()
     {
         obstacles ??= new List<GameObject>();
+        chunkManager = ChunkManager.Instance;
         ChangeNextStage(null);
     }
 
     private void LateUpdate()
     {
-        obstacles.RemoveAll(obstacle => obstacle is null);
+        obstacles.RemoveAll(obstacle => obstacle == null);
 
-        if (enableDebugStageKey && Keyboard.current is not null && Keyboard.current.tKey.wasPressedThisFrame)
+        if (!chunkManager.UsesStages && enableDebugStageKey && Keyboard.current != null && Keyboard.current.tKey.wasPressedThisFrame)
         {
             ChangeNextStage(CurrentStage);
         }
 
-        if (CurrentStage is null)
+        if (!TryGetSpawnTarget(out Chunk chunk, out StageDataSO stage)) return;
+
+        if (lastSpawnStage != stage)
         {
-            return;
+            lastSpawnStage = stage;
+            timer = 0f;
         }
 
         timer += Time.deltaTime;
-
-        if (timer >= Mathf.Max(0.1f, CurrentStage.spawnTime))
+        if (timer >= Mathf.Max(0.1f, stage.spawnTime))
         {
-            SpawnObstacle();
+            SpawnObstacle(chunk, stage);
             timer = 0f;
         }
     }
 
     public void ChangeNextStage(StageDataSO currentStage)
     {
-        if (stages is null) return;
+        if (stages == null || chunkManager.UsesStages) return;
 
         for (int i = currentIndex + 1; i < stages.Count; i++)
         {
-            if (stages[i] is null)
-            {
-                continue;
-            }
+            if (stages[i] == null) continue;
 
             currentIndex = i;
-            CurrentStage = stages[i];
+            standaloneStage = stages[i];
             timer = 0f;
             return;
         }
     }
 
+    private bool TryGetSpawnTarget(out Chunk chunk, out StageDataSO stage)
+    {
+        stage = null;
+        if (!chunkManager.TryGetFrontChunk(out chunk)) return false;
+
+        stage = chunkManager.UsesStages ? chunk.Stage : standaloneStage;
+        return stage != null;
+    }
+
     public void SpawnObstacle()
     {
-        if (CurrentStage is null || CurrentStage.obstacles is null)
+        if (TryGetSpawnTarget(out Chunk chunk, out StageDataSO stage))
         {
-            return;
+            SpawnObstacle(chunk, stage);
         }
+    }
 
-        if (!ChunkManager.Instance.TryGetFrontChunk(out Chunk frontChunk)) return;
+    private void SpawnObstacle(Chunk chunk, StageDataSO stage)
+    {
+        if (stage.obstacles == null) return;
 
-        GameObject prefab = GetRandomObstaclePrefab();
-        if (prefab is null || !frontChunk.TryGetRandomSpawnPosition(edgePadding, spawnHeigh, out Vector3 position))
-        {
-            return;
-        }
+        GameObject prefab = GetRandomObstaclePrefab(stage);
+        if (prefab == null || !chunk.TryGetRandomSpawnPosition(edgePadding, spawnHeigh, out Vector3 position)) return;
 
         GameObject obstacle = Instantiate(prefab, position, Quaternion.identity);
         obstacles.Add(obstacle);
-        frontChunk.RegisterSpawnedObject(obstacle);
+        chunk.RegisterSpawnedObject(obstacle);
     }
 
-    private GameObject GetRandomObstaclePrefab()
+    private static GameObject GetRandomObstaclePrefab(StageDataSO stage)
     {
         GameObject selected   = null;
         int        validCount = 0;
 
-        foreach (var data in CurrentStage.obstacles)
+        foreach (ObstacleDataSO data in stage.obstacles)
         {
-            if (data is null || data.obstaclePrefab is null)
-            {
-                continue;
-            }
+            if (data == null || data.obstaclePrefab == null) continue;
 
             validCount++;
-            
             if (Random.Range(0, validCount) == 0)
             {
                 selected = data.obstaclePrefab;
