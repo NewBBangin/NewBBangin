@@ -122,9 +122,9 @@ public class SkillTreeView : MonoBehaviour
         ClearView();
         _startId = null;
 
-        NodeManager manager = NodeManager.Instance;
-        string[,] grid = manager.LayoutGrid;
-        Dictionary<string, NodeData> nodes = manager.Nodes;
+      
+        string[,] grid = NodeManager.Instance.LayoutGrid;
+        Dictionary<string, NodeData> nodes = NodeManager.Instance.Nodes;
         float centerRow = (grid.GetLength(0) - 1) / 2f;
         float centerColumn = (grid.GetLength(1) - 1) / 2f;
         Bounds treeBounds = default;
