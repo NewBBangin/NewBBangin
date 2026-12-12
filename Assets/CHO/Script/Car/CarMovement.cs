@@ -31,6 +31,7 @@ public class CarMovement : MonoBehaviour
     public float TopSpeed => Stats.MaxSpeed;//업그레이드 포함 최고속도
     public float MinSpeed => Move.minSpeed;
     public float InputX => inputX;
+    public float LateralGrip { get; set; } = 1f;
     public float SideRatio
     {
         get
@@ -148,15 +149,17 @@ public class CarMovement : MonoBehaviour
         float input = Mathf.Abs(inputX) < side.inputDeadZone ? 0f : inputX;
         float target = input * sideSpeed;
 
+        bool reversing = currentSide != 0f && Mathf.Sign(target) != Mathf.Sign(currentSide);
         float time;
         if (input == 0f)
             time = side.releaseTime;
-        else if (currentSide != 0f && Mathf.Sign(target) != Mathf.Sign(currentSide))
+        else if (reversing)
             time = side.turnTime;
         else
             time = side.pressTime;
 
         float rate = sideSpeed / Mathf.Max(time, 0.0001f);
+        if (input == 0f || reversing) rate *= LateralGrip;
         currentSide = Mathf.MoveTowards(currentSide, target, rate * dt);
     }
 
