@@ -12,6 +12,11 @@ GameObject:
   - component: {fileID: 1736640423806044270}
   - component: {fileID: 3572528909578716528}
   - component: {fileID: 5444178257105883847}
+  - component: {fileID: 9042766903619850208}
+  - component: {fileID: 8449771052712896798}
+  - component: {fileID: 5046986711288931963}
+  - component: {fileID: 2283627885163041686}
+  - component: {fileID: 1638178567803687299}
   m_Layer: 7
   m_Name: CarSkills
   m_TagString: Untagged
@@ -75,6 +80,73 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CHO.Script.CarSpacialNode.StillFaul
   faulValue: 2
+--- !u!114 &9042766903619850208
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 286591369847527951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd6c6a54fd01a944cb6c13fd844ce2b9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CHO.Script.CarSpacialNode.Jacpot
+  _everyCombo: 7
+  _reward: 10
+--- !u!114 &8449771052712896798
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 286591369847527951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77c518b7d06824e4d89552fb9f4c5974, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Lastsupert
+  _duration: 3
+--- !u!114 &5046986711288931963
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 286591369847527951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ba342e66693620d4592ca7db16ef57ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OverCharg
+  _charges: 2
+--- !u!114 &2283627885163041686
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 286591369847527951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35198ef13645cb84aa8eae99d05e1d94, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PayBack
+--- !u!114 &1638178567803687299
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 286591369847527951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1893dc7218c9814dacbd7edbcdf330c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StrangeBooster
+  _chance: 0.49
+  _duration: 0.8
+  _rampTime: 0.2
 --- !u!1 &402818724909291884
 GameObject:
   m_ObjectHideFlags: 0
