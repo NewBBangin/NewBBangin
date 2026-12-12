@@ -28,6 +28,13 @@ public class CarStatsEditor : Editor
             }
         }
 
+        if (Application.isPlaying)
+        {
+            EditorGUILayout.HelpBox(stats.Vehicle != null
+                ? "업그레이드 값: VehicleStats(노드 업그레이드)에서 받아오는 중"
+                : "씬에 VehicleStats가 없어서 튜닝 에셋 기본값을 사용 중", MessageType.None);
+        }
+
         if (Application.isPlaying && stats.Bonuses.Count > 0)
         {
             EditorGUILayout.Space(4);

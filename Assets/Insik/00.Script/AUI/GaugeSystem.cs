@@ -10,8 +10,11 @@ public class GaugeSystem : MonoBehaviour
     [SerializeField, Min(0)] private int _maxValue = 100;
     [SerializeField, Min(0)] private float  _currentValue = 100;
 
-    
+    public event Action OnEmpty;                   // ← 추가: 게이지가 0이 된 순간 한 번 알려줌
+    [HideInInspector] public float gameOverDelay;  // ← 추가: 0이 된 뒤 게임오버까지 기다릴 시간 (라스트 스퍼트가 3초로 바꿈)
+    private bool _isEmpty;               
 
+    public event Action GameOverEvent; 
     private void Start()
     {
         SetGauge(_minValue, _maxValue, 100);
@@ -35,13 +38,15 @@ public class GaugeSystem : MonoBehaviour
 
     private void Update()
     {
-        if (gauge == null) return;
+        if (gauge == null|| _isEmpty) return;
 
-        if(_currentValue <= 0)
+        if (_currentValue <= 0)
         {
-            Debug.Log("���� �ƺζ� ���δ� gg ");
             _currentValue = 0;
-            SceneManager.LoadScene(2);
+            _isEmpty = true;
+            SetGauge(_minValue, _maxValue, 0);
+            OnEmpty?.Invoke();
+            Invoke(nameof(GameOver), gameOverDelay); // 기본 0초 → 지금처럼 바로 게임오버
             return;
         }
 
@@ -49,5 +54,11 @@ public class GaugeSystem : MonoBehaviour
         _currentValue -= Time.deltaTime * 4;
         SetGauge(_minValue, _maxValue, (int)_currentValue);
 
+    }
+    
+    private void GameOver()
+    {
+        GameOverEvent?.Invoke();
+        SceneManager.LoadScene(2);
     }
 }

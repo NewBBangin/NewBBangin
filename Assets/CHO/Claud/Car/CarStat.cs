@@ -20,6 +20,7 @@ public enum CarStat
     FuelRecovery,             // 연료 회복 배율 (1 = 그대로)
     CurrencyGain,             // 재화 획득 배율 (1 = 그대로)
     ComboCurrencyMultiplier,  // 콤보 재화 배수 (1 = 그대로)
+    CollisionSpeedLoss,       // 충돌 한 번에 줄어드는 속도
 }
 
 // 값 하나에 붙는 보너스 한 개.
