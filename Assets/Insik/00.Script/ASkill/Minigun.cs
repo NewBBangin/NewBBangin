@@ -77,8 +77,15 @@ public class Minigun : MonoBehaviour
     IEnumerator ShootDelay()
     {
         _nowcanShoot = !_nowcanShoot;
-        yield return new WaitForSeconds(shootdelay);
+        yield return new WaitForSeconds(shootdelay / FireRateUpgrade());
         _nowcanShoot = !_nowcanShoot;
+    }
+
+    // 미니건 발사속도 노드 (CarStats 기본값 대비 배율. 업그레이드가 없으면 1 → shootdelay 그대로)
+    private static float FireRateUpgrade()
+    {
+        CarStats stats = CarStats.Current;
+        return stats != null ? Mathf.Max(0.01f, stats.GetMultiplier(CarStat.MinigunFireRate)) : 1f;
     }
     
 }

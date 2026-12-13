@@ -2,7 +2,21 @@ using sungwook;
 
 public abstract class State
 {
-    public abstract void Enter(StageDataSO stage);
-    public abstract void Execute(StageDataSO stage);
-    public abstract void Exit(StageDataSO stage);
+    internal MapStateController Controller { get; set; }
+
+    public virtual void Enter(StageDataSO stage)
+    {
+    }
+
+    public virtual void Execute(StageDataSO stage)
+    {
+        StageDataSO nextStage = ChunkManager.Instance.CurrentStage;
+
+        if (nextStage != stage)
+            Controller.ChangeState(nextStage);
+    }
+
+    public virtual void Exit(StageDataSO stage)
+    {
+    }
 }

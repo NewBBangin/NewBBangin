@@ -26,11 +26,14 @@ public class CarTuning : ScriptableObject
     [Tooltip("부스터 (Shift, Boosterr)")]
     public BoosterSettings booster = new BoosterSettings();
 
-    [Tooltip("연료 게이지 (아직 연료 스크립트가 이 값을 안 읽음)")]
+    [Tooltip("연료 게이지 (GaugeSystem이 씬에 있는 게이지 수치에 '이 값 대비 업그레이드 배율'을 곱해서 씀)")]
     public FuelSettings fuel = new FuelSettings();
 
-    [Tooltip("재화 (아직 재화 스크립트가 이 값을 안 읽음)")]
+    [Tooltip("재화 (잭팟·이자 노드가 지급량에 곱해서 씀)")]
     public CurrencySettings currency = new CurrencySettings();
+
+    [Tooltip("특수 능력 (TNT·톱날·미니건). 각 기능이 '이 값 대비 업그레이드 배율'을 곱해서 씀")]
+    public SpecialSettings special = new SpecialSettings();
 
     [Serializable]
     public class MovementSettings
@@ -167,5 +170,18 @@ public class CarTuning : ScriptableObject
 
         [Tooltip("[업글] 콤보 재화 배수. 1 = 그대로")]
         public float comboMultiplier = 1f;
+    }
+
+    [Serializable]
+    public class SpecialSettings
+    {
+        [Tooltip("[업글] TNT 피해량 기본값. 노드로 오른 비율만큼 폭발 힘이 커짐 (100 → 200 이면 폭발 힘 2배)")]
+        public float tntDamage = 100f;
+
+        [Tooltip("[업글] 톱날 크기 배율. 1 = 그대로, 1.2 = 20% 크게")]
+        public float sawSize = 1f;
+
+        [Tooltip("[업글] 미니건 발사속도 배율. 1 = 그대로, 2 = 두 배 빠르게")]
+        public float minigunFireRate = 1f;
     }
 }

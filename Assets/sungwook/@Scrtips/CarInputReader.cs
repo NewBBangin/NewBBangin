@@ -6,7 +6,7 @@ namespace sungwook
     public class CarInputReader : MonoBehaviour, Controls.IPlayerActions
     {
         private Controls controls;
-        
+
         public Vector2 InputDir { get; private set; }
 
         private void OnEnable()
@@ -15,6 +15,7 @@ namespace sungwook
             {
                 controls = new Controls();
             }
+
             controls.Player.SetCallbacks(this);
             controls.Enable();
         }
@@ -22,13 +23,13 @@ namespace sungwook
         private void OnDisable()
         {
             controls.Player.SetCallbacks(null);
+
             if (controls != null)
             {
                 controls.Disable();
             }
         }
-        
-    
+
         public void OnMove(InputAction.CallbackContext context)
         {
             InputDir = context.ReadValue<Vector2>();
@@ -36,12 +37,10 @@ namespace sungwook
 
         public void OnAttack(InputAction.CallbackContext context)
         {
-        
         }
 
         public void OnSprint(InputAction.CallbackContext context)
         {
-        
         }
-    }   
+    }
 }

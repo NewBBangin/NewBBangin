@@ -4,21 +4,14 @@ public class ChunkShuffleBag
 {
     private readonly int[] order;
     private readonly bool  avoidBoundaryRepeat;
-    private int            cursor;
-    private int            previous = -1;
 
-    public ChunkShuffleBag(int count) : this(new int[count], true)
-    {
-        for (int i = 0; i < count; i++)
-        {
-            order[i] = i;
-        }
-    }
+    private int cursor;
+    private int previous = -1;
 
     public ChunkShuffleBag(int[] prefabIndices, bool avoidBoundaryRepeat)
     {
-        order                    = prefabIndices;
-        cursor                   = order.Length;
+        order = prefabIndices;
+        cursor = order.Length;
         this.avoidBoundaryRepeat = avoidBoundaryRepeat;
     }
 
@@ -37,6 +30,7 @@ public class ChunkShuffleBag
                 int other = Random.Range(1, order.Length);
                 (order[0], order[other]) = (order[other], order[0]);
             }
+
             cursor = 0;
         }
 

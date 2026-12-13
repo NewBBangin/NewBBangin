@@ -9,8 +9,11 @@ namespace sungwook
 
         private void Start()
         {
-            if (hitEffect == null) hitEffect = FindAnyObjectByType<RandomHitParticle>();
-            if (hitEffect != null) hitEffect.PlayingParticles();
+            if (hitEffect == null)
+                hitEffect = FindAnyObjectByType<RandomHitParticle>();
+
+            if (hitEffect != null)
+                hitEffect.PlayingParticles();
         }
     }
 }

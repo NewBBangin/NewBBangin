@@ -44,13 +44,17 @@ namespace AJH.Scripts
 
             _ps.Play();
 
+            // TNT 피해량 노드: 기본 피해량 대비 오른 만큼 폭발 힘을 키움 (업그레이드가 없으면 1배)
+            CarStats stats = CarStats.Current;
+            float force = _fibre * (stats != null ? stats.GetMultiplier(CarStat.TntDamage) : 1f);
+
             foreach (Collider c in coll)
             {
                 if (c.transform.root == _truck) continue;
 
                 if (c.TryGetComponent(out Rigidbody rb))
                 {
-                    rb.AddExplosionForce(_fibre, blastCenter, _range, 1f, ForceMode.Impulse);
+                    rb.AddExplosionForce(force, blastCenter, _range, 1f, ForceMode.Impulse);
                     ComboSystem.Instance.ComboUp();
                 }
             }
