@@ -8,6 +8,8 @@ namespace CHO.Script.CarSpacialNode
     {
         [SerializeField, Min(0)] private int faulValue = 2; // 한 번 부딪힐 때 회복량 (게이지는 초당 4씩 줄어듦)
 
+        private float _realFaulValue = 0.2f;
+        
         private CarMovement _car;
         private GaugeSystem _gauge;
 
@@ -28,7 +30,7 @@ namespace CHO.Script.CarSpacialNode
 
         private void FaulUp(float lostSpeed)
         {
-            _gauge.GaugeRecover(faulValue);
+            _gauge.GaugeRecover(_realFaulValue);
         }
     }
 }

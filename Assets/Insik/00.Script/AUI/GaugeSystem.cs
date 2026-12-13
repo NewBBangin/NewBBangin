@@ -38,7 +38,7 @@ public class GaugeSystem : MonoBehaviour
         gauge.fillAmount = (float)(curVal - min) / (max - min);
     }
 
-    public void GaugeRecover(int amount)
+    public void GaugeRecover(float amount)
     {
         // 최대치에서 잘라줌 (예전엔 100으로 고정돼 있어서 최대치가 250이어도 100까지만 찼음)
         _currentValue = Mathf.Min(_currentValue + amount * FuelUpgrade(CarStat.FuelRecovery), MaxFuel);

@@ -55,7 +55,9 @@ namespace AJH.Scripts
                 if (c.TryGetComponent(out Rigidbody rb))
                 {
                     rb.AddExplosionForce(force, blastCenter, _range, 1f, ForceMode.Impulse);
-                    ComboSystem.Instance.ComboUp();
+                    // 콜라이더가 여러 개인 오브젝트도 1회만, 이미 맞은 오브젝트나 파편은 안 오름
+                    if (ComboSystem.Instance != null)
+                        ComboSystem.Instance.ComboUp(c.gameObject);
                 }
             }
         }

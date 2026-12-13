@@ -136,6 +136,7 @@ GameObject:
   - component: {fileID: 2351417221231537653}
   - component: {fileID: 6652840110101653078}
   - component: {fileID: 6473490106391296126}
+  - component: {fileID: 949367519483324387}
   m_Layer: 6
   m_Name: West_Safe
   m_TagString: Untagged
@@ -240,6 +241,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KillObject
   force: 32
+--- !u!114 &949367519483324387
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4076029192236797830}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af946f7adaeeccd48bf0b6810a76d4d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.StageObstacles.ObstacleSpacing
+  minGap: 7
+  forwardStretch: 2
+  tries: 14
+  playerClearance: 30
+  edgePadding: 1.6
 --- !u!1 &7597918531996534536
 GameObject:
   m_ObjectHideFlags: 0

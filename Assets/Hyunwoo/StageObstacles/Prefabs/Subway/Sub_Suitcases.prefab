@@ -413,6 +413,7 @@ GameObject:
   - component: {fileID: 7984492718826340473}
   - component: {fileID: 4347539230685810288}
   - component: {fileID: 9124415082871041289}
+  - component: {fileID: 4138102791696014714}
   m_Layer: 6
   m_Name: Sub_Suitcases
   m_TagString: Untagged
@@ -517,6 +518,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KillObject
   force: 18.973665
+--- !u!114 &4138102791696014714
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9133369676193394398}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af946f7adaeeccd48bf0b6810a76d4d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.StageObstacles.ObstacleSpacing
+  minGap: 7
+  forwardStretch: 2
+  tries: 14
+  playerClearance: 30
+  edgePadding: 1.6
 --- !u!1001 &4149838000204647624
 PrefabInstance:
   m_ObjectHideFlags: 0

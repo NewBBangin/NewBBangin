@@ -51,9 +51,9 @@ public class NodeManager : MonoBehaviour
         if (Instance != null && Instance != this)
         {
             // 스킬트리 씬에 다시 들어온 경우: 이미 살아있는 NodeManager(산 노드 기록 있음)를 계속 쓰고,
-            // 이 씬의 돈 텍스트만 넘겨준 뒤 새로 생긴 쪽은 지움
+            // 이 씬의 돈 텍스트만 넘겨줌. 씬 버튼(노드 재설정 등)이 이쪽에 연결돼 있어서 지우지 않고 남겨 두고,
+            // 호출은 Instance로 넘김 (지워진 대상의 OnClick은 Unity가 아예 호출하지 않음)
             Instance.SetMoneyText(moneyText);
-            Destroy(gameObject);
             return;
         }
 
@@ -326,6 +326,13 @@ public class NodeManager : MonoBehaviour
 
     public void ResetNodes()
     {
+        // 씬에 다시 들어와 지워진 쪽에 버튼이 연결돼 있어도 살아있는 NodeManager가 초기화하도록 넘김
+        if (Instance != null && Instance != this)
+        {
+            Instance.ResetNodes();
+            return;
+        }
+
         SaveProgress(Coin + _spentOnNodes, new List<string>(), 0);
     }
 

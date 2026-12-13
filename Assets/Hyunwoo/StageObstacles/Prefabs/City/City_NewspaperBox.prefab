@@ -135,6 +135,7 @@ GameObject:
   - component: {fileID: 9169949369039916999}
   - component: {fileID: 7895564171855268928}
   - component: {fileID: 5382422051307427312}
+  - component: {fileID: 8404845174582891324}
   m_Layer: 6
   m_Name: City_NewspaperBox
   m_TagString: Untagged
@@ -239,6 +240,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KillObject
   force: 20
+--- !u!114 &8404845174582891324
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5373125437748777291}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af946f7adaeeccd48bf0b6810a76d4d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.StageObstacles.ObstacleSpacing
+  minGap: 7
+  forwardStretch: 2
+  tries: 14
+  playerClearance: 30
+  edgePadding: 1.6
 --- !u!1 &7452497752907729305
 GameObject:
   m_ObjectHideFlags: 0

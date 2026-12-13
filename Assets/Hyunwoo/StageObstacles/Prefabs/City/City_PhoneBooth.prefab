@@ -45,6 +45,7 @@ GameObject:
   - component: {fileID: 514038141531116990}
   - component: {fileID: 1734199627075633092}
   - component: {fileID: 8328919463472739574}
+  - component: {fileID: 2462136632297400832}
   m_Layer: 6
   m_Name: City_PhoneBooth
   m_TagString: Untagged
@@ -149,6 +150,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KillObject
   force: 29.664795
+--- !u!114 &2462136632297400832
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2011002293474087307}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af946f7adaeeccd48bf0b6810a76d4d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.StageObstacles.ObstacleSpacing
+  minGap: 7
+  forwardStretch: 2
+  tries: 14
+  playerClearance: 30
+  edgePadding: 1.6
 --- !u!1 &3449035895923014910
 GameObject:
   m_ObjectHideFlags: 0
