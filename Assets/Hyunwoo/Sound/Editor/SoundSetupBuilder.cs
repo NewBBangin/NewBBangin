@@ -134,16 +134,16 @@ namespace Hyunwoo.Sound.Editor
             }
 
             //                               볼륨  피치  ±피치  쿨타임  클립 (Clips 폴더 기준)
-            filled += Fill(bank.titleBgm,    0.5f, 1f,   0f,    0f,     "BGM/BGM_Title.mp3");
-            filled += Fill(bank.cityBgm,     0.45f, 1f,  0f,    0f,     "BGM/BGM_City.mp3");
-            filled += Fill(bank.westernBgm,  0.45f, 1f,  0f,    0f,     "BGM/BGM_Western.mp3");
-            filled += Fill(bank.marketBgm,   0.45f, 1f,  0f,    0f,     "BGM/BGM_Market_A.mp3", "BGM/BGM_Market_B.mp3");
-            filled += Fill(bank.subwayBgm,   0.45f, 1f,  0f,    0f,     "BGM/BGM_Subway.mp3");
+            filled += Fill(bank.titleBgm,    0.65f, 1f,  0f,    0f,     "BGM/BGM_Title.mp3");
+            filled += Fill(bank.cityBgm,     0.9f, 1f,   0f,    0f,     "BGM/BGM_City.mp3");
+            filled += Fill(bank.westernBgm,  1f, 1f,     0f,    0f,     "BGM/BGM_Western.mp3");
+            filled += Fill(bank.marketBgm,   0.85f, 1f,  0f,    0f,     "BGM/BGM_Market_A.mp3", "BGM/BGM_Market_B.mp3");
+            filled += Fill(bank.subwayBgm,   0.5f, 1f,   0f,    0f,     "BGM/BGM_Subway.mp3");
 
-            filled += Fill(bank.engineLoop,  0.35f, 1f,  0f,    0f,     "Car/Car_Engine_Loop_A.mp3", "Car/Car_Engine_Loop_B.mp3", "Car/Car_Engine_Loop_C.mp3");
-            filled += Fill(bank.windLoop,    0.5f, 1f,   0f,    0f,     "Car/Car_Wind_Loop.wav");
-            filled += Fill(bank.tireSkidLoop, 0.55f, 1f, 0f,    0f,     "Car/Car_TireSkid_Loop.wav");
-            filled += Fill(bank.sandSkidLoop, 0.6f, 1f,  0f,    0f,     "Car/Car_SandSkid_Loop.wav");
+            filled += Fill(bank.engineLoop,  0.25f, 1f,  0f,    0f,     "Car/Car_Engine_Loop_A.mp3", "Car/Car_Engine_Loop_B.mp3", "Car/Car_Engine_Loop_C.mp3");
+            filled += Fill(bank.windLoop,    0.35f, 1f,  0f,    0f,     "Car/Car_Wind_Loop.wav");
+            filled += Fill(bank.tireSkidLoop, 0.4f, 1f,  0f,    0f,     "Car/Car_TireSkid_Loop.wav");
+            filled += Fill(bank.sandSkidLoop, 0.45f, 1f, 0f,    0f,     "Car/Car_SandSkid_Loop.wav");
             filled += Fill(bank.accelerate,  0.6f, 1f,   0.05f, 0.5f,   "Car/Car_Accelerate.mp3");
             filled += Fill(bank.drift,       0.5f, 1f,   0.05f, 0.5f,   "Car/Car_Drift.mp3");
             filled += Fill(bank.horn,        0.8f, 1f,   0f,    0.35f,  "Car/Car_Horn.wav");
