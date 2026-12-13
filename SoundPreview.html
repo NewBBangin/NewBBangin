@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>BBANG 카씬 사운드 미리듣기</title>
+<style>
+  :root { --cream:#f6ecd8; --cherry:#b8323a; --mustard:#d9a33b; --ink:#2b2320; --muted:#7a6d64; --card:#fffaf0; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Pretendard","Malgun Gothic",system-ui,sans-serif; background:var(--cream); color:var(--ink); }
+  header { background:var(--cherry); color:var(--cream); padding:20px 28px; }
+  header h1 { margin:0; font-size:22px; letter-spacing:.5px; }
+  header p { margin:6px 0 0; font-size:13px; opacity:.85; }
+  main { max-width:980px; margin:0 auto; padding:20px 20px 60px; }
+  section { margin-top:22px; }
+  h2 { font-size:17px; margin:0 0 10px; display:flex; align-items:center; gap:8px; }
+  h2 .tag { font-size:11px; font-weight:600; background:var(--mustard); color:#fff; border-radius:10px; padding:2px 8px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap:10px; }
+  .item { background:var(--card); border:1px solid #e6d8bd; border-radius:10px; padding:10px 12px; }
+  .item.rec { border:2px solid var(--cherry); }
+  .row { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .name { font-weight:600; font-size:14px; word-break:break-all; }
+  .role { font-size:11px; color:var(--muted); white-space:nowrap; }
+  .rec .role { color:var(--cherry); font-weight:700; }
+  .note { font-size:12px; color:var(--muted); margin:4px 0 6px; }
+  audio { width:100%; height:34px; }
+  .err { color:var(--cherry); font-size:12px; }
+  .tip { font-size:12px; color:var(--muted); margin-top:28px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>BBANG 카씬 사운드 미리듣기</h1>
+  <p>스테이지별 추천(빨간 테두리)과 대안. 한 곡을 재생하면 다른 곡은 자동으로 멈춰요. 파일은 Assets/AJH/Sounds 에서 바로 불러와요.</p>
+</header>
+<main id="app"></main>
+<p class="tip" style="max-width:980px;margin:0 auto;padding:0 20px 40px">이 파일은 Unity가 가져오지 않도록 프로젝트 루트(Assets 밖)에 있어요.</p>
+<script>
+const B = "Assets/AJH/Sounds/";
+const stages = [
+  { title: "City", tag: "도시", items: [
+    { f: "BGM/city_racing_bgm_loop.wav", role: "BGM 추천", rec: true },
+    { f: "BGM/bgm_asia_in_motion_loop.mp3", role: "BGM 대안" },
+    { f: "Ambience/03_Wind_B_Road_LOOP.wav", role: "앰비언스" },
+    { f: "SFX/Car/02_Horn_A_BeepBeep.wav", role: "SFX" },
+    { f: "SFX/Car/01_TireSkid_C_Drift_LOOP.wav", role: "SFX" },
+    { f: "SFX/Impact/07_StreetProps_A_Pole.wav", role: "SFX" },
+  ]},
+  { title: "Western", tag: "서부", items: [
+    { f: "BGM/western_riding_bgm_loop.wav", role: "BGM 추천", rec: true },
+    { f: "BGM/Dust_and_Thunder.mp3", role: "BGM 대안", note: "질주·후반 구간용" },
+    { f: "SFX/Car/10_SandSkid_A_Drift_LOOP.wav", role: "SFX" },
+    { f: "SFX/Impact/09_DryProps_C_SandLanding.wav", role: "SFX" },
+    { f: "SFX/Impact/08_Wood_B_Barrel.wav", role: "SFX" },
+  ]},
+  { title: "Market", tag: "마트", items: [
+    { f: "BGM/Subtle background music for a.wav", role: "BGM 추천", rec: true },
+    { f: "BGM/Subtle background music for an.wav", role: "BGM 추천", rec: true },
+    { f: "BGM/bgm_korean_music_hitslab.mp3", role: "BGM 대안", note: "템포를 올리고 싶을 때" },
+    { f: "BGM/bgm_korean_music_lnplus.mp3", role: "BGM 대안" },
+    { f: "SFX/Stage/14_Checkout_A_Scanner.wav", role: "SFX" },
+  ]},
+  { title: "Subway", tag: "지하철", items: [
+    { f: "BGM/bgm_yellow_station.mp3", role: "BGM 추천", rec: true },
+    { f: "BGM/bgm_subway_train.mp3", role: "BGM 대안" },
+    { f: "Ambience/16_TrainRide_B_FastTunnel_LOOP.wav", role: "앰비언스" },
+    { f: "SFX/Stage/15_SubwayEntry_A_Approach.wav", role: "SFX" },
+    { f: "SFX/Stage/17_FareGate_A_CardSwipe.wav", role: "SFX" },
+  ]},
+  { title: "공통 충돌", tag: "모든 스테이지", items: [
+    { f: "SFX/Impact/04_ZombieLanding_B_Drop.wav", role: "SFX" },
+    { f: "SFX/Impact/05_WallBreak_A_Crunch.wav", role: "SFX" },
+    { f: "SFX/Impact/06_Wreck_B_Collision.wav", role: "SFX" },
+  ]},
+  { title: "기타", tag: "타이틀·결과 화면 후보", items: [
+    { f: "BGM/bgm_grace_in_hanbok.mp3", role: "BGM 후보" },
+  ]},
+];
+
+const app = document.getElementById("app");
+for (const s of stages) {
+  const sec = document.createElement("section");
+  sec.innerHTML = `<h2>${s.title} <span class="tag">${s.tag}</span></h2>`;
+  const grid = document.createElement("div"); grid.className = "grid";
+  for (const it of s.items) {
+    const name = it.f.split("/").pop();
+    const card = document.createElement("div");
+    card.className = "item" + (it.rec ? " rec" : "");
+    card.innerHTML = `<div class="row"><span class="name">${name}</span><span class="role">${it.role}</span></div>`
+      + (it.note ? `<div class="note">${it.note}</div>` : `<div class="note"></div>`);
+    const a = document.createElement("audio");
+    a.controls = true; a.preload = "metadata";
+    a.src = encodeURI(B + it.f);
+    a.addEventListener("error", () => { const e = document.createElement("div"); e.className = "err"; e.textContent = "파일을 불러오지 못했어요"; card.appendChild(e); });
+    card.appendChild(a);
+    grid.appendChild(card);
+  }
+  sec.appendChild(grid);
+  app.appendChild(sec);
+}
+document.addEventListener("play", e => {
+  document.querySelectorAll("audio").forEach(a => { if (a !== e.target) a.pause(); });
+}, true);
+</script>
+</body>
+</html>

@@ -725,6 +725,8 @@ MonoBehaviour:
   horizonPrefab: {fileID: 5737408105780564546, guid: a9c047041b31a4440b08f685ae99568e, type: 3}
   horizonDistance: 560
   horizonSink: 140
+  sunScale: 1
+  ambientScale: 1
 --- !u!4 &666677440
 Transform:
   m_ObjectHideFlags: 0
@@ -1469,8 +1471,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GaugeSystem
   gauge: {fileID: 1228976663}
   _minValue: 0
-  _maxValue: 100
-  _currentValue: 100
+  _maxValue: 250
+  _currentValue: 250
   gameOverDelay: 0
 --- !u!4 &1125860556
 Transform:
@@ -1789,6 +1791,61 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1515ab34de717b54186ce5ebe5896e26, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TruckFlashFX.TruckFlash
+--- !u!1 &1448955971
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1448955973}
+  - component: {fileID: 1448955972}
+  m_Layer: 0
+  m_Name: SubwayAtmosphere
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1448955972
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1448955971}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8968379a7b103b4fb4af97660fc08c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.WesternMap.StageAtmosphere
+  stages:
+  - {fileID: 11400000, guid: 089109271b49465c83b55af7f03efac8, type: 2}
+  fogColor: {r: 0.035, g: 0.04, b: 0.05, a: 1}
+  fogStart: 35
+  fogEnd: 280
+  blendSeconds: 1.2
+  horizonPrefab: {fileID: 0}
+  horizonDistance: 560
+  horizonSink: 140
+  sunScale: 0.6
+  ambientScale: 0.55
+--- !u!4 &1448955973
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1448955971}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1461043608
 GameObject:
   m_ObjectHideFlags: 0
@@ -23388,3 +23445,4 @@ SceneRoots:
   - {fileID: 162359829273240462}
   - {fileID: 669554511}
   - {fileID: 666677440}
+  - {fileID: 1448955973}
