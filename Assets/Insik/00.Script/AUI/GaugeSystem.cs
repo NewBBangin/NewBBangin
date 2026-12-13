@@ -67,6 +67,9 @@ public class GaugeSystem : MonoBehaviour
     private void GameOver()
     {
         GameOverEvent?.Invoke();
-        SceneManager.LoadScene(6);
+        // ← 수정: 빌드 세팅에 6번 씬이 없으면 에러 대신 지금 씬을 다시 시작 (지금 씬도 빌드 세팅에 없으면 경고만)
+        int target = 6 < SceneManager.sceneCountInBuildSettings ? 6 : SceneManager.GetActiveScene().buildIndex;
+        if (target >= 0) SceneManager.LoadScene(target);
+        else Debug.LogWarning("[GaugeSystem] 게임오버 후 이동할 씬이 빌드 세팅에 없어서 이동하지 않습니다.");
     }
 }
