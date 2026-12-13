@@ -14,7 +14,7 @@ namespace Hyunwoo._7thMerge
         [SerializeField] private Button mainButton;
         [SerializeField] private GaugeEmptyPanel gaugeEmptyPanel;
 
-        // 같은 이름의 씬이 빌드 세팅에 여러 개 있어서 전체 경로로 불러옴
+        // 전체 경로 또는 씬 이름. 빌드 세팅에 없으면 이동하지 않고 경고만 남김 (SafeSceneLoad)
         [SerializeField] private string mainScenePath = "Assets/Hyunwoo/7thMerge/KSMScene.unity";
 
         private void Awake()
@@ -30,9 +30,12 @@ namespace Hyunwoo._7thMerge
 
         private void GoMain()
         {
+            // 갈 씬이 없으면 런을 끝내지 않고 그대로 둠 (끝내 놓고 못 넘어가면 게임이 멈춘 채 남음)
+            if (!SafeSceneLoad.TryGetBuildIndex(mainScenePath, out int buildIndex)) return;
+
             if (gaugeEmptyPanel != null) gaugeEmptyPanel.EndRun(); // 런 종료 알림(이자 노드 등)
             Time.timeScale = 1f;
-            SceneManager.LoadScene(mainScenePath);
+            SceneManager.LoadScene(buildIndex);
         }
     }
 }

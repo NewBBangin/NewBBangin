@@ -26,14 +26,16 @@ namespace Hyunwoo._7thMerge
             current = null;
         }
 
-        public static void Load(string scenePath)
+        // scene: 전체 경로 또는 씬 이름. 빌드 세팅에 없는 씬이면 화면을 덮지 않고 경고만 남김 (SafeSceneLoad)
+        public static void Load(string scene)
         {
             if (current != null) return; // 이미 넘어가는 중이면 무시 (버튼 연타 방지)
+            if (!SafeSceneLoad.TryGetBuildIndex(scene, out int buildIndex)) return;
 
             var go = new GameObject(nameof(SceneFader));
             DontDestroyOnLoad(go);
             current = go.AddComponent<SceneFader>();
-            current.StartCoroutine(current.Run(scenePath));
+            current.StartCoroutine(current.Run(buildIndex));
         }
 
         private void Awake()
@@ -61,7 +63,7 @@ namespace Hyunwoo._7thMerge
             if (current == this) current = null;
         }
 
-        private IEnumerator Run(string scenePath)
+        private IEnumerator Run(int buildIndex)
         {
             yield return Fade(1f, FadeOutTime); // 게이지 소진 화면처럼 timeScale 0이어도 돌게 unscaled 시간 사용
             yield return null;                  // 완전히 검은 화면이 한 번 그려진 다음에 로딩 시작
@@ -70,7 +72,7 @@ namespace Hyunwoo._7thMerge
             ThreadPriority priority = Application.backgroundLoadingPriority;
             Application.backgroundLoadingPriority = ThreadPriority.High; // 화면을 덮어뒀으니 최대한 빨리 로딩
 
-            AsyncOperation load = SceneManager.LoadSceneAsync(scenePath);
+            AsyncOperation load = SceneManager.LoadSceneAsync(buildIndex);
             while (load != null && !load.isDone) yield return null;
 
             Application.backgroundLoadingPriority = priority;
