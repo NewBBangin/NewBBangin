@@ -37,6 +37,8 @@ namespace Hyunwoo.HitFX
         [SerializeField, Min(1)] private int maxAlive = 14;
         [Tooltip("한 번 맞을 때 월드 이펙트가 2개 겹쳐 나올 확률")]
         [SerializeField, Range(0f, 1f)] private float doubleChance = 0.25f;
+        [Tooltip("이펙트 프리팹에 들어있는 소리(Epic Toon FX 등)를 끔. 충돌·파괴 소리는 Hyunwoo/Sound(ImpactSounds)가 냄")]
+        [SerializeField] private bool muteEffectAudio = true;
 
         [Header("화면 이펙트 (GGW Feels: 글자 팝 + 카메라 흔들림)")]
         [SerializeField] private RandomHitParticle screenFeels;
@@ -105,6 +107,15 @@ namespace Hyunwoo.HitFX
                 : Quaternion.identity;
             GameObject fx = Instantiate(entry.prefab, point, rot);
             fx.transform.localScale = entry.prefab.transform.localScale * (worldScale * entry.scale);
+
+            if (muteEffectAudio)
+            {
+                foreach (AudioSource source in fx.GetComponentsInChildren<AudioSource>(true))
+                {
+                    source.Stop();
+                    source.enabled = false;
+                }
+            }
 
             foreach (ParticleSystem ps in fx.GetComponentsInChildren<ParticleSystem>(true))
             {

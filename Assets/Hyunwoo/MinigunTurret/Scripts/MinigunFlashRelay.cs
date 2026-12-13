@@ -20,6 +20,9 @@ namespace Hyunwoo.MinigunTurret
         [Tooltip("발사마다 재생할 효과. 꺼져 있는 효과는 건너뜁니다.")]
         [SerializeField] private TruckFlash[] flashes;
 
+        /// <summary>한 발 쏠 때마다 (발사음 등이 받아서 씀, Hyunwoo/Sound/SkillSounds)</summary>
+        public event System.Action Fired;
+
         private Minigun _minigun;
         private bool _wasReady;
 
@@ -45,6 +48,7 @@ namespace Hyunwoo.MinigunTurret
             {
                 foreach (var flash in flashes)
                     if (flash != null) flash.Pulse();
+                Fired?.Invoke();
             }
             _wasReady = ready;
         }

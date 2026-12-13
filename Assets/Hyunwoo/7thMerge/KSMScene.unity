@@ -2412,6 +2412,82 @@ MonoBehaviour:
   priceText: {fileID: 528139655}
   stateText: {fileID: 618837251}
   gap: 16
+--- !u!1 &2004618624
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2004618628}
+  - component: {fileID: 2004618627}
+  - component: {fileID: 2004618626}
+  - component: {fileID: 2004618625}
+  m_Layer: 0
+  m_Name: Sound
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2004618625
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2004618624}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d727bb187d08c04183a4fe7af39f8a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Sound.SkillTreeSounds
+  bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
+  scanInterval: 0.3
+--- !u!114 &2004618626
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2004618624}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e7a52f01d838734399a3da17abe9b56, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Sound.UiSounds
+  bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
+  scanInterval: 0.5
+--- !u!114 &2004618627
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2004618624}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8fcdcc8bfcaabf4f80b846b9aad41e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Sound.StageMusic
+  bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
+  followStage: 0
+--- !u!4 &2004618628
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2004618624}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2035997721
 GameObject:
   m_ObjectHideFlags: 0
@@ -2767,3 +2843,4 @@ SceneRoots:
   - {fileID: 1613852240}
   - {fileID: 745715959}
   - {fileID: 1190812672}
+  - {fileID: 2004618628}
