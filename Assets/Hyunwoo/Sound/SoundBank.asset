@@ -1,0 +1,351 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08ec7abf681c28741baa4abc8d747de9, type: 3}
+  m_Name: SoundBank
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Sound.SoundBank
+  bgmGroup: {fileID: -1082618644452221408, guid: 449a76f02dfa1c744a04154b11adb0cf, type: 2}
+  sfxGroup: {fileID: -7604551670416710361, guid: 449a76f02dfa1c744a04154b11adb0cf, type: 2}
+  uiGroup: {fileID: 7639012400138907379, guid: 449a76f02dfa1c744a04154b11adb0cf, type: 2}
+  titleBgm:
+    clips:
+    - {fileID: 8300000, guid: 7b6d0d2c91215ca43a9fee8c5b129b8a, type: 3}
+    volume: 0.65
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0
+    maxLength: 0
+  bgmFade: 1.5
+  cityBgm:
+    clips:
+    - {fileID: 8300000, guid: 5544cfcd2e5c9bf4f9bbbdf9576fbdac, type: 3}
+    volume: 0.9
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0
+    maxLength: 0
+  westernBgm:
+    clips:
+    - {fileID: 8300000, guid: 68424460a5c4cd645a33d98e949a31db, type: 3}
+    volume: 1
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0
+    maxLength: 0
+  marketBgm:
+    clips:
+    - {fileID: 8300000, guid: 04da1590d04ef1d4c8e593317ee70886, type: 3}
+    - {fileID: 8300000, guid: 1df9aaeb8f65cce44b3bdec5ae1e02e9, type: 3}
+    volume: 0.85
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0
+    maxLength: 0
+  subwayBgm:
+    clips:
+    - {fileID: 8300000, guid: cbc39babadfafbc49b9afd666e5f1a88, type: 3}
+    volume: 0.5
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0
+    maxLength: 0
+  engineLoop:
+    clips:
+    - {fileID: 8300000, guid: ffe3a1c7dba892e4991ffae0056dd78b, type: 3}
+    - {fileID: 8300000, guid: 1a16bd5e7ca61a8488044523358baf38, type: 3}
+    - {fileID: 8300000, guid: 0b775668953737049828dc143b215ad6, type: 3}
+    volume: 0.25
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0
+    maxLength: 0
+  windLoop:
+    clips:
+    - {fileID: 8300000, guid: b7f15cbd66b8ee34181e1a63fc01637c, type: 3}
+    volume: 0.35
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0
+    maxLength: 0
+  tireSkidLoop:
+    clips:
+    - {fileID: 8300000, guid: db66121fd99e2654287f05a0709f9e70, type: 3}
+    volume: 0.4
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0
+    maxLength: 0
+  sandSkidLoop:
+    clips:
+    - {fileID: 8300000, guid: d59d7442590f3654baf39f0c6fe9d4d4, type: 3}
+    volume: 0.45
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0
+    maxLength: 0
+  accelerate:
+    clips:
+    - {fileID: 8300000, guid: da5ba75597b9ef14f9e47efeeebda88b, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchJitter: 0.05
+    cooldown: 0.5
+    maxLength: 0
+  drift:
+    clips:
+    - {fileID: 8300000, guid: d7810b683dd0d09409cc8a12bc0dfd56, type: 3}
+    volume: 0.5
+    pitch: 1
+    pitchJitter: 0.05
+    cooldown: 0.5
+    maxLength: 0
+  horn:
+    clips:
+    - {fileID: 8300000, guid: b100f8d8cd5079e4c9427d3f2f41f6aa, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0.35
+    maxLength: 0
+  selfDestruct:
+    clips:
+    - {fileID: 8300000, guid: 05fd5cabcd913994ca42996957d2a80f, type: 3}
+    volume: 0.9
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 1
+    maxLength: 0
+  lightHit:
+    clips:
+    - {fileID: 8300000, guid: 7d85296dd3c4e5845b81430f890976c3, type: 3}
+    - {fileID: 8300000, guid: 3100607e51e2cd2409b28a14c51db898, type: 3}
+    volume: 0.35
+    pitch: 1.1
+    pitchJitter: 0.1
+    cooldown: 0.08
+    maxLength: 0
+  heavyHit:
+    clips:
+    - {fileID: 8300000, guid: 3100607e51e2cd2409b28a14c51db898, type: 3}
+    volume: 0.7
+    pitch: 0.9
+    pitchJitter: 0.1
+    cooldown: 0.15
+    maxLength: 0
+  streetProps:
+    clips:
+    - {fileID: 8300000, guid: afa64d3870e02d54da6c1d7d31aab61d, type: 3}
+    volume: 0.55
+    pitch: 1
+    pitchJitter: 0.1
+    cooldown: 0.05
+    maxLength: 0
+  wreck:
+    clips:
+    - {fileID: 8300000, guid: c5f7fbfe98402a747ba95a187bc0f091, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchJitter: 0.1
+    cooldown: 0.08
+    maxLength: 0
+  wood:
+    clips:
+    - {fileID: 8300000, guid: a58caa24e58cb254c861d2530535bba9, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchJitter: 0.1
+    cooldown: 0.05
+    maxLength: 0
+  dryProps:
+    clips:
+    - {fileID: 8300000, guid: 8a646e7b5f53018459a44b38d46905a8, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchJitter: 0.1
+    cooldown: 0.05
+    maxLength: 0
+  wallBreak:
+    clips:
+    - {fileID: 8300000, guid: ce1eebd17aa4aaf42a8de9e46383339a, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchJitter: 0.1
+    cooldown: 0.1
+    maxLength: 0
+  checkoutScanner:
+    clips:
+    - {fileID: 8300000, guid: 9434a3277769fc74fbabcc25bbbb25d0, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchJitter: 0.03
+    cooldown: 0.08
+    maxLength: 0
+  fareGate:
+    clips:
+    - {fileID: 8300000, guid: 2255ac3d0b6d8ea43acb955c9ca444eb, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchJitter: 0.05
+    cooldown: 0.2
+    maxLength: 0
+  zombieScream:
+    clips:
+    - {fileID: 8300000, guid: f56fac6ba45bb4446a7976b6593a7ae9, type: 3}
+    - {fileID: 8300000, guid: 0888658db41fa60419f23c339833202b, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchJitter: 0.12
+    cooldown: 0.1
+    maxLength: 0
+  zombieLanding:
+    clips:
+    - {fileID: 8300000, guid: b2634c227416ac84a8602d6cc26677df, type: 3}
+    volume: 0.55
+    pitch: 1
+    pitchJitter: 0.1
+    cooldown: 0.06
+    maxLength: 0
+  subwayEntry:
+    clips:
+    - {fileID: 8300000, guid: 5681b333c6290de42961600a3af1aa66, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 1
+    maxLength: 0
+  trainRideLoop:
+    clips:
+    - {fileID: 8300000, guid: befb33c328ce17c43b5198bc59de2c03, type: 3}
+    volume: 0.3
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0
+    maxLength: 0
+  minigunShot:
+    clips:
+    - {fileID: 8300000, guid: 3100607e51e2cd2409b28a14c51db898, type: 3}
+    volume: 0.22
+    pitch: 1.5
+    pitchJitter: 0.1
+    cooldown: 0.06
+    maxLength: 0.22
+  boosterLoop:
+    clips:
+    - {fileID: 8300000, guid: 8a99ebf1eaf3ecc4895a660de1041396, type: 3}
+    volume: 0.55
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0
+    maxLength: 0
+  sawLoop:
+    clips:
+    - {fileID: 8300000, guid: 379e21dc546723443b426d773ee73e4b, type: 3}
+    volume: 0.35
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0
+    maxLength: 0
+  tntExplosion:
+    clips:
+    - {fileID: 8300000, guid: a1f499f784b50aa4dbe24be39798bb68, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchJitter: 0.08
+    cooldown: 0.1
+    maxLength: 0
+  skillEquip:
+    clips:
+    - {fileID: 8300000, guid: 64d83bcbd93af614687413310a5f07ab, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0.1
+    maxLength: 0
+  comboUp:
+    clips:
+    - {fileID: 8300000, guid: ca2844f9a942548408760a02ab8d1a32, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0.03
+    maxLength: 0
+  pickup:
+    clips:
+    - {fileID: 8300000, guid: a02c33d2ecfac4e4fb674ac5a5fa2815, type: 3}
+    volume: 0.5
+    pitch: 1.1
+    pitchJitter: 0.05
+    cooldown: 0.2
+    maxLength: 0
+  buttonClick:
+    clips:
+    - {fileID: 8300000, guid: 7ed0dd60f461f7e4bbdd4993eebfcf9b, type: 3}
+    volume: 1
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0.05
+    maxLength: 0
+  buttonHover:
+    clips:
+    - {fileID: 8300000, guid: bc38441347a90984fa7316a42dc1bd77, type: 3}
+    volume: 0.5
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0.05
+    maxLength: 0
+  nodeClick:
+    clips:
+    - {fileID: 8300000, guid: 505877cf9033b744dbd22cb02af5fb90, type: 3}
+    volume: 0.6
+    pitch: 1
+    pitchJitter: 0.03
+    cooldown: 0.03
+    maxLength: 0
+  nodeUnlock:
+    clips:
+    - {fileID: 8300000, guid: a02c33d2ecfac4e4fb674ac5a5fa2815, type: 3}
+    volume: 0.7
+    pitch: 1.25
+    pitchJitter: 0
+    cooldown: 0.1
+    maxLength: 0
+  buyFail:
+    clips:
+    - {fileID: 8300000, guid: 3e7f9e846e6fbfe4084776fb0deb2d10, type: 3}
+    volume: 0.7
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0.1
+    maxLength: 0
+  buySuccess:
+    clips:
+    - {fileID: 8300000, guid: a02c33d2ecfac4e4fb674ac5a5fa2815, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0.05
+    maxLength: 0
+  countdown:
+    clips:
+    - {fileID: 8300000, guid: ab85cffec30bc7042b8d76ad9749ed7d, type: 3}
+    volume: 0.8
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0
+    maxLength: 0
+  resultCount:
+    clips:
+    - {fileID: 8300000, guid: 26829b34f477f78439e041785bfc0b4f, type: 3}
+    volume: 0.5
+    pitch: 1
+    pitchJitter: 0
+    cooldown: 0
+    maxLength: 0

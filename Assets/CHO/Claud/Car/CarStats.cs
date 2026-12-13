@@ -102,7 +102,11 @@ public class CarStats : MonoBehaviour
         Sum(bonuses, stat, now, ref add, ref percent);
         Sum(testBonuses, stat, now, ref add, ref percent);
 
-        float value = (GetUpgraded(stat) + add) * Mathf.Max(0f, 1f + percent / 100f);
+        float upgraded = GetUpgraded(stat);
+        // 최고속도 상한(maxSpeedCap)은 노드 업그레이드까지만 막음 → 20폭주 같은 버프는 상한 위로 더해짐
+        if (stat == CarStat.MaxSpeed) upgraded = Mathf.Min(upgraded, Tuning.movement.maxSpeedCap);
+
+        float value = (upgraded + add) * Mathf.Max(0f, 1f + percent / 100f);
         return Limit(stat, value);
     }
 
@@ -165,8 +169,7 @@ public class CarStats : MonoBehaviour
         CarTuning t = Tuning;
         switch (stat)
         {
-            case CarStat.MaxSpeed:
-                return Mathf.Clamp(value, t.movement.minSpeed, Mathf.Max(t.movement.minSpeed, t.movement.maxSpeedCap));
+            case CarStat.MaxSpeed: return Mathf.Max(t.movement.minSpeed, value);//상한은 Get에서 업그레이드 값에만 적용
             case CarStat.Acceleration: return Mathf.Max(0.01f, value);
             case CarStat.SideSpeed: return Mathf.Max(0f, value);
             case CarStat.ImpactResist: return Mathf.Clamp01(value);

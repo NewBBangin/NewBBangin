@@ -536,6 +536,7 @@ GameObject:
   - component: {fileID: 5704608993127046219}
   - component: {fileID: 4082097543716903050}
   - component: {fileID: 1635916299863229420}
+  - component: {fileID: 3463022132817054656}
   m_Layer: 6
   m_Name: West_VeggieStall
   m_TagString: Untagged
@@ -640,6 +641,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KillObject
   force: 25.298222
+--- !u!114 &3463022132817054656
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7993545725547598279}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af946f7adaeeccd48bf0b6810a76d4d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.StageObstacles.ObstacleSpacing
+  minGap: 7
+  forwardStretch: 2
+  tries: 14
+  playerClearance: 30
+  edgePadding: 1.6
 --- !u!1001 &2214736571842783907
 PrefabInstance:
   m_ObjectHideFlags: 0

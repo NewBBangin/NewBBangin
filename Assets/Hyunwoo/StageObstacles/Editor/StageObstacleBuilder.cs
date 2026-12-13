@@ -725,6 +725,9 @@ namespace Hyunwoo.StageObstacles
                 ko.FindProperty("force").floatValue = Mathf.Clamp(BaseKillForce * Mathf.Sqrt(recipe.Mass), 16f, 32f);
                 ko.ApplyModifiedPropertiesWithoutUndo();
 
+                // Spread obstacles out after spawning so the player has to steer to hit them.
+                root.AddComponent<Hyunwoo.StageObstacles.ObstacleSpacing>();
+
                 foreach (Transform t in root.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = targetLayer;
 
                 string path = $"{PrefabDir}/{recipe.Stage}/{recipe.Name}.prefab";
@@ -837,11 +840,16 @@ namespace Hyunwoo.StageObstacles
             return data;
         }
 
+        // Entries other builders added (e.g. Hyunwoo/Zombies) are kept after this builder's own.
         private static void AssignStage(string stagePath, Stage stage, Dictionary<Recipe, ObstacleDataSO> built)
         {
             StageDataSO stageData = Load<StageDataSO>(stagePath);
+            List<ObstacleDataSO> others = (stageData.obstacles ?? new List<ObstacleDataSO>())
+                .Where(d => d != null && !AssetDatabase.GetAssetPath(d).StartsWith(DataDir + "/"))
+                .ToList();
             stageData.obstacles = Recipes.Where(r => r.Stage == stage)
                                          .SelectMany(r => Enumerable.Repeat(built[r], r.Weight))
+                                         .Concat(others)
                                          .ToList();
             Touch(stageData);
         }

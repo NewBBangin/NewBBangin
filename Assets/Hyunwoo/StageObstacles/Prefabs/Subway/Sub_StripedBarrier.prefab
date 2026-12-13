@@ -259,6 +259,7 @@ GameObject:
   - component: {fileID: 6495584544190142998}
   - component: {fileID: 306079712663821615}
   - component: {fileID: 9152255620202322466}
+  - component: {fileID: 1743814907401193236}
   m_Layer: 6
   m_Name: Sub_StripedBarrier
   m_TagString: Untagged
@@ -363,6 +364,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KillObject
   force: 18.973665
+--- !u!114 &1743814907401193236
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4579905058281434839}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af946f7adaeeccd48bf0b6810a76d4d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.StageObstacles.ObstacleSpacing
+  minGap: 7
+  forwardStretch: 2
+  tries: 14
+  playerClearance: 30
+  edgePadding: 1.6
 --- !u!1 &5400726627538538768
 GameObject:
   m_ObjectHideFlags: 0

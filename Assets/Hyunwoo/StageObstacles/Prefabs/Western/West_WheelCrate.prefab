@@ -257,6 +257,7 @@ GameObject:
   - component: {fileID: 3054126962199634172}
   - component: {fileID: 8036110907467194898}
   - component: {fileID: 3954340378534262911}
+  - component: {fileID: 4955575716933985799}
   m_Layer: 6
   m_Name: West_WheelCrate
   m_TagString: Untagged
@@ -361,6 +362,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KillObject
   force: 24.494898
+--- !u!114 &4955575716933985799
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4549467936171335902}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af946f7adaeeccd48bf0b6810a76d4d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.StageObstacles.ObstacleSpacing
+  minGap: 7
+  forwardStretch: 2
+  tries: 14
+  playerClearance: 30
+  edgePadding: 1.6
 --- !u!1 &5791476959044351095
 GameObject:
   m_ObjectHideFlags: 0

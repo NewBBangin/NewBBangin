@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 6279976246158804323}
   - component: {fileID: 8522036403684985246}
   - component: {fileID: 9005450060657659711}
+  - component: {fileID: 7027152981569370728}
   m_Layer: 6
   m_Name: City_HotdogStand
   m_TagString: Untagged
@@ -117,6 +118,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KillObject
   force: 28.284271
+--- !u!114 &7027152981569370728
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 569226139104981111}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af946f7adaeeccd48bf0b6810a76d4d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.StageObstacles.ObstacleSpacing
+  minGap: 7
+  forwardStretch: 2
+  tries: 14
+  playerClearance: 30
+  edgePadding: 1.6
 --- !u!1 &3105380528088266617
 GameObject:
   m_ObjectHideFlags: 0

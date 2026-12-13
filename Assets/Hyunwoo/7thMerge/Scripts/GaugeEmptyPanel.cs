@@ -16,19 +16,51 @@ namespace Hyunwoo._7thMerge
         // 그래서 OnEmpty 안에서 이 값을 크게 바꿔두면 원래 게임오버(씬 6 로드)가 실행되지 않음
         private const float BlockGameOverDelay = 60f * 60f * 24f;
 
+        [SerializeField] private string modeName = "일반"; // 정산표 오른쪽 위에 표시할 모드 이름
+
+        private bool runEnded; // 런 종료 알림을 두 번 보내지 않게
+
+        // 정산표(KSM/DriveResults)에 넘길 이번 주행 기록
+        private float runStartTime;
+        private float runStartZ;
+        private float maxSpeed;   // m/s
+        private int destroyedCount;
+        private int coinAtStart;
+
         private void Awake()
         {
             panel.SetActive(false);
         }
 
+        private void Start()
+        {
+            runStartTime = Time.time;
+            if (CarMovement.instance != null) runStartZ = CarMovement.instance.transform.position.z;
+            if (NodeManager.Instance != null) coinAtStart = NodeManager.Instance.Coin;
+        }
+
         private void OnEnable()
         {
             if (gauge != null) gauge.OnEmpty += HandleEmpty;
+            ComboSystem.ObjectHit += CountDestroyed;
         }
 
         private void OnDisable()
         {
             if (gauge != null) gauge.OnEmpty -= HandleEmpty;
+            ComboSystem.ObjectHit -= CountDestroyed;
+        }
+
+        private void FixedUpdate()
+        {
+            if (runEnded || CarMovement.instance == null) return;
+            maxSpeed = Mathf.Max(maxSpeed, CarMovement.instance.CurrentSpeed);
+        }
+
+        // ComboSystem은 오브젝트 하나당 한 번만 ObjectHit을 보내므로 그대로 파괴 수로 씀
+        private void CountDestroyed(GameObject target)
+        {
+            if (!runEnded) destroyedCount++;
         }
 
         private void OnDestroy()
@@ -47,11 +79,32 @@ namespace Hyunwoo._7thMerge
         {
             if (delay > 0f) yield return new WaitForSeconds(delay);
 
-            gauge.CancelInvoke("GameOver");
-            RaiseGameOverEvent(); // 런이 끝났다는 알림(이자 노드 등)은 원래대로 보내줌
+            float driveTime = Time.time - runStartTime;
+            float driveDistance = CarMovement.instance != null
+                ? Mathf.Max(0f, CarMovement.instance.transform.position.z - runStartZ) // 차는 +Z로만 달림
+                : 0f;
+
+            EndRun(); // 이자(PayBack) 등 런 종료 보상이 여기서 지급됨 → 그 뒤에 획득액 계산
+
+            int earnedMoney = NodeManager.Instance != null ? NodeManager.Instance.Coin - coinAtStart : 0;
 
             Time.timeScale = 0f;
-            panel.SetActive(true);
+            // 기존 패널 대신 정산표를 띄우고, 다음을 누르면 기존 패널의 SceneMoveButton으로 씬 이동
+            SceneMoveButton move = panel.GetComponentInChildren<SceneMoveButton>(true);
+            DriveResultManager.Instance.ShowResult(
+                driveTime, driveDistance, maxSpeed * 3.6f, destroyedCount, earnedMoney, modeName,
+                move != null ? move.Move : (Action)(() => panel.SetActive(true))
+            );
+        }
+
+        // 런 종료 처리: 원래 게임오버(씬 6 로드)는 막고 GameOverEvent만 보냄 (설정창 "메인으로"에서도 사용)
+        public void EndRun()
+        {
+            if (runEnded || gauge == null) return;
+            runEnded = true;
+
+            gauge.CancelInvoke("GameOver");
+            RaiseGameOverEvent(); // 런이 끝났다는 알림(이자 노드 등)은 원래대로 보내줌
         }
 
         // GameOverEvent는 GaugeSystem 밖에서 직접 부를 수 없어서 리플렉션으로 구독자들을 호출
