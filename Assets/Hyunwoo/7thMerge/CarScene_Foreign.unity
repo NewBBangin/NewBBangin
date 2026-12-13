@@ -641,6 +641,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo._7thMerge.GaugeEmptyPanel
   gauge: {fileID: 1125860555}
   panel: {fileID: 814571544}
+  modeName: "\uC77C\uBC18"
 --- !u!1001 &242744773
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1552,6 +1553,242 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 427002886}
   m_CullTransparentMesh: 1
+--- !u!1 &498179459
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 498179467}
+  - component: {fileID: 498179466}
+  - component: {fileID: 498179465}
+  - component: {fileID: 498179464}
+  - component: {fileID: 498179463}
+  - component: {fileID: 498179462}
+  - component: {fileID: 498179461}
+  - component: {fileID: 498179460}
+  m_Layer: 0
+  m_Name: Sound
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &498179460
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 498179459}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f5ad7f087afc18e47b6862f57dd2d93e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Sound.RunCountdown
+  bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
+  font: {fileID: 11400000, guid: d3b89b6afbbd49648a0ade06483ee406, type: 2}
+  beatTimes:
+  - 0.05
+  - 0.9
+  - 1.8
+  - 2.65
+  labels:
+  - 3
+  - 2
+  - 1
+  - GO!
+  colors:
+  - {r: 1, g: 0.93, b: 0.35, a: 1}
+  - {r: 1, g: 0.62, b: 0.12, a: 1}
+  - {r: 1, g: 0.25, b: 0.22, a: 1}
+  - {r: 0.35, g: 0.95, b: 1, a: 1}
+  fontSize: 260
+  goHoldTime: 0.6
+  hornOnGo: 1
+--- !u!114 &498179461
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 498179459}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a79c43a2d9f7c246b9912139768da26, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Sound.RunSounds
+  bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
+  gauge: {fileID: 1125860555}
+  resultCountTime: 2.85
+  resultCountFade: 0.2
+--- !u!114 &498179462
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 498179459}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1fd90cc25d168004294994553624ecec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Sound.SkillSounds
+  bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
+--- !u!114 &498179463
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 498179459}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfe761d3061074041baaf113d1dc490e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Sound.ImpactSounds
+  bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
+  heavyKinds: 0200000005000000
+  heavyWhileBoosting: 0
+  comboPitchStep: 0.03
+  comboPitchMax: 1.9
+  zombieLandingDelay: {x: 0.85, y: 1.15}
+  scannerPrefixes:
+  - Mkt_
+  rules:
+  - keyword: PhoneBooth
+    kind: 5
+  - keyword: ConcreteBarrier
+    kind: 5
+  - keyword: BufferStop
+    kind: 5
+  - keyword: Outhouse
+    kind: 5
+  - keyword: Taxi
+    kind: 2
+  - keyword: PoliceCar
+    kind: 2
+  - keyword: Van
+    kind: 2
+  - keyword: VendingMachine
+    kind: 2
+  - keyword: Fridge
+    kind: 2
+  - keyword: Turnstile
+    kind: 6
+  - keyword: HayBales
+    kind: 4
+  - keyword: Cactus
+    kind: 4
+  - keyword: Tumbleweed
+    kind: 4
+  - keyword: BoxTower
+    kind: 4
+  - keyword: CartonPallet
+    kind: 4
+  - keyword: FlatPacks
+    kind: 4
+  - keyword: PottedPlant
+    kind: 4
+  - keyword: Bed
+    kind: 4
+  - keyword: Sofa
+    kind: 4
+  - keyword: Armchair
+    kind: 4
+  - keyword: Suitcases
+    kind: 4
+  - keyword: GarbagePile
+    kind: 4
+  - keyword: TrashPile
+    kind: 4
+  - keyword: West_Safe
+    kind: 1
+  - keyword: West_
+    kind: 3
+  - keyword: Bookcase
+    kind: 3
+  - keyword: Wardrobe
+    kind: 3
+  - keyword: DiningSet
+    kind: 3
+  - keyword: Bench
+    kind: 3
+  - keyword: City_
+    kind: 1
+  - keyword: Sub_
+    kind: 1
+  - keyword: Mkt_
+    kind: 1
+--- !u!114 &498179464
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 498179459}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e343804352603d49a4eeee8773e0a5a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Sound.CarSounds
+  bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
+  enginePitch: {x: 0.8, y: 1.6}
+  engineVolume: {x: 0.55, y: 1}
+  boostPitchAdd: 0.15
+  windStart: 0.2
+  skidMinSide: 0.2
+  driftMinSide: 0.6
+  driftMinSpeed: 0.35
+  driftCooldown: 1.2
+  accelMaxSpeed: 0.85
+  accelCooldown: 1.5
+  hornOnSpace: 1
+--- !u!114 &498179465
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 498179459}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9e7a52f01d838734399a3da17abe9b56, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Sound.UiSounds
+  bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
+  scanInterval: 0.5
+--- !u!114 &498179466
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 498179459}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a8fcdcc8bfcaabf4f80b846b9aad41e5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Sound.StageMusic
+  bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
+  followStage: 1
+--- !u!4 &498179467
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 498179459}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &499788007
 GameObject:
   m_ObjectHideFlags: 0
@@ -1887,6 +2124,7 @@ MonoBehaviour:
   lifetime: 3.5
   maxAlive: 14
   doubleChance: 0.25
+  muteEffectAudio: 1
   screenFeels: {fileID: 5484378584081243854}
   screenChance: 0.75
   screenCooldown: 0.35
@@ -27259,3 +27497,4 @@ SceneRoots:
   - {fileID: 666677440}
   - {fileID: 1448955973}
   - {fileID: 575584884}
+  - {fileID: 498179467}
