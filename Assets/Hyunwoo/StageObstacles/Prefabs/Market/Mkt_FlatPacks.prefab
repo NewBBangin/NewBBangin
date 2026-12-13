@@ -135,6 +135,7 @@ GameObject:
   - component: {fileID: 1742964813714859429}
   - component: {fileID: 6491349104389886106}
   - component: {fileID: 3645090529188133628}
+  - component: {fileID: 8710967550909050084}
   m_Layer: 6
   m_Name: Mkt_FlatPacks
   m_TagString: Untagged
@@ -239,6 +240,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KillObject
   force: 23.66432
+--- !u!114 &8710967550909050084
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3605148609557417763}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af946f7adaeeccd48bf0b6810a76d4d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.StageObstacles.ObstacleSpacing
+  minGap: 7
+  forwardStretch: 2
+  tries: 14
+  playerClearance: 30
+  edgePadding: 1.6
 --- !u!1 &3762760427101961064
 GameObject:
   m_ObjectHideFlags: 0

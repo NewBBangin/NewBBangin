@@ -16,6 +16,8 @@ namespace Hyunwoo._7thMerge
         // 그래서 OnEmpty 안에서 이 값을 크게 바꿔두면 원래 게임오버(씬 6 로드)가 실행되지 않음
         private const float BlockGameOverDelay = 60f * 60f * 24f;
 
+        private bool runEnded; // 런 종료 알림을 두 번 보내지 않게
+
         private void Awake()
         {
             panel.SetActive(false);
@@ -47,11 +49,20 @@ namespace Hyunwoo._7thMerge
         {
             if (delay > 0f) yield return new WaitForSeconds(delay);
 
-            gauge.CancelInvoke("GameOver");
-            RaiseGameOverEvent(); // 런이 끝났다는 알림(이자 노드 등)은 원래대로 보내줌
+            EndRun();
 
             Time.timeScale = 0f;
             panel.SetActive(true);
+        }
+
+        // 런 종료 처리: 원래 게임오버(씬 6 로드)는 막고 GameOverEvent만 보냄 (설정창 "메인으로"에서도 사용)
+        public void EndRun()
+        {
+            if (runEnded || gauge == null) return;
+            runEnded = true;
+
+            gauge.CancelInvoke("GameOver");
+            RaiseGameOverEvent(); // 런이 끝났다는 알림(이자 노드 등)은 원래대로 보내줌
         }
 
         // GameOverEvent는 GaugeSystem 밖에서 직접 부를 수 없어서 리플렉션으로 구독자들을 호출

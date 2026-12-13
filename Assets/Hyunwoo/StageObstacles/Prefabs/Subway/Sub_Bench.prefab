@@ -135,6 +135,7 @@ GameObject:
   - component: {fileID: 728040600674239902}
   - component: {fileID: 2662958441849910389}
   - component: {fileID: 6123569668985637343}
+  - component: {fileID: 3484867746909979075}
   m_Layer: 6
   m_Name: Sub_Bench
   m_TagString: Untagged
@@ -239,6 +240,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KillObject
   force: 21.908903
+--- !u!114 &3484867746909979075
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6004292359239513723}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af946f7adaeeccd48bf0b6810a76d4d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.StageObstacles.ObstacleSpacing
+  minGap: 7
+  forwardStretch: 2
+  tries: 14
+  playerClearance: 30
+  edgePadding: 1.6
 --- !u!1 &8944039573661088688
 GameObject:
   m_ObjectHideFlags: 0

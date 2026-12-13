@@ -1595,6 +1595,7 @@ GameObject:
   - component: {fileID: 7158706917084861764}
   - component: {fileID: 9152986721310374359}
   - component: {fileID: 603282962653101394}
+  - component: {fileID: 5255051307161336853}
   m_Layer: 6
   m_Name: Mkt_ShoppingCart
   m_TagString: Untagged
@@ -1699,6 +1700,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KillObject
   force: 20
+--- !u!114 &5255051307161336853
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7628954362985891783}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af946f7adaeeccd48bf0b6810a76d4d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.StageObstacles.ObstacleSpacing
+  minGap: 7
+  forwardStretch: 2
+  tries: 14
+  playerClearance: 30
+  edgePadding: 1.6
 --- !u!1 &8373821378526796701
 GameObject:
   m_ObjectHideFlags: 0

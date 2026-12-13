@@ -42,7 +42,7 @@ public class CarTuning : ScriptableObject
         [Tooltip("[업글] 최고속도. W를 꾹 누르면 이 속도까지 올라감")]
         public float maxSpeed = 74.9f;
 
-        [Tooltip("업그레이드를 아무리 해도 이 속도는 못 넘음")]
+        [Tooltip("노드 업그레이드를 아무리 해도 이 속도는 못 넘음 (20폭주 같은 버프는 이 위로 더해짐)")]
         public float maxSpeedCap = 120f;
 
         [Tooltip("최저속도. S를 꾹 눌러도 이 아래로는 안 내려감")]

@@ -7,8 +7,6 @@ public class KillObject : MonoBehaviour
     private Rigidbody _rb;
     private BreakableObject _breakable;
 
-    private bool _isCombo;
-    
     private void Awake()
     {
         _rb = GetComponent<Rigidbody>();
@@ -44,14 +42,9 @@ public class KillObject : MonoBehaviour
         
         _rb.AddForce(direction * force, ForceMode.Impulse);
 
-        if (!_isCombo)
-        { 
-            if (ComboSystem.Instance != null)
-            {
-                ComboSystem.Instance.ComboUp();
-                _isCombo = true;
-            }
-        }
+        // 오브젝트당 1회 집계는 ComboSystem이 보장
+        if (ComboSystem.Instance != null)
+            ComboSystem.Instance.ComboUp(gameObject);
 
         _breakable.brokenEffect.Play();
         StartCoroutine(Fall());
@@ -72,15 +65,9 @@ public class KillObject : MonoBehaviour
         if (!collision.gameObject.CompareTag("Car")) return;
         
         //연출쪽 코드나 함수 넣기
-        if (!_isCombo)
-        { 
-            if (ComboSystem.Instance != null)
-            {
-                ComboSystem.Instance.ComboUp();
-                _isCombo = true;
-            }
-        }
-        
+        if (ComboSystem.Instance != null)
+            ComboSystem.Instance.ComboUp(gameObject);
+
         Destroy(gameObject);
     }
 }

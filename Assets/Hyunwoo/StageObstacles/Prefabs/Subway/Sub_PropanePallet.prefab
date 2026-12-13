@@ -809,6 +809,7 @@ GameObject:
   - component: {fileID: 6247657763986441945}
   - component: {fileID: 2512720042250917559}
   - component: {fileID: 3855174111601993034}
+  - component: {fileID: 8012053601719910762}
   m_Layer: 6
   m_Name: Sub_PropanePallet
   m_TagString: Untagged
@@ -913,6 +914,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KillObject
   force: 26.832813
+--- !u!114 &8012053601719910762
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7452869460337407782}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af946f7adaeeccd48bf0b6810a76d4d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.StageObstacles.ObstacleSpacing
+  minGap: 7
+  forwardStretch: 2
+  tries: 14
+  playerClearance: 30
+  edgePadding: 1.6
 --- !u!1 &7882141614387237130
 GameObject:
   m_ObjectHideFlags: 0

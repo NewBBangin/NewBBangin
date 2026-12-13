@@ -167,6 +167,7 @@ GameObject:
   - component: {fileID: 8702725167048449525}
   - component: {fileID: 3887136581131540746}
   - component: {fileID: 7897680589131543317}
+  - component: {fileID: 1072956265229816007}
   m_Layer: 6
   m_Name: Sub_ElectricalBox
   m_TagString: Untagged
@@ -271,6 +272,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KillObject
   force: 28.284271
+--- !u!114 &1072956265229816007
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7528272927419010147}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af946f7adaeeccd48bf0b6810a76d4d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.StageObstacles.ObstacleSpacing
+  minGap: 7
+  forwardStretch: 2
+  tries: 14
+  playerClearance: 30
+  edgePadding: 1.6
 --- !u!1001 &6366877386551999737
 PrefabInstance:
   m_ObjectHideFlags: 0

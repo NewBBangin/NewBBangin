@@ -77,6 +77,7 @@ GameObject:
   - component: {fileID: 5401668731006371713}
   - component: {fileID: 3535585676294890759}
   - component: {fileID: 5342466173924786727}
+  - component: {fileID: 5360026204273856123}
   m_Layer: 6
   m_Name: City_Mailbox
   m_TagString: Untagged
@@ -181,6 +182,23 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::KillObject
   force: 22.803509
+--- !u!114 &5360026204273856123
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6347462187799486255}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af946f7adaeeccd48bf0b6810a76d4d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.StageObstacles.ObstacleSpacing
+  minGap: 7
+  forwardStretch: 2
+  tries: 14
+  playerClearance: 30
+  edgePadding: 1.6
 --- !u!1 &9018114955669674696
 GameObject:
   m_ObjectHideFlags: 0
