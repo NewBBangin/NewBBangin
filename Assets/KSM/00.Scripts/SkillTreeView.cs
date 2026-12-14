@@ -33,6 +33,7 @@ public class SkillTreeView : MonoBehaviour
     [SerializeField] private Color currencyColor = new Color32(114, 216, 189, 255);
     [SerializeField] private Color boosterColor = new Color32(181, 162, 246, 255);
     [SerializeField] private Color fuelColor = new Color32(128, 185, 244, 255);
+    [SerializeField] private Color finalColor = new Color32(255, 214, 92, 255); // 종결 노드
 
     private const float WaveArrival = 0.66f;
     private const float WaveEnd = 0.92f;
@@ -229,9 +230,17 @@ public class SkillTreeView : MonoBehaviour
     private void RefreshState(bool animateChanges)
     {
         NodeManager manager = NodeManager.Instance;
+        bool showFinalNodes = manager.AllRegularNodesBought;
         foreach (SkillNodeUI nodeUI in _nodeUIs.Values)
         {
             string id = nodeUI.NodeId;
+            // 종결 노드는 나머지 노드를 전부 사기 전엔 숨김 (다 사는 순간 트리 맨 위에 튀어나오며 연결선이 차오름)
+            if (!showFinalNodes && manager.IsFinalNode(id))
+            {
+                nodeUI.gameObject.SetActive(false);
+                continue;
+            }
+
             bool isBought = manager.IsBought(id);
             bool isUnlocked = manager.IsUnlock(id);
             bool canBuy = manager.CanBuy(id);
@@ -325,6 +334,7 @@ public class SkillTreeView : MonoBehaviour
             case NodeBranch.Currency: return currencyColor;
             case NodeBranch.Booster: return boosterColor;
             case NodeBranch.Fuel: return fuelColor;
+            case NodeBranch.Final: return finalColor;
             default: return null;
         }
     }

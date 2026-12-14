@@ -19,6 +19,8 @@ namespace Hyunwoo._7thMerge
         [SerializeField] private string modeName = "일반"; // 정산표 오른쪽 위에 표시할 모드 이름
 
         private bool runEnded; // 런 종료 알림을 두 번 보내지 않게
+        private bool resultShown; // 정산표를 두 번 띄우지 않게 (게이지 소진 / 설정창 "런 종료")
+        private Coroutine pendingResult; // 라스트 스퍼트가 끝나길 기다리는 중
 
         // 정산표(KSM/DriveResults)에 넘길 이번 주행 기록
         private float runStartTime;
@@ -72,12 +74,35 @@ namespace Hyunwoo._7thMerge
         {
             float delay = gauge.gameOverDelay; // 라스트 스퍼트를 샀으면 3초, 아니면 0초
             gauge.gameOverDelay = BlockGameOverDelay;
-            StartCoroutine(ShowAfter(delay));
+            if (!resultShown) pendingResult = StartCoroutine(ShowAfter(delay));
         }
 
         private IEnumerator ShowAfter(float delay)
         {
             if (delay > 0f) yield return new WaitForSeconds(delay);
+            pendingResult = null;
+            ShowResult();
+        }
+
+        // 설정창 "런 종료": 기다리지 않고 지금 바로 런을 끝내고 정산표를 띄움 (라스트 스퍼트 중이면 그것도 끊음)
+        public void ShowResultNow()
+        {
+            if (pendingResult != null)
+            {
+                StopCoroutine(pendingResult);
+                pendingResult = null;
+            }
+            ShowResult();
+        }
+
+        private void ShowResult()
+        {
+            if (resultShown) return;
+            resultShown = true;
+
+            // 정산표가 떠 있는 동안 ESC로 설정창이 열리면, 닫을 때 timeScale이 1로 돌아가 뒤에서 게임이 다시 움직임
+            SettingUI settingUI = FindAnyObjectByType<SettingUI>();
+            if (settingUI != null) settingUI.enabled = false;
 
             float driveTime = Time.time - runStartTime;
             float driveDistance = CarMovement.instance != null
@@ -97,7 +122,7 @@ namespace Hyunwoo._7thMerge
             );
         }
 
-        // 런 종료 처리: 원래 게임오버(씬 6 로드)는 막고 GameOverEvent만 보냄 (설정창 "메인으로"에서도 사용)
+        // 런 종료 처리: 원래 게임오버(씬 6 로드)는 막고 GameOverEvent만 보냄 (정산표를 띄우기 직전에 부름)
         public void EndRun()
         {
             if (runEnded || gauge == null) return;

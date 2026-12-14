@@ -479,11 +479,38 @@ public class NodeManager : MonoBehaviour
         return _bought.Contains(id);
     }
 
+    // 종결 노드(계열 Final)인지
+    public bool IsFinalNode(string id)
+    {
+        return _nodeDict.TryGetValue(id, out NodeData node) && node.branch == NodeBranch.Final;
+    }
+
+    // 종결 노드를 뺀 모든 노드를 샀는지 (종결 노드가 나타나는 조건)
+    public bool AllRegularNodesBought
+    {
+        get
+        {
+            foreach (NodeData node in _nodeDict.Values)
+            {
+                if (node.branch != NodeBranch.Final && !_bought.Contains(node.id))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+
     public bool IsUnlock(string id)
     {
         if (!_nodeDict.TryGetValue(id, out NodeData node))
         {
             return false;
+        }
+        // 종결 노드는 연결된 부모와 상관없이 나머지 노드를 전부 사야 열림
+        if (node.branch == NodeBranch.Final)
+        {
+            return AllRegularNodesBought;
         }
         if (node.parents.Count == 0)
         {

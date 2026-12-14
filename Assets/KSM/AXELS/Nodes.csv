@@ -9,7 +9,7 @@ V04,최고 속도 4%,500,기본 최고 속도의 4%만큼 증가,L R,MaxSpeed,Ad
 V06,최고 속도 6%,1000,기본 최고 속도의 6%만큼 증가,UR2,MaxSpeed,AddPercent,6,Speed
 V10,최고 속도 10%,2000,기본 최고 속도의 10%만큼 증가,@A12,MaxSpeed,AddPercent,10,Speed
 V12,최고 속도 12%,3500,기본 최고 속도의 12%만큼 증가,,MaxSpeed,AddPercent,12,Speed
-V13,최고 속도 13%,5000,기본 최고 속도의 13%만큼 증가,@SL,MaxSpeed,AddPercent,13,Speed
+V13,최고 속도 13%,5000,기본 최고 속도의 13%만큼 증가,@SL @END1 @END2 @END3 @END4,MaxSpeed,AddPercent,13,Speed
 V25,최고 속도 25%,10000,기본 최고 속도의 25%만큼 증가,,MaxSpeed,AddPercent,25,Speed
 A04,가속도 4%,500,기본 가속도의 4%만큼 증가,UL UR,Acceleration,AddPercent,4,Speed
 A06,가속도 6%,1000,기본 가속도의 6%만큼 증가,UL2,Acceleration,AddPercent,6,Speed
@@ -94,3 +94,7 @@ FR25,연료 회복량 25%,10000,기본 연료 회복량의 25%만큼 증가,,Fue
 PP,소매치기,2500,소매치기 능력 해금,,Pickpocket,Unlock,0,Fuel
 FT,만땅이요,6000,만땅이요 능력 해금,@FD12 DR @F12,FullTank,Unlock,0,Fuel
 LS,라스트 스퍼트,10000,라스트 스퍼트 능력 해금,,LastSpurt,Unlock,0,Fuel
+END1,종결: 철갑 범퍼,50000,충돌 시 속도 감소량을 절반으로 줄임,,CollisionSpeedLoss,Multiply,0.5,Final
+END2,종결: 황금 트럭,50000,재화 획득량 2배,,CurrencyGain,Multiply,2,Final
+END3,종결: 무한 부스터,50000,부스터 지속시간 2배,,BoostDuration,Multiply,2,Final
+END4,종결: 영구 기관,50000,연료 소모량을 절반으로 줄임,,FuelConsumption,Multiply,0.5,Final

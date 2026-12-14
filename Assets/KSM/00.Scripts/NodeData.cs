@@ -27,7 +27,8 @@ public enum NodeBranch
     Special,
     Currency,
     Booster,
-    Fuel
+    Fuel,
+    Final // 종결 노드: 다른 노드를 전부 사야 트리 맨 위에 나타남
 }
 
 public enum UpgradeTarget

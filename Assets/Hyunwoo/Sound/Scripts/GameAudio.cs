@@ -73,6 +73,13 @@ namespace Hyunwoo.Sound
             _musicA.priority = _musicB.priority = 0; // 소리가 많아져도 BGM은 안 잘리게
         }
 
+        // 설정창에서 저장한 볼륨을 믹서에 적용 (설정창이 없는 씬에서 시작해도 맞게). Bank는 Ensure가 Awake 다음에 넣어 줌
+        private void Start()
+        {
+            if (Instance == this && Bank != null && Bank.bgmGroup != null)
+                VolumeSettings.ApplyAll(Bank.bgmGroup.audioMixer);
+        }
+
         private void OnDestroy()
         {
             if (Instance != this) return;
