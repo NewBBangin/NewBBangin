@@ -3,17 +3,13 @@ using AJH.Scripts;
 using Hyunwoo.MakeSkill;
 using Hyunwoo.MinigunTurret;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Hyunwoo.Sound
 {
-    // 특수 스킬 소리 (스킬 스크립트들은 그대로 두고 상태만 보고 냄)
-    //  부스터 지속 : CarMovement.IsBoosting 동안 루프 (Shift 부스터 + 이상한 부스터 노드)
-    //  톱날 회전   : 톱날(GearRotor)이 켜져 있는 동안 루프
-    //  미니건 연사 : MinigunFlashRelay가 발사를 감지할 때마다
-    //  TNT 폭발    : 새 TNTExplosion(AJH)이 생길 때마다 (TNTExplosion은 생기자마자 Init에서 터짐)
     public class SkillSounds : MonoBehaviour
     {
-        [SerializeField] private SoundBank bank;
+        [SerializeField, FormerlySerializedAs("bank")] private SoundBank _bank;
 
         private GameAudio _audio;
         private LoopVoice _booster;
@@ -26,13 +22,12 @@ namespace Hyunwoo.Sound
 
         private void Start()
         {
-            if (bank == null) { enabled = false; return; }
+            if (_bank == null) { enabled = false; return; }
 
-            _audio = GameAudio.Ensure(bank);
-            _booster = new LoopVoice(transform, "Booster Loop", bank.boosterLoop, bank.sfxGroup);
-            _saw = new LoopVoice(transform, "Saw Loop", bank.sawLoop, bank.sfxGroup);
+            _audio = GameAudio.Ensure(_bank);
+            _booster = new LoopVoice(transform, "Booster Loop", _bank.boosterLoop, _bank.sfxGroup);
+            _saw = new LoopVoice(transform, "Saw Loop", _bank.sawLoop, _bank.sfxGroup);
 
-            // 미니건은 해금 안 됐으면 꺼져 있음 → 꺼진 것도 찾아서 구독 (꺼져 있으면 발사도 안 함)
             _relays = FindObjectsByType<MinigunFlashRelay>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             foreach (MinigunFlashRelay relay in _relays) relay.Fired += OnMinigunFired;
 
@@ -64,13 +59,12 @@ namespace Hyunwoo.Sound
         {
             if (_audio == null) return;
 
-            // TNT는 생긴 프레임에 바로 터지므로 매 프레임 새로 생긴 것만 찾음 (없어진 건 목록에서 뺌)
             _currentTnt.Clear();
             foreach (TNTExplosion tnt in FindObjectsByType<TNTExplosion>(FindObjectsSortMode.None))
             {
                 int id = tnt.GetInstanceID();
                 _currentTnt.Add(id);
-                if (!_knownTnt.Contains(id)) _audio.Play(bank.tntExplosion);
+                if (!_knownTnt.Contains(id)) _audio.Play(_bank.tntExplosion);
             }
 
             _knownTnt.Clear();
@@ -92,7 +86,7 @@ namespace Hyunwoo.Sound
 
         private void OnMinigunFired()
         {
-            _audio.Play(bank.minigunShot);
+            _audio.Play(_bank.minigunShot);
         }
     }
 }

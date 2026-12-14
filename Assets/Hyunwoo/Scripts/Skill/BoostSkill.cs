@@ -7,12 +7,10 @@ namespace Hyunwoo.Scripts.Skill
     {
         public override void Init()
         {
-            
         }
 
         public override void Run()
         {
-            
         }
     }
 }

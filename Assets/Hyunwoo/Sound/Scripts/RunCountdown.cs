@@ -1,21 +1,19 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Hyunwoo.Sound
 {
-    // 게임 씬이 시작되면 "3 · 2 · 1 · GO!" 카운트다운 (시작 카운트다운 소리에 맞춰 숫자가 튀어나옴)
-    // 카운트다운 동안 게임을 멈춰둠(timeScale 0) → GO!에서 출발 + 클랙슨 빵빵
-    // 끄고 싶으면 이 컴포넌트를 끄면 됨
     public class RunCountdown : MonoBehaviour
     {
-        [SerializeField] private SoundBank bank;
-        [SerializeField] private TMP_FontAsset font;
+        [SerializeField, FormerlySerializedAs("bank")] private SoundBank _bank;
+        [SerializeField, FormerlySerializedAs("font")] private TMP_FontAsset _font;
 
         [Tooltip("카운트다운 소리에서 3 · 2 · 1 · GO! 삑 소리가 나는 시간(초). UI_Countdown.mp3 기준")]
-        [SerializeField] private float[] beatTimes = { 0.05f, 0.9f, 1.8f, 2.65f };
-        [SerializeField] private string[] labels = { "3", "2", "1", "GO!" };
-        [SerializeField] private Color[] colors =
+        [SerializeField, FormerlySerializedAs("beatTimes")] private float[] _beatTimes = { 0.05f, 0.9f, 1.8f, 2.65f };
+        [SerializeField, FormerlySerializedAs("labels")] private string[] _labels = { "3", "2", "1", "GO!" };
+        [SerializeField, FormerlySerializedAs("colors")] private Color[] _colors =
         {
             new(1f, 0.93f, 0.35f),
             new(1f, 0.62f, 0.12f),
@@ -23,14 +21,13 @@ namespace Hyunwoo.Sound
             new(0.35f, 0.95f, 1f),
         };
 
-        [SerializeField, Min(10f)] private float fontSize = 260f;
+        [SerializeField, Min(10f), FormerlySerializedAs("fontSize")] private float _fontSize = 260f;
         [Tooltip("GO!가 사라지기까지 (게임은 GO!에서 이미 시작)")]
-        [SerializeField, Min(0f)] private float goHoldTime = 0.6f;
-        [SerializeField] private bool hornOnGo = true;
+        [SerializeField, Min(0f), FormerlySerializedAs("goHoldTime")] private float _goHoldTime = 0.6f;
+        [SerializeField, FormerlySerializedAs("hornOnGo")] private bool _hornOnGo = true;
 
         private bool _frozeTime;
 
-        /// <summary>카운트다운 중 (게임은 멈춰 있지만 엔진 공회전 소리는 나게 CarSounds가 봄)</summary>
         public static bool IsCounting { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -41,23 +38,22 @@ namespace Hyunwoo.Sound
 
         private IEnumerator Start()
         {
-            if (bank == null || beatTimes.Length == 0) yield break;
+            if (_bank == null || _beatTimes.Length == 0) yield break;
 
-            GameAudio audio = GameAudio.Ensure(bank);
+            GameAudio audio = GameAudio.Ensure(_bank);
             TMP_Text text = CreateText();
 
             Time.timeScale = 0f;
             _frozeTime = true;
             IsCounting = true;
-            audio.PlayUi(bank.countdown);
+            audio.PlayUi(_bank.countdown);
 
             float start = Time.unscaledTime;
-            int count = Mathf.Min(beatTimes.Length, labels.Length);
+            int count = Mathf.Min(_beatTimes.Length, _labels.Length);
             for (int i = 0; i < count; i++)
             {
-                while (Time.unscaledTime - start < beatTimes[i])
+                while (Time.unscaledTime - start < _beatTimes[i])
                 {
-                    // 카운트다운 중에 설정창(ESC)을 열고 닫아도 다시 멈춰둠
                     Time.timeScale = 0f;
                     yield return null;
                 }
@@ -65,26 +61,26 @@ namespace Hyunwoo.Sound
                 bool last = i == count - 1;
                 if (last)
                 {
-                    Time.timeScale = 1f; // GO!
+                    Time.timeScale = 1f;
                     _frozeTime = false;
                     IsCounting = false;
-                    if (hornOnGo) audio.Play(bank.horn);
+                    if (_hornOnGo) audio.Play(_bank.horn);
                 }
 
                 if (text != null)
                 {
-                    text.text = labels[i];
-                    text.color = colors.Length > 0 ? colors[Mathf.Min(i, colors.Length - 1)] : Color.white;
+                    text.text = _labels[i];
+                    text.color = _colors.Length > 0 ? _colors[Mathf.Min(i, _colors.Length - 1)] : Color.white;
                     StartCoroutine(Pop(text.rectTransform, last ? 1.35f : 1.6f));
                 }
             }
 
             if (text != null)
             {
-                float hold = Time.unscaledTime + goHoldTime;
+                float hold = Time.unscaledTime + _goHoldTime;
                 while (Time.unscaledTime < hold)
                 {
-                    float k = 1f - (hold - Time.unscaledTime) / Mathf.Max(0.01f, goHoldTime);
+                    float k = 1f - (hold - Time.unscaledTime) / Mathf.Max(0.01f, _goHoldTime);
                     text.alpha = 1f - k * k;
                     yield return null;
                 }
@@ -94,7 +90,6 @@ namespace Hyunwoo.Sound
 
         private void OnDestroy()
         {
-            // 카운트다운 중에 씬을 나가도 다음 씬이 멈춰있지 않게
             if (!_frozeTime) return;
             Time.timeScale = 1f;
             IsCounting = false;
@@ -106,7 +101,7 @@ namespace Hyunwoo.Sound
             for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
             {
                 float k = t / duration;
-                float overshoot = 1f + 0.15f * Mathf.Sin(k * Mathf.PI); // 살짝 튕기며 1로
+                float overshoot = 1f + 0.15f * Mathf.Sin(k * Mathf.PI);
                 rect.localScale = Vector3.one * Mathf.Lerp(from, 1f, 1f - (1f - k) * (1f - k)) * overshoot;
                 yield return null;
             }
@@ -128,8 +123,8 @@ namespace Hyunwoo.Sound
             GameObject textObject = new GameObject("Countdown Text");
             textObject.transform.SetParent(canvasObject.transform, false);
             TextMeshProUGUI text = textObject.AddComponent<TextMeshProUGUI>();
-            if (font != null) text.font = font;
-            text.fontSize = fontSize;
+            if (_font != null) text.font = _font;
+            text.fontSize = _fontSize;
             text.alignment = TextAlignmentOptions.Center;
             text.raycastTarget = false;
             text.outlineWidth = 0.2f;

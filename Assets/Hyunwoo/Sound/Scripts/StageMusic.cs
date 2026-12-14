@@ -1,19 +1,15 @@
 using sungwook;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Hyunwoo.Sound
 {
-    // BGM 담당
-    //  게임 씬: 스테이지(ChunkManager.StageChanged)가 바뀌면 바이옴 BGM으로 크로스페이드
-    //           도시 → 아포칼립스 도시 / 서부 → 서부 사막 / 마트 → 마트 실내(랜덤) / 지하철 → 지하철역
-    //           지하철에 들어가면 "지하철 진입" 한 번 + 지하철에 있는 동안 "열차 내부 주행" 루프
-    //  스킬트리 씬: followStage를 끄면 타이틀 · 메인 메뉴 BGM
     public class StageMusic : MonoBehaviour
     {
-        [SerializeField] private SoundBank bank;
+        [SerializeField, FormerlySerializedAs("bank")] private SoundBank _bank;
 
         [Tooltip("켜면 스테이지에 따라 바이옴 BGM을 바꿈 (게임 씬). 끄면 타이틀 BGM (스킬트리 씬)")]
-        [SerializeField] private bool followStage = true;
+        [SerializeField, FormerlySerializedAs("followStage")] private bool _followStage = true;
 
         private GameAudio _audio;
         private ChunkManager _manager;
@@ -23,30 +19,29 @@ namespace Hyunwoo.Sound
 
         private void Start()
         {
-            if (bank == null) { enabled = false; return; }
+            if (_bank == null) { enabled = false; return; }
 
-            _audio = GameAudio.Ensure(bank);
+            _audio = GameAudio.Ensure(_bank);
 
-            if (!followStage)
+            if (!_followStage)
             {
-                _audio.PlayMusic(bank.titleBgm);
+                _audio.PlayMusic(_bank.titleBgm);
                 return;
             }
 
-            _trainRide = new LoopVoice(transform, "TrainRide Loop", bank.trainRideLoop, bank.sfxGroup);
+            _trainRide = new LoopVoice(transform, "TrainRide Loop", _bank.trainRideLoop, _bank.sfxGroup);
         }
 
         private void Update()
         {
-            if (!followStage || _audio == null) return;
+            if (!_followStage || _audio == null) return;
 
             if (_manager == null) Subscribe();
 
-            // 스테이지를 안 쓰는 맵이면 도시 BGM
             if (!_fallbackPlayed && _manager != null && _manager.IsSetup && _manager.CurrentStage == null)
             {
                 _fallbackPlayed = true;
-                _audio.PlayMusic(bank.cityBgm);
+                _audio.PlayMusic(_bank.cityBgm);
             }
 
             bool inSubway = _location == Locations.Subway && Time.timeScale > 0f;
@@ -70,22 +65,22 @@ namespace Hyunwoo.Sound
 
         private void OnStageChanged(StageDataSO stage)
         {
-            if (stage == null || stage.location == _location) return; // null은 ChunkManager가 꺼질 때
+            if (stage == null || stage.location == _location) return;
 
             _location = stage.location;
             _audio.PlayMusic(CueFor(_location));
 
-            if (_location == Locations.Subway) _audio.Play(bank.subwayEntry);
+            if (_location == Locations.Subway) _audio.Play(_bank.subwayEntry);
         }
 
         private SoundCue CueFor(Locations location)
         {
             return location switch
             {
-                Locations.Desert => bank.westernBgm,
-                Locations.Market => bank.marketBgm,
-                Locations.Subway => bank.subwayBgm,
-                _                => bank.cityBgm,
+                Locations.Desert => _bank.westernBgm,
+                Locations.Market => _bank.marketBgm,
+                Locations.Subway => _bank.subwayBgm,
+                _                => _bank.cityBgm,
             };
         }
     }

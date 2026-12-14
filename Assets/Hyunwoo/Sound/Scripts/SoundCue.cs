@@ -4,8 +4,6 @@ using Random = UnityEngine.Random;
 
 namespace Hyunwoo.Sound
 {
-    // 소리 하나: 클립(여러 개면 랜덤) + 볼륨 + 피치 + 연타 방지 쿨타임
-    // SoundBank 안에 들어가 있고, GameAudio.Play(cue)로 재생
     [Serializable]
     public class SoundCue
     {
@@ -37,7 +35,6 @@ namespace Hyunwoo.Sound
             }
         }
 
-        // 첫 번째 클립 (루프 소리처럼 하나만 쓰는 곳)
         public AudioClip First
         {
             get

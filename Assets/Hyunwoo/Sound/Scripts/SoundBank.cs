@@ -3,8 +3,6 @@ using UnityEngine.Audio;
 
 namespace Hyunwoo.Sound
 {
-    // 게임에 쓰는 소리 전부 (사운드 리스트 "찾은 사운드" 기준). 볼륨·피치는 여기 인스펙터에서 조절
-    // Tools > Sound (사운드) 메뉴가 처음 한 번 만들고 클립을 채움. 다시 돌려도 이미 채운 칸은 안 건드림
     [CreateAssetMenu(fileName = "SoundBank", menuName = "SO/Hyunwoo/SoundBank")]
     public class SoundBank : ScriptableObject
     {

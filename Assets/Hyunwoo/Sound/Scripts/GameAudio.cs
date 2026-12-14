@@ -8,11 +8,6 @@ namespace Hyunwoo.Sound
 {
     public enum SoundChannel { Sfx, Ui, Bgm }
 
-    // 소리를 실제로 내는 곳 (씬이 바뀌어도 살아있음 → 씬 이동 버튼 클릭음, BGM 크로스페이드가 안 끊김)
-    //  - 효과음: 미리 만들어 둔 AudioSource 여러 개를 돌려 씀 (다 쓰고 있으면 제일 오래된 걸 뺏음)
-    //  - BGM: AudioSource 2개로 크로스페이드
-    // 씬에 있는 사운드 컴포넌트(StageMusic, CarSounds ...)가 GameAudio.Ensure(bank)로 만들어서 씀
-    // 시간은 전부 실제 시간(unscaled) → 일시정지(timeScale 0)·정산표 화면에서도 UI 소리가 남
     [DisallowMultipleComponent]
     public class GameAudio : MonoBehaviour
     {
@@ -70,10 +65,9 @@ namespace Hyunwoo.Sound
             _musicA = CreateSource("Music A");
             _musicB = CreateSource("Music B");
             _musicA.loop = _musicB.loop = true;
-            _musicA.priority = _musicB.priority = 0; // 소리가 많아져도 BGM은 안 잘리게
+            _musicA.priority = _musicB.priority = 0;
         }
 
-        // 설정창에서 저장한 볼륨을 믹서에 적용 (설정창이 없는 씬에서 시작해도 맞게). Bank는 Ensure가 Awake 다음에 넣어 줌
         private void Start()
         {
             if (Instance == this && Bank != null && Bank.bgmGroup != null)
@@ -110,7 +104,6 @@ namespace Hyunwoo.Sound
 
         #region 효과음
 
-        // 한 번 재생. 쿨타임 중이거나 클립이 없으면 null
         public AudioSource Play(SoundCue cue, float volumeScale = 1f, float pitchScale = 1f,
             SoundChannel channel = SoundChannel.Sfx)
         {
@@ -147,7 +140,6 @@ namespace Hyunwoo.Sound
             Play(cue, volumeScale, pitchScale, SoundChannel.Ui);
         }
 
-        // delay초(실제 시간) 뒤에 재생. 그 사이 씬이 바뀌면 효과음은 안 냄
         public void PlayDelayed(SoundCue cue, float delay, float volumeScale = 1f, float pitchScale = 1f,
             SoundChannel channel = SoundChannel.Sfx)
         {
@@ -164,7 +156,6 @@ namespace Hyunwoo.Sound
             Play(cue, volumeScale, pitchScale, channel);
         }
 
-        // Play가 돌려준 소리를 time초 동안 줄이고 멈춤 (그 사이 다른 소리가 그 AudioSource를 가져갔으면 손대지 않음)
         public void FadeOut(AudioSource source, float time)
         {
             if (source == null || !source.isPlaying) return;
@@ -180,7 +171,7 @@ namespace Hyunwoo.Sound
             float start = source.volume;
             for (float t = 0f; t < time; t += Time.unscaledDeltaTime)
             {
-                if (voice.token != token || !source.isPlaying) yield break; // 다른 소리가 가져감
+                if (voice.token != token || !source.isPlaying) yield break;
                 source.volume = start * (1f - t / time);
                 yield return null;
             }
@@ -188,7 +179,6 @@ namespace Hyunwoo.Sound
             if (voice.token == token) source.Stop();
         }
 
-        // 쉬는 소리 → 없으면 제일 오래된 효과음을 뺏음 (UI 소리는 웬만하면 안 뺏음: 카운트다운·정산표가 안 끊기게)
         private Voice FreeVoice()
         {
             foreach (Voice voice in _voices)
@@ -205,7 +195,6 @@ namespace Hyunwoo.Sound
             return oldest;
         }
 
-        // 씬이 바뀌면 남아 있던 효과음(폭발 꼬리 등)은 끊음. UI 소리(씬 이동 버튼 클릭음)는 그대로
         private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             if (mode != LoadSceneMode.Single) return;
@@ -230,7 +219,6 @@ namespace Hyunwoo.Sound
 
         #region BGM
 
-        // 지금 BGM과 다르면 크로스페이드. 같은 클립이 이미 나오고 있으면 그대로 둠
         public void PlayMusic(SoundCue cue, float fade = -1f)
         {
             if (cue == null || !cue.HasClip) return;
@@ -238,7 +226,7 @@ namespace Hyunwoo.Sound
 
             if (_musicCurrent != null && _musicCurrent.isPlaying && System.Array.IndexOf(cue.clips, _musicCurrent.clip) >= 0)
             {
-                _musicTarget = cue.volume; // 볼륨만 맞춤
+                _musicTarget = cue.volume;
                 return;
             }
 
@@ -281,8 +269,6 @@ namespace Hyunwoo.Sound
         #endregion
     }
 
-    // 계속 나는 소리(엔진·바람·부스터 ...)를 하나 맡는 AudioSource. 씬 오브젝트 밑에 만들어서 씬과 같이 사라짐
-    // 매 프레임 Tick(목표 크기 0~1, 피치)를 부르면 부드럽게 따라가고, 0이 되면 멈춤
     public sealed class LoopVoice
     {
         private readonly AudioSource _source;
@@ -329,7 +315,7 @@ namespace Hyunwoo.Sound
             {
                 if (!_source.isPlaying)
                 {
-                    _source.time = Random.Range(0f, _source.clip.length * 0.9f); // 매번 같은 지점에서 시작하지 않게
+                    _source.time = Random.Range(0f, _source.clip.length * 0.9f);
                     _source.Play();
                 }
             }

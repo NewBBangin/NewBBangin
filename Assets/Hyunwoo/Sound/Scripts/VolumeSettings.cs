@@ -6,20 +6,16 @@ namespace Hyunwoo.Sound
 {
     public enum VolumeChannel { Master, Bgm, Sfx }
 
-    // 설정창 볼륨(전체음량 · 배경음 · 효과음)을 PlayerPrefs에 저장하고 믹서(AJH/Audio/Audio.mixer)에 적용
-    //  - 키·노출 파라미터 이름은 AJH AudioManager와 같음 (MasterAudio / BGMAudio / SFXAudio / UIAudio)
-    //  - 값은 0~1. 1이면 믹서에 맞춰 둔 원래 크기 그대로, 0이면 무음 (믹서 스냅샷 값 기준으로 줄임)
-    //  - 효과음 = 게임 효과음(SFX) + 버튼 소리(UI)
     public static class VolumeSettings
     {
         private const float MinDb = -80f;
 
-        private static readonly Dictionary<string, float> s_baseDb = new();
+        private static readonly Dictionary<string, float> _s_baseDb = new();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatic()
         {
-            s_baseDb.Clear();
+            _s_baseDb.Clear();
         }
 
         public static float Get(VolumeChannel channel)
@@ -64,14 +60,13 @@ namespace Hyunwoo.Sound
             mixer.SetFloat(param, db);
         }
 
-        // 믹서에 맞춰 둔 원래 크기 (처음 한 번 SetFloat을 풀고 스냅샷 값을 읽어 둠)
         private static float BaseDb(AudioMixer mixer, string param)
         {
-            if (s_baseDb.TryGetValue(param, out float db)) return db;
+            if (_s_baseDb.TryGetValue(param, out float db)) return db;
 
             mixer.ClearFloat(param);
             if (!mixer.GetFloat(param, out db)) db = 0f;
-            s_baseDb[param] = db;
+            _s_baseDb[param] = db;
             return db;
         }
     }

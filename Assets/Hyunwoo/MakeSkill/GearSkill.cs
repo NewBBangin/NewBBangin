@@ -11,7 +11,6 @@ namespace Hyunwoo.MakeSkill
 
         private GameObject _gear;
 
-        // 톱날 크기 노드: 톱날(GearRotor)과 그 히트박스(GearGrinder)를 가로·세로(X·Z)로 키움
         private readonly List<Transform> _blades = new();
         private readonly List<Vector3> _bladeScales = new();
         private float _appliedSize;
@@ -22,7 +21,6 @@ namespace Hyunwoo.MakeSkill
 
             if (_gear == null)
             {
-                Debug.LogError("gear is null");
                 return;
             }
 

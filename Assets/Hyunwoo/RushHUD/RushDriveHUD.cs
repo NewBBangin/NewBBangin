@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.Serialization;
 
 namespace NewBBangin.RushHUD
 {
@@ -18,21 +19,21 @@ namespace NewBBangin.RushHUD
     public sealed class RushDriveHUD : MaskableGraphic
     {
         [Header("세트")]
-        [SerializeField] private Texture2D atlas = null;
-        [SerializeField] private TextAsset layout = null;
+        [SerializeField, FormerlySerializedAs("atlas")] private Texture2D _atlas = null;
+        [SerializeField, FormerlySerializedAs("layout")] private TextAsset _layout = null;
 
         [Header("표시할 항목")]
-        [SerializeField] private bool showBiome = true;
-        [SerializeField] private bool showSpeed = true;
-        [SerializeField] private bool showBoost = true;
-        [SerializeField] private bool showDistance = true;
+        [SerializeField, FormerlySerializedAs("showBiome")] private bool _showBiome = true;
+        [SerializeField, FormerlySerializedAs("showSpeed")] private bool _showSpeed = true;
+        [SerializeField, FormerlySerializedAs("showBoost")] private bool _showBoost = true;
+        [SerializeField, FormerlySerializedAs("showDistance")] private bool _showDistance = true;
 
         [Header("표시 기준")]
-        [SerializeField, Min(1f)] private float maxDialKmh = 240f;
-        [SerializeField, Min(.3f)] private float biomeSeconds = 3.12f;
-        [SerializeField] private RushBiome previewBiome = RushBiome.CITY;
+        [SerializeField, Min(1f), FormerlySerializedAs("maxDialKmh")] private float _maxDialKmh = 240f;
+        [SerializeField, Min(.3f), FormerlySerializedAs("biomeSeconds")] private float _biomeSeconds = 3.12f;
+        [SerializeField, FormerlySerializedAs("previewBiome")] private RushBiome _previewBiome = RushBiome.CITY;
         [Tooltip("플레이 모드에서 충전과 가속 예시를 반복합니다. SetDrive를 호출하면 실제 값으로 바뀝니다.")]
-        [SerializeField] private bool playPreview;
+        [SerializeField, FormerlySerializedAs("playPreview")] private bool _playPreview;
 
         private readonly RushGeometry _geometry = new RushGeometry();
         private RushLayout _data;
@@ -48,7 +49,7 @@ namespace NewBBangin.RushHUD
         private float _heat;
         private float _demoTime;
 
-        public override Texture mainTexture => atlas != null ? atlas : base.mainTexture;
+        public override Texture mainTexture => _atlas != null ? _atlas : base.mainTexture;
 
         protected override void OnEnable()
         {
@@ -68,7 +69,7 @@ namespace NewBBangin.RushHUD
 
         public void SetDrive(float speedKmh, float totalMeters, float charge01, bool isBoosting, float steering = 0f)
         {
-            playPreview = false;
+            _playPreview = false;
             _kmh = Mathf.Clamp(speedKmh, 0f, 999f);
             _meters = Mathf.FloorToInt(Mathf.Clamp(totalMeters, 0f, 999999f));
             _percent = charge01 >= 1f ? 100 : Mathf.FloorToInt(Mathf.Clamp01(charge01) * 100f);
@@ -86,10 +87,10 @@ namespace NewBBangin.RushHUD
 
         public void SetVisible(bool biome, bool speed, bool boost, bool distance)
         {
-            showBiome = biome;
-            showSpeed = speed;
-            showBoost = boost;
-            showDistance = distance;
+            _showBiome = biome;
+            _showSpeed = speed;
+            _showBoost = boost;
+            _showDistance = distance;
             SetVerticesDirty();
         }
 
@@ -106,7 +107,7 @@ namespace NewBBangin.RushHUD
         {
             if (!Application.isPlaying) return;
 
-            if (playPreview)
+            if (_playPreview)
             {
                 _demoTime = (_demoTime + Time.unscaledDeltaTime) % 4f;
                 SetVerticesDirty();
@@ -115,7 +116,7 @@ namespace NewBBangin.RushHUD
 
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
-            if (_kmh == 0f && _biomeTime > biomeSeconds && !_firing && _heat <= 0f) return;
+            if (_kmh == 0f && _biomeTime > _biomeSeconds && !_firing && _heat <= 0f) return;
 
             _phase += _kmh * dt / 144f;
             _heat = Mathf.MoveTowards(_heat, _firing ? 1f : 0f, dt / (_firing ? .16f : .4f));
@@ -134,7 +135,7 @@ namespace NewBBangin.RushHUD
         {
             var sample = new Readout
             {
-                biome = (int)previewBiome, speed = 168, percent = 80,
+                biome = (int)_previewBiome, speed = 168, percent = 80,
                 meters = 2184, entry = 1.6f, phase = .136f
             };
             if (!Application.isPlaying) return sample;
@@ -151,47 +152,46 @@ namespace NewBBangin.RushHUD
                                    : 37 * RushGeometry.Ease((t - 2.86f) / 1.7f));
             sample.phase = .31f + meters / 40f;
             sample.heat = RushGeometry.Ease((t - 1.35f) / .16f) * (1f - RushGeometry.Ease((t - 2.8f) / .4f));
-            sample.turn = .39f * Mathf.Sin(t * 1.67f + (int)previewBiome);
+            sample.turn = .39f * Mathf.Sin(t * 1.67f + (int)_previewBiome);
             sample.meters += Mathf.FloorToInt(meters);
             return sample;
         }
 
         private Readout Current()
         {
-            bool demo = !Application.isPlaying || playPreview;
+            bool demo = !Application.isPlaying || _playPreview;
             Readout result = demo ? Preview(_demoTime) : new Readout
             {
                 biome = (int)_biome,
                 speed = Mathf.RoundToInt(_kmh),
                 percent = _percent,
                 meters = _meters,
-                entry = _biomeTime / Mathf.Max(.3f, biomeSeconds) * 3.12f,
+                entry = _biomeTime / Mathf.Max(.3f, _biomeSeconds) * 3.12f,
                 phase = _phase,
                 heat = _heat,
                 turn = _turn
             };
-            result.ratio = Mathf.Clamp01((demo ? result.speed : _kmh) / Mathf.Max(1f, maxDialKmh));
-            result.visible = (showBiome ? 1 : 0) | (showSpeed ? 2 : 0) |
-                             (showBoost ? 4 : 0) | (showDistance ? 8 : 0);
+            result.ratio = Mathf.Clamp01((demo ? result.speed : _kmh) / Mathf.Max(1f, _maxDialKmh));
+            result.visible = (_showBiome ? 1 : 0) | (_showSpeed ? 2 : 0) |
+                             (_showBoost ? 4 : 0) | (_showDistance ? 8 : 0);
             return result;
         }
 
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
             mesh.Clear();
-            if (atlas == null || layout == null) return;
+            if (_atlas == null || _layout == null) return;
 
-            if (_loaded != layout)
+            if (_loaded != _layout)
             {
-                _loaded = layout;
+                _loaded = _layout;
                 _data = null;
                 try
                 {
-                    _data = JsonUtility.FromJson<RushLayout>(layout.text);
+                    _data = JsonUtility.FromJson<RushLayout>(_layout.text);
                 }
                 catch (ArgumentException)
                 {
-                    Debug.LogError("선택한 HUD의 Layout 파일을 확인해 주세요.", this);
                 }
             }
             if (_data == null) return;
