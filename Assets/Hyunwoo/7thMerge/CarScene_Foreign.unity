@@ -5204,6 +5204,53 @@ MonoBehaviour:
   - {r: 0.35, g: 0.95, b: 1, a: 1}
   comboPerTier: 10
   tierUpBoost: 1.8
+--- !u!1 &1466767617
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1466767619}
+  - component: {fileID: 1466767618}
+  m_Layer: 0
+  m_Name: LastSpurtFX
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1466767618
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1466767617}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87062fbbd92d8e04a9763b9072e2ffa5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo._7thMerge.LastSpurtFX
+  gauge: {fileID: 1125860555}
+  afterimagePrefab: {fileID: 100000001, guid: 9c88560124ef42e3830fd0799ee9fdd0, type: 3}
+  carVisual: {fileID: 627199793218530806}
+--- !u!4 &1466767619
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1466767617}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1537612331
 GameObject:
   m_ObjectHideFlags: 0
@@ -5340,7 +5387,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uBA54\uC778\uC73C\uB85C"
+  m_text: "\uB7F0 \uC885\uB8CC"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 33dc5791449319c499469741655cb70f, type: 2}
   m_sharedMaterial: {fileID: 2434622676117333015, guid: 33dc5791449319c499469741655cb70f, type: 2}
@@ -5434,6 +5481,7 @@ GameObject:
   - component: {fileID: 1559127399}
   - component: {fileID: 1559127403}
   - component: {fileID: 1559127404}
+  - component: {fileID: 1559127405}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -5563,6 +5611,22 @@ MonoBehaviour:
   mainButton: {fileID: 412553718}
   gaugeEmptyPanel: {fileID: 229323318}
   mainScenePath: Assets/Hyunwoo/7thMerge/KSMScene.unity
+--- !u!114 &1559127405
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1559127398}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e29ada146c732d47a0aaf90829d9e0a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Sound.VolumeSliders
+  bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
+  master: {fileID: 326835174}
+  bgm: {fileID: 1326651634}
+  sfx: {fileID: 838028167}
 --- !u!1 &1562649434
 GameObject:
   m_ObjectHideFlags: 0
@@ -27715,6 +27779,7 @@ SceneRoots:
   - {fileID: 2107649825}
   - {fileID: 296203142}
   - {fileID: 1432283234}
+  - {fileID: 1466767619}
   - {fileID: 1562649436}
   - {fileID: 1125860556}
   - {fileID: 1537612334}

@@ -34,6 +34,8 @@ public class SkillNodeUI : MonoBehaviour,
     [SerializeField] private float normalSize = 90f;
     [Min(1f)]
     [SerializeField] private float unlockSize = 105f;
+    [Min(1f)]
+    [SerializeField] private float finalSize = 130f; // 종결 노드 (마름모, 가장 크게)
 
     [Header("색상")]
     public Color purchasedColor = new Color(0.18f, 0.24f, 0.32f, 1f);
@@ -302,8 +304,9 @@ public class SkillNodeUI : MonoBehaviour,
             return;
         }
 
-        bool isUnlockNode = _data.method == UpgradeMethod.Unlock;
-        float sideLength = isUnlockNode ? unlockSize : normalSize;
+        bool isFinalNode = _data.branch == NodeBranch.Final;
+        bool isUnlockNode = _data.method == UpgradeMethod.Unlock || isFinalNode; // 마름모 모양
+        float sideLength = isFinalNode ? finalSize : isUnlockNode ? unlockSize : normalSize;
         float angle = isUnlockNode ? 45f : 0f;
         Vector2 center = new Vector2(0.5f, 0.5f);
         shapeRoot.anchorMin = center;
