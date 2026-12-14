@@ -6517,6 +6517,66 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1833745795}
   m_CullTransparentMesh: 1
+--- !u!1 &1861855987
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1861855989}
+  - component: {fileID: 1861855988}
+  m_Layer: 0
+  m_Name: HyperSpeedFX
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1861855988
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1861855987}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac8a163978916e549b9d0f0284e16cd3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.HyperSpeedFX.HyperSpeedFX
+  targetCamera: {fileID: 533430278}
+  movement: {fileID: 0}
+  shader: {fileID: 4800000, guid: da82160daa8ff4d448399aabee377183, type: 3}
+  startSpeed: 180
+  fullSpeed: 290
+  riseTime: 0.45
+  fallTime: 0.9
+  blurLength: 0.14
+  clearRadius: 0.3
+  feather: 0.5
+  chromatic: 0.012
+  vignette: 0.5
+  vignetteTint: {r: 0.45, g: 0.52, b: 0.75, a: 1}
+  flutter: 0.12
+  flutterSpeed: 3
+  previewIntensity: 0
+--- !u!4 &1861855989
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1861855987}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1959564417
 GameObject:
   m_ObjectHideFlags: 0
@@ -24018,6 +24078,7 @@ GameObject:
   - component: {fileID: 8985758432666615454}
   - component: {fileID: 876557524189292705}
   - component: {fileID: 1232162714377990688}
+  - component: {fileID: 8985758432666615455}
   m_Layer: 7
   m_Name: CinemachineCamera
   m_TagString: Untagged
@@ -27130,6 +27191,21 @@ MonoBehaviour:
     RotationDamping: {x: 1, y: 1, z: 1}
     QuaternionDamping: 1
   FollowOffset: {x: 0, y: 8.13, z: -7.39}
+--- !u!114 &8985758432666615455
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7666763694419299138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4ddcd74510faa74b9b505dfaf388038, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.HyperSpeedFX.HyperSpeedLens
+  shakePosition: 0.04
+  shakeAngle: 0.25
+  shakeFrequency: 18
 --- !u!1 &9003318731582201695
 GameObject:
   m_ObjectHideFlags: 0
@@ -27790,3 +27866,4 @@ SceneRoots:
   - {fileID: 1448955973}
   - {fileID: 575584884}
   - {fileID: 498179467}
+  - {fileID: 1861855989}
