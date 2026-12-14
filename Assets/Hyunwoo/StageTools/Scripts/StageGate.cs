@@ -1,56 +1,47 @@
 using System.Collections.Generic;
 using sungwook;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Hyunwoo.StageTools
 {
-    /// <summary>
-    /// Sits on a chunk prefab next to its <see cref="Chunk"/>. Shows <see cref="entrance"/> only when the chunk
-    /// before this one belongs to another stage, and <see cref="exit"/> only when the chunk after it does,
-    /// so a stage gets a gate / facade where it starts and ends but not between its own chunks.
-    /// The stage of a chunk index is worked out the same way ChunkStageSequence assigns it (MapManager.stages
-    /// in order, each repeated chunkCount times, then the whole list loops).
-    /// Built by the map builders in Assets/Hyunwoo (Western, Market); not meant to be edited by hand.
-    /// </summary>
     [DisallowMultipleComponent]
     public class StageGate : MonoBehaviour
     {
-        [SerializeField] private GameObject entrance;
-        [SerializeField] private GameObject exit;
+        [SerializeField, FormerlySerializedAs("entrance")] private GameObject _entrance;
+        [SerializeField, FormerlySerializedAs("exit")] private GameObject _exit;
 
-        private Chunk chunk;
-        private int   shownIndex = int.MinValue;
-        private StageDataSO shownStage;
+        private Chunk _chunk;
+        private int   _shownIndex = int.MinValue;
+        private StageDataSO _shownStage;
 
-        private static MapManager map;
+        private static MapManager _map;
 
-        private void Awake() => chunk = GetComponent<Chunk>();
+        private void Awake() => _chunk = GetComponent<Chunk>();
 
         private void OnEnable() => Refresh();
 
-        // Chunk.Activate sets the index before enabling, so OnEnable is enough; this only catches a reuse while active.
         private void LateUpdate()
         {
-            if (chunk != null && (chunk.ChunkIndex != shownIndex || chunk.Stage != shownStage)) Refresh();
+            if (_chunk != null && (_chunk.ChunkIndex != _shownIndex || _chunk.Stage != _shownStage)) Refresh();
         }
 
         private void Refresh()
         {
-            if (chunk == null) chunk = GetComponent<Chunk>();
-            if (chunk == null) return;
+            if (_chunk == null) _chunk = GetComponent<Chunk>();
+            if (_chunk == null) return;
 
-            shownIndex = chunk.ChunkIndex;
-            shownStage = chunk.Stage;
-            if (shownStage == null)
+            _shownIndex = _chunk.ChunkIndex;
+            _shownStage = _chunk.Stage;
+            if (_shownStage == null)
             {
-                // not driven by stages (pool storage, sample scenes): keep the gates hidden
-                SetActive(entrance, false);
-                SetActive(exit, false);
+                SetActive(_entrance, false);
+                SetActive(_exit, false);
                 return;
             }
 
-            SetActive(entrance, StageAt(shownIndex - 1) != shownStage);
-            SetActive(exit,     StageAt(shownIndex + 1) != shownStage);
+            SetActive(_entrance, StageAt(_shownIndex - 1) != _shownStage);
+            SetActive(_exit,     StageAt(_shownIndex + 1) != _shownStage);
         }
 
         private static void SetActive(GameObject go, bool on)
@@ -58,26 +49,25 @@ namespace Hyunwoo.StageTools
             if (go != null && go.activeSelf != on) go.SetActive(on);
         }
 
-        private static readonly List<(StageDataSO stage, long end)> sections = new();
+        private static readonly List<(StageDataSO stage, long end)> _sections = new();
 
-        /// <summary>Stage that ChunkManager places at <paramref name="index"/>; null if unknown.</summary>
         public static StageDataSO StageAt(int index)
         {
-            if (map == null) map = FindAnyObjectByType<MapManager>();
-            if (map == null || map.stages == null) return null;
+            if (_map == null) _map = FindAnyObjectByType<MapManager>();
+            if (_map == null || _map.stages == null) return null;
 
-            sections.Clear();
+            _sections.Clear();
             long cycle = 0;
-            foreach (StageDataSO stage in map.stages)
+            foreach (StageDataSO stage in _map.stages)
             {
                 if (stage == null || stage.chunkPrefabs == null || stage.chunkPrefabs.Length == 0) continue;
                 cycle += Mathf.Max(1, stage.chunkCount);
-                sections.Add((stage, cycle));
+                _sections.Add((stage, cycle));
             }
             if (cycle == 0) return null;
 
             long offset = Mathf.Max(0, index) % cycle;
-            foreach (var section in sections)
+            foreach (var section in _sections)
                 if (offset < section.end) return section.stage;
             return null;
         }

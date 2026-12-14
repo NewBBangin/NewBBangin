@@ -1,9 +1,10 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [RequireComponent(typeof(Rigidbody))]
 public class ObjectPush : MonoBehaviour
 {
-    [SerializeField] private float force;
+    [SerializeField, FormerlySerializedAs("force")] private float _force;
     private Rigidbody _rb;
     private BreakableObject _breakable;
 
@@ -16,13 +17,13 @@ public class ObjectPush : MonoBehaviour
     private void OnCollisionEnter(Collision collision)
     {
         if (_breakable && _breakable.IsGrinding) return;
-        
+
         if (!collision.gameObject.CompareTag("Car")) return;
 
         Vector3 direction = transform.position - collision.transform.position;
 
         direction.y += 0.5f;
-        
-        _rb.AddForce(direction.normalized * force, ForceMode.Impulse);
+
+        _rb.AddForce(direction.normalized * _force, ForceMode.Impulse);
     }
 }

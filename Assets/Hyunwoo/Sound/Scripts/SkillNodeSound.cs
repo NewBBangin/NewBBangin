@@ -4,14 +4,12 @@ using UnityEngine.EventSystems;
 
 namespace Hyunwoo.Sound
 {
-    // SkillTreeSounds가 노드마다 붙임. 클릭하면 SkillNodeUI가 구매를 시도하고(TryBuy), 그 결과를 이 프레임 끝(LateUpdate)에 보고 소리를 냄
-    //  마우스를 올릴 때 지금 상태(샀는지, 잠긴 자식 노드)를 기억해 두고 → 클릭 뒤와 비교
     [DisallowMultipleComponent]
     [RequireComponent(typeof(SkillNodeUI))]
     public class SkillNodeSound : MonoBehaviour, IPointerEnterHandler, IPointerClickHandler
     {
         private const float EquipDelay = 0.15f;
-        private const float UnlockDelay = 0.3f; // 자식 노드가 튀어나오는 연출(SkillNodeUI.popDelay)에 맞춤
+        private const float UnlockDelay = 0.3f;
 
         private SkillNodeUI _node;
         private bool _wasBought;

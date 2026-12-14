@@ -1,21 +1,20 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Hyunwoo.Scripts.Skill
 {
     public class SkillManager : MonoBehaviour
     {
-        // 싱글톤 사용
-        
         public static SkillManager Instance { get; private set; }
 
-        [SerializeField] private List<SkillSO> skillList;
+        [SerializeField, FormerlySerializedAs("skillList")] private List<SkillSO> _skillList;
 
         public void AddSkill(SkillSO skill)
         {
-            skillList.Add(skill);
+            _skillList.Add(skill);
         }
-        
+
         private void Awake()
         {
             Instance = this;
@@ -23,12 +22,12 @@ namespace Hyunwoo.Scripts.Skill
 
         private void Start()
         {
-            skillList.ForEach(skill => skill.Init());
+            _skillList.ForEach(skill => skill.Init());
         }
 
         private void Update()
         {
-            skillList.ForEach(skill => skill.Run());
+            _skillList.ForEach(skill => skill.Run());
         }
     }
 }
