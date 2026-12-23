@@ -47,16 +47,23 @@ namespace NewBBangin.RushHUD
         public int biome, speed, percent, meters;
         public float ratio, phase, heat, entry, turn;
         public int visible;
+
+        // 오버차지: 100%를 넘은 충전분(0~1)이 프레임 밖으로 뻗어 나가는 칸
+        public float spill, spillSpacing, pop;
+        public int spillSegments;
     }
 
     internal struct Quad
     {
         public int tile;
         public float alpha, x, y, widthX, widthY, heightX, heightY;
+        public bool overflow; // 오버차지 색으로 물들일 조각
     }
 
     internal sealed class RushGeometry
     {
+        public const float PopSeconds = .22f;
+
         public readonly List<Quad> Quads = new List<Quad>(260);
         private readonly int[] _digits = new int[8];
         private RushLayout _layout;
@@ -95,7 +102,77 @@ namespace NewBBangin.RushHUD
                 {
                     if (layer != null) DrawLayer(layer);
                 }
+
+                if (_part == Element.Boost && state.spill > 0f) DrawOverflow(group);
             }
+        }
+
+        private float Kick => _state.spill > 0f ? 1f - Ease(_state.pop / PopSeconds) : 0f;
+
+        // 100%를 넘은 만큼 마지막 게이지 칸 너머(프레임 밖)로 칸을 이어 붙인다.
+        // 다 찬 칸은 반짝이며 고정되고, 채워지는 중인 칸은 앞 칸에서 밀려 나오며 커진다.
+        private void DrawOverflow(Group group)
+        {
+            Layer last = null, prev = null, glow = null;
+            foreach (Layer layer in group.layers)
+            {
+                if (layer == null || layer.op != Motion.Step || layer.hot != 0) continue;
+                if (last == null || layer.k > last.k)
+                {
+                    prev = last;
+                    last = layer;
+                }
+                else if (prev == null || layer.k > prev.k)
+                {
+                    prev = layer;
+                }
+            }
+            if (last == null || prev == null) return;
+
+            foreach (Layer layer in group.layers)
+            {
+                if (layer != null && layer.op == Motion.Step && layer.hot != 0 &&
+                    layer.x == last.x && layer.y == last.y) glow = layer;
+            }
+
+            int tile = glow != null ? glow.t : last.t;
+            float rate = glow != null && glow.rate != 0 ? glow.rate : 12f;
+            float spacing = _state.spillSpacing <= 0f ? 1f : _state.spillSpacing;
+            float stepX = (last.x - prev.x) * spacing;
+            float stepY = (last.y - prev.y) * spacing;
+            float seqStep = last.seq - prev.seq;
+            float baseAlpha = _fade * last.alpha;
+            int segments = Math.Max(1, _state.spillSegments);
+            float total = Limit(_state.spill) * segments;
+            int full = Math.Min(segments, (int)Math.Floor(total + .0001f));
+            float kick = Kick;
+
+            for (int i = 1; i <= full; i++)
+            {
+                bool newest = i == full;
+                float size = 1f + .02f * i + (newest ? .45f * kick : 0f);
+                float x = last.x + stepX * i;
+                float y = last.y + stepY * i;
+                Quad body = Axes(x, y, last.r, baseAlpha, 1f, size);
+                body.overflow = true;
+                Stamp(body, tile, 0);
+
+                float wave = .5f + .5f * (float)Math.Cos(_state.phase * rate - (last.seq + seqStep * i) * 5.4f);
+                float w2 = wave * wave;
+                float shine = .4f * w2 * w2 + (newest ? kick : 0f);
+                if (shine > .01f) Stamp(Axes(x, y, last.r, baseAlpha * shine, 1f, size), tile, 0);
+            }
+
+            float part = total - full;
+            if (full >= segments || part <= .001f) return;
+
+            int next = full + 1;
+            float grow = Ease(part);
+            float slide = full + grow;
+            Quad bud = Axes(last.x + stepX * slide, last.y + stepY * slide, last.r,
+                            baseAlpha * (.25f + .75f * part), 1f, (.5f + .5f * grow) * (1f + .02f * next));
+            bud.overflow = true;
+            Stamp(bud, tile, 0);
         }
 
         private bool PlaceGroup(Group group)
@@ -145,7 +222,12 @@ namespace NewBBangin.RushHUD
                 x += (-_state.turn * 12 + _state.heat * side) * group.move;
                 y += group.move * (_state.heat * 4 + (float)Math.Sin(_state.phase * 4.1) * _state.ratio * 1.1f);
                 angle -= group.move * _state.turn * 1.8f;
-                if (_part == Element.Boost) sx += _state.heat * .026f;
+                if (_part == Element.Boost)
+                {
+                    sx += _state.heat * .026f;
+                    float kick = Kick; // 넘친 칸이 하나 꽉 찰 때마다 프레임이 툭 튕긴다
+                    x += kick * 5f * (float)Math.Cos(_state.pop * 55f);
+                }
             }
 
             float c = (float)Math.Cos(angle * Rad);
@@ -169,7 +251,7 @@ namespace NewBBangin.RushHUD
             float speed = _state.ratio;
             float heat = _state.heat;
             float phase = _state.phase;
-            float value = _part == Element.Boost ? _state.percent / 100f : speed;
+            float value = _part == Element.Boost ? Math.Min(1f, _state.percent / 100f) : speed;
 
             switch (layer.op)
             {
@@ -224,23 +306,32 @@ namespace NewBBangin.RushHUD
             }
 
             if (alpha <= .002f) return;
+            Quad axes = Axes(x, y, angle, alpha, stretch, 1f);
+
+            if (layer.op == Motion.Digits)
+            {
+                axes.overflow = _part == Element.Boost && _state.percent > 100;
+                DrawNumber(axes, layer);
+            }
+            else Stamp(axes, layer.t, 0);
+        }
+
+        private Quad Axes(float x, float y, float angle, float alpha, float stretch, float size)
+        {
             float centerX = _x + x * _xx + y * _yx;
             float centerY = _y + x * _xy + y * _yy;
             float c = angle == 0 ? 1 : (float)Math.Cos(angle * Rad);
             float s = angle == 0 ? 0 : (float)Math.Sin(angle * Rad);
-            Quad axes = new Quad
+            return new Quad
             {
                 alpha = Limit(alpha),
                 x = centerX,
                 y = centerY,
-                widthX = (_xx * c + _yx * s) * stretch,
-                widthY = (_xy * c + _yy * s) * stretch,
-                heightX = _yx * c - _xx * s,
-                heightY = _yy * c - _xy * s
+                widthX = (_xx * c + _yx * s) * stretch * size,
+                widthY = (_xy * c + _yy * s) * stretch * size,
+                heightX = (_yx * c - _xx * s) * size,
+                heightY = (_yy * c - _xy * s) * size
             };
-
-            if (layer.op == Motion.Digits) DrawNumber(axes, layer);
-            else Stamp(axes, layer.t, 0);
         }
 
         private void DrawNumber(Quad axes, Layer layer)

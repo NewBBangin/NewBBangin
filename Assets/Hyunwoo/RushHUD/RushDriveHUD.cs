@@ -35,6 +35,14 @@ namespace NewBBangin.RushHUD
         [Tooltip("플레이 모드에서 충전과 가속 예시를 반복합니다. SetDrive를 호출하면 실제 값으로 바뀝니다.")]
         [SerializeField, FormerlySerializedAs("playPreview")] private bool _playPreview;
 
+        [Header("오버차지 (100% 초과)")]
+        [Tooltip("100%를 넘은 충전분을 게이지 프레임 밖으로 몇 칸에 나눠 뻗어 나가게 할지. 200%에서 전부 켜집니다.")]
+        [SerializeField, Range(1, 13)] private int _overflowSegments = 5;
+        [Tooltip("프레임 밖 칸 사이 간격 (1 = 기존 게이지 칸 간격). 오른쪽 UI와 겹치면 줄이세요.")]
+        [SerializeField, Range(.5f, 1.5f)] private float _overflowSpacing = .9f;
+        [Tooltip("프레임 밖 칸과 100% 초과 숫자에 곱해지는 색")]
+        [SerializeField] private Color _overflowColor = new Color(1f, .8f, .28f, 1f);
+
         private readonly RushGeometry _geometry = new RushGeometry();
         private RushLayout _data;
         private TextAsset _loaded;
@@ -48,6 +56,9 @@ namespace NewBBangin.RushHUD
         private float _phase;
         private float _heat;
         private float _demoTime;
+        private float _spill;
+        private int _spillFull;
+        private float _popTime = 100f;
 
         public override Texture mainTexture => _atlas != null ? _atlas : base.mainTexture;
 
@@ -67,15 +78,26 @@ namespace NewBBangin.RushHUD
         }
 #endif
 
-        public void SetDrive(float speedKmh, float totalMeters, float charge01, bool isBoosting, float steering = 0f)
+        /// <param name="charge">1 = 부스트 한 번 분량(100%). 오버차지면 2(200%)까지 들어오고, 1을 넘은 만큼 프레임 밖으로 뻗어 나갑니다.</param>
+        public void SetDrive(float speedKmh, float totalMeters, float charge, bool isBoosting, float steering = 0f)
         {
             _playPreview = false;
             _kmh = Mathf.Clamp(speedKmh, 0f, 999f);
             _meters = Mathf.FloorToInt(Mathf.Clamp(totalMeters, 0f, 999999f));
-            _percent = charge01 >= 1f ? 100 : Mathf.FloorToInt(Mathf.Clamp01(charge01) * 100f);
+            charge = Mathf.Clamp(charge, 0f, 9.99f);
+            _percent = Mathf.FloorToInt(charge * 100f + .001f);
+            SetSpill(Mathf.Clamp01(charge - 1f));
             _firing = isBoosting;
             _turn = Mathf.Clamp(steering, -1f, 1f);
             SetVerticesDirty();
+        }
+
+        private void SetSpill(float spill)
+        {
+            int full = Mathf.FloorToInt(spill * _overflowSegments + .0001f);
+            if (full > _spillFull) _popTime = 0f; // 넘친 칸 하나가 꽉 찬 순간
+            _spillFull = full;
+            _spill = spill;
         }
 
         public void EnterBiome(RushBiome biome)
@@ -100,6 +122,8 @@ namespace NewBBangin.RushHUD
             _phase = 0;
             _heat = 0;
             _demoTime = 0;
+            _spillFull = 0;
+            _popTime = 100f;
             SetDrive(0, 0, 0, false);
         }
 
@@ -116,7 +140,9 @@ namespace NewBBangin.RushHUD
 
             float dt = Time.deltaTime;
             if (dt <= 0f) return;
-            if (_kmh == 0f && _biomeTime > _biomeSeconds && !_firing && _heat <= 0f) return;
+            bool popping = _popTime < RushGeometry.PopSeconds;
+            _popTime = Mathf.Min(_popTime + dt, 100f);
+            if (_kmh == 0f && _biomeTime > _biomeSeconds && !_firing && _heat <= 0f && !popping) return;
 
             _phase += _kmh * dt / 144f;
             _heat = Mathf.MoveTowards(_heat, _firing ? 1f : 0f, dt / (_firing ? .16f : .4f));
@@ -169,8 +195,12 @@ namespace NewBBangin.RushHUD
                 entry = _biomeTime / Mathf.Max(.3f, _biomeSeconds) * 3.12f,
                 phase = _phase,
                 heat = _heat,
-                turn = _turn
+                turn = _turn,
+                spill = _spill,
+                pop = _popTime
             };
+            result.spillSegments = _overflowSegments;
+            result.spillSpacing = _overflowSpacing;
             result.ratio = Mathf.Clamp01((demo ? result.speed : _kmh) / Mathf.Max(1f, _maxDialKmh));
             result.visible = (_showBiome ? 1 : 0) | (_showSpeed ? 2 : 0) |
                              (_showBoost ? 4 : 0) | (_showDistance ? 8 : 0);
@@ -203,13 +233,15 @@ namespace NewBBangin.RushHUD
             float top = rect.center.y + 450f * scale;
 
             _geometry.Build(_data, Current());
-            Color32 tint = color;
-            byte opacity = tint.a;
+            Color32 plain = color;
+            Color32 spilled = color * _overflowColor;
+            byte opacity = plain.a;
 
             foreach (Quad q in _geometry.Quads)
             {
                 Tile tile = _data.textures[q.tile];
-                tint.a = (byte)Mathf.RoundToInt(opacity * q.alpha);
+                Color32 tint = q.overflow ? spilled : plain;
+                tint.a = (byte)Mathf.RoundToInt(opacity * q.alpha * (q.overflow ? _overflowColor.a : 1f));
                 Vector3 origin = new Vector3(left + q.x * scale, top - q.y * scale, 0f);
                 Vector3 width = new Vector3(q.widthX * scale, -q.widthY * scale, 0f);
                 Vector3 height = new Vector3(q.heightX * scale, -q.heightY * scale, 0f);

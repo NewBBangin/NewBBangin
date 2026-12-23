@@ -84,8 +84,15 @@ namespace Hyunwoo.Sound
             UpdateSkid(dt);
             UpdateAccelerate();
 
-            if (_hornOnSpace && Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+            if (_hornOnSpace && Time.timeScale > 0f && HornPressed())
                 _audio.Play(_bank.horn);
+        }
+
+        // 클랙슨: 키보드 Space, 게임패드 Y
+        private static bool HornPressed()
+        {
+            if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) return true;
+            return Gamepad.current != null && Gamepad.current.buttonNorth.wasPressedThisFrame;
         }
 
         private void UpdateSkid(float dt)

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using Hyunwoo.GamepadInput;
 using KSM._00.Scripts;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -57,8 +58,11 @@ namespace Hyunwoo._7thMerge
 
         private void Update()
         {
-            if (ConfirmOpen && Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-                CloseConfirm();
+            if (!ConfirmOpen) return;
+
+            bool escape = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
+            bool padBack = Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame;
+            if (escape || padBack) CloseConfirm();
         }
 
         private void LateUpdate()
@@ -128,7 +132,9 @@ namespace Hyunwoo._7thMerge
         {
             if (_confirmPanel != null) _confirmPanel.SetActive(false);
             if (_settingUI != null) _settingUI.enabled = true;
-            if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
+            // 패드·키보드로 쓰는 중이면 '게임 시작'으로 돌아가서 바로 이어서 고를 수 있게
+            GameObject back = PadUI.NavMode && _startButton != null ? _startButton.gameObject : null;
+            if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(back);
         }
 
         private void BeginNewGame()

@@ -14,9 +14,10 @@ public class Boosterr : MonoBehaviour
     [SerializeField] private CarMovement _car;
 
     private Coroutine _boostRoutine;
+    private Controls _controls; // 부스터 키: Controls의 Player/Sprint (키보드 Shift, 게임패드 LT·RT)
 
     public bool IsBoosting => _boostRoutine != null;
-    public int MaxCharges { get; set; } = 1;    
+    public int MaxCharges { get; set; } = 1;
 
     private void Update()
     {
@@ -24,10 +25,28 @@ public class Boosterr : MonoBehaviour
 
         _booster = Mathf.Min(_boosterMax * MaxCharges, _booster + _car.Stats.BoostGain * Time.deltaTime);
 
-        if (Keyboard.current != null && Keyboard.current.shiftKey.wasPressedThisFrame && _booster >= _boosterMax)
+        if (BoostPressed() && _booster >= _boosterMax && Time.timeScale > 0f) // 설정창(일시정지) 중엔 안 켜짐
         {
             _boostRoutine = StartCoroutine(Boost());
         }
+    }
+
+    private bool BoostPressed()
+    {
+        if (Keyboard.current != null && Keyboard.current.shiftKey.wasPressedThisFrame) return true;
+        return _controls != null && _controls.Player.Sprint.WasPressedThisFrame();
+    }
+
+    private void OnEnable()
+    {
+        _controls ??= new Controls();
+        _controls.Player.Sprint.Enable();
+    }
+
+    private void OnDestroy()
+    {
+        _controls?.Dispose();
+        _controls = null;
     }
 
     IEnumerator Boost()
@@ -47,6 +66,8 @@ public class Boosterr : MonoBehaviour
 
     private void OnDisable()
     {
+        _controls?.Player.Sprint.Disable();
+
         if (_boostRoutine == null) return;
 
         StopCoroutine(_boostRoutine);

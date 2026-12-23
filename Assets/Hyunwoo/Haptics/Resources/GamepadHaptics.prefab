@@ -1,0 +1,150 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &5053270582357335561
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1764636184549621058}
+  - component: {fileID: 7572693846312054931}
+  - component: {fileID: 2288344525353562351}
+  - component: {fileID: 7551898034757172514}
+  m_Layer: 0
+  m_Name: GamepadHaptics
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1764636184549621058
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5053270582357335561}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7572693846312054931
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5053270582357335561}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42f38406e138482478fcc415f35ca278, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Haptics.GamepadHaptics
+  _intensity: 1
+  _uiSelect:
+    low: 0.05
+    high: 0.22
+    duration: 0.06
+  _uiClick:
+    low: 0.3
+    high: 0.4
+    duration: 0.1
+--- !u!114 &2288344525353562351
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5053270582357335561}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebaca03ab3d51d3478e295bc08f3053c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Haptics.CarHaptics
+  _driveLow: {x: 0.03, y: 0.1}
+  _roadTexture: 0.06
+  _roadRate: {x: 5, y: 16}
+  _countdownIdle: 0.04
+  _steerOn: 0.4
+  _steerOff: 0.2
+  _steerTick:
+    low: 0.04
+    high: 0.2
+    duration: 0.07
+  _steerFlip:
+    low: 0.2
+    high: 0.45
+    duration: 0.13
+  _flipMinSide: 0.25
+  _steerCooldown: 0.1
+  _skid: {x: 0.06, y: 0.28}
+  _boostKick:
+    low: 0.9
+    high: 0.7
+    duration: 0.35
+  _boostKickMinor:
+    low: 0.4
+    high: 0.25
+    duration: 0.18
+  _boostKickCooldown: 0.6
+  _boostKickMinorCooldown: 1.2
+  _boostHold: {x: 0.16, y: 0.06}
+  _boostThrob: 0.06
+  _boostThrobRate: 9
+  _boostFadeIn: 0.15
+  _boostFadeOut: 0.3
+  _boostSustain: 0.45
+  _boostSustainAfter: 0.6
+  _hitLight:
+    low: 0.5
+    high: 0.35
+    duration: 0.14
+  _hitHeavy:
+    low: 1
+    high: 0.65
+    duration: 0.28
+  _hitZombie:
+    low: 0.3
+    high: 0.12
+    duration: 0.1
+  _hitPerExtra: 0.1
+  _hitRemote:
+    low: 0.14
+    high: 0.12
+    duration: 0.06
+  _remotePerExtra: 0.07
+  _remoteMax: 0.6
+  _hitFatigue: 0.2
+  _hitMinScale: 0.35
+  _hitFatigueTime: 0.6
+  _heavyKeywords:
+  - PhoneBooth
+  - ConcreteBarrier
+  - BufferStop
+  - Outhouse
+  - Taxi
+  - PoliceCar
+  - Van
+  - VendingMachine
+  - Fridge
+  - Turnstile
+  - West_Safe
+--- !u!114 &7551898034757172514
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5053270582357335561}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8ccf629b3ff0154abf0432df5cca5f5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Haptics.UiHaptics
+  _scanInterval: 0.5

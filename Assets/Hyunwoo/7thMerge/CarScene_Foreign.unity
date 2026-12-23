@@ -765,9 +765,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b4e1a28cd0acb7f4fa43db460d391eb2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo._7thMerge.GaugeEmptyPanel
-  gauge: {fileID: 1125860555}
-  panel: {fileID: 814571544}
-  modeName: "\uC77C\uBC18"
+  _gauge: {fileID: 1125860555}
+  _panel: {fileID: 814571544}
+  _modeName: "\uC77C\uBC18"
 --- !u!1001 &242744773
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -945,8 +945,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1665e4cc4fb316343ad918861ff5ff1f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo._7thMerge.RoadSideLimit
-  car: {fileID: 4718293056493020319}
-  edgeMargin: 0.4
+  _car: {fileID: 4718293056493020319}
+  _edgeMargin: 0.4
 --- !u!4 &296203142
 Transform:
   m_ObjectHideFlags: 0
@@ -1158,13 +1158,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: adf87b40f4f9d994db9261e4153e520c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpeedLinesDriver
-  effect: {fileID: 306536218}
-  movement: {fileID: 0}
-  startRatio: 0.8
-  stopRatio: 0.7
-  minIntensity: 0.45
-  maxIntensity: 1
-  alwaysOnWhileBoosting: 1
+  _effect: {fileID: 306536218}
+  _movement: {fileID: 0}
+  _startRatio: 0.8
+  _stopRatio: 0.7
+  _minIntensity: 0.45
+  _maxIntensity: 1
+  _alwaysOnWhileBoosting: 1
 --- !u!4 &313849596 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 729389666524699650, guid: 7a44d012518d39544852b964fe99b6fd, type: 3}
@@ -1469,7 +1469,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 697312023373cb3459092f851a0883fa, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.MinigunTurret.MinigunFlashRelay
-  flashes:
+  _flashes:
   - {fileID: 242744775}
   - {fileID: 1280380766}
 --- !u!114 &352492548
@@ -1760,26 +1760,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f5ad7f087afc18e47b6862f57dd2d93e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Sound.RunCountdown
-  bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
-  font: {fileID: 11400000, guid: d3b89b6afbbd49648a0ade06483ee406, type: 2}
-  beatTimes:
+  _bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
+  _font: {fileID: 11400000, guid: d3b89b6afbbd49648a0ade06483ee406, type: 2}
+  _beatTimes:
   - 0.05
   - 0.9
   - 1.8
   - 2.65
-  labels:
+  _labels:
   - 3
   - 2
   - 1
   - GO!
-  colors:
+  _colors:
   - {r: 1, g: 0.93, b: 0.35, a: 1}
   - {r: 1, g: 0.62, b: 0.12, a: 1}
   - {r: 1, g: 0.25, b: 0.22, a: 1}
   - {r: 0.35, g: 0.95, b: 1, a: 1}
-  fontSize: 260
-  goHoldTime: 0.6
-  hornOnGo: 1
+  _fontSize: 260
+  _goHoldTime: 0.6
+  _hornOnGo: 1
 --- !u!114 &498179461
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1792,10 +1792,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7a79c43a2d9f7c246b9912139768da26, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Sound.RunSounds
-  bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
-  gauge: {fileID: 1125860555}
-  resultCountTime: 2.85
-  resultCountFade: 0.2
+  _bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
+  _gauge: {fileID: 1125860555}
+  _resultCountTime: 2.85
+  _resultCountFade: 0.2
 --- !u!114 &498179462
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1808,7 +1808,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1fd90cc25d168004294994553624ecec, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Sound.SkillSounds
-  bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
+  _bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
 --- !u!114 &498179463
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1821,15 +1821,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bfe761d3061074041baaf113d1dc490e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Sound.ImpactSounds
-  bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
-  heavyKinds: 0200000005000000
-  heavyWhileBoosting: 0
-  comboPitchStep: 0.03
-  comboPitchMax: 1.9
-  zombieLandingDelay: {x: 0.85, y: 1.15}
-  scannerPrefixes:
+  _bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
+  _heavyKinds: 0200000005000000
+  _heavyWhileBoosting: 0
+  _comboPitchStep: 0.03
+  _comboPitchMax: 1.9
+  _zombieLandingDelay: {x: 0.85, y: 1.15}
+  _scannerPrefixes:
   - Mkt_
-  rules:
+  _rules:
   - keyword: PhoneBooth
     kind: 5
   - keyword: ConcreteBarrier
@@ -1906,18 +1906,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e343804352603d49a4eeee8773e0a5a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Sound.CarSounds
-  bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
-  enginePitch: {x: 0.8, y: 1.6}
-  engineVolume: {x: 0.55, y: 1}
-  boostPitchAdd: 0.15
-  windStart: 0.2
-  skidMinSide: 0.2
-  driftMinSide: 0.6
-  driftMinSpeed: 0.35
-  driftCooldown: 1.2
-  accelMaxSpeed: 0.85
-  accelCooldown: 1.5
-  hornOnSpace: 1
+  _bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
+  _enginePitch: {x: 0.8, y: 1.6}
+  _engineVolume: {x: 0.55, y: 1}
+  _boostPitchAdd: 0.15
+  _windStart: 0.2
+  _skidMinSide: 0.2
+  _driftMinSide: 0.6
+  _driftMinSpeed: 0.35
+  _driftCooldown: 1.2
+  _accelMaxSpeed: 0.85
+  _accelCooldown: 1.5
+  _hornOnSpace: 1
 --- !u!114 &498179465
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1930,8 +1930,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9e7a52f01d838734399a3da17abe9b56, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Sound.UiSounds
-  bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
-  scanInterval: 0.5
+  _bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
+  _scanInterval: 0.5
 --- !u!114 &498179466
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1944,8 +1944,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a8fcdcc8bfcaabf4f80b846b9aad41e5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Sound.StageMusic
-  bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
-  followStage: 1
+  _bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
+  _followStage: 1
 --- !u!4 &498179467
 Transform:
   m_ObjectHideFlags: 0
@@ -2236,7 +2236,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f1d479ae71b486547a8ad18f8ba1de49, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.HitFX.RandomHitFX
-  worldEffects:
+  _worldEffects:
   - prefab: {fileID: 1198724786340194, guid: 0898b572f28fb32439fbe4be9a9beb52, type: 3}
     weight: 0.6
     scale: 1
@@ -2291,15 +2291,15 @@ MonoBehaviour:
   - prefab: {fileID: 1960811579338830, guid: 25664ccc699745d29f61ce2be4af20cb, type: 3}
     weight: 1.2
     scale: 0.7
-  worldScale: 3
-  pullTowardCamera: 2
-  lifetime: 3.5
-  maxAlive: 14
-  doubleChance: 0.25
-  muteEffectAudio: 1
-  screenFeels: {fileID: 5484378584081243854}
-  screenChance: 0.75
-  screenCooldown: 0.35
+  _worldScale: 3
+  _pullTowardCamera: 2
+  _lifetime: 3.5
+  _maxAlive: 14
+  _doubleChance: 0.25
+  _muteEffectAudio: 1
+  _screenFeels: {fileID: 5484378584081243854}
+  _screenChance: 0.75
+  _screenCooldown: 0.35
 --- !u!4 &575584884
 Transform:
   m_ObjectHideFlags: 0
@@ -2573,17 +2573,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b8968379a7b103b4fb4af97660fc08c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.WesternMap.StageAtmosphere
-  stages:
+  _stages:
   - {fileID: 11400000, guid: 5863a8604886c8f43ae85baba265010b, type: 2}
-  fogColor: {r: 0.86, g: 0.76, b: 0.62, a: 1}
-  fogStart: 80
-  fogEnd: 800
-  blendSeconds: 2.5
-  horizonPrefab: {fileID: 5737408105780564546, guid: a9c047041b31a4440b08f685ae99568e, type: 3}
-  horizonDistance: 560
-  horizonSink: 140
-  sunScale: 1
-  ambientScale: 1
+  _fogColor: {r: 0.86, g: 0.76, b: 0.62, a: 1}
+  _fogStart: 80
+  _fogEnd: 800
+  _blendSeconds: 2.5
+  _horizonPrefab: {fileID: 5737408105780564546, guid: a9c047041b31a4440b08f685ae99568e, type: 3}
+  _horizonDistance: 560
+  _horizonSink: 140
+  _sunScale: 1
+  _ambientScale: 1
 --- !u!4 &666677440
 Transform:
   m_ObjectHideFlags: 0
@@ -2628,7 +2628,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b2a88107687d37f4e86278345f0920e7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo._5thMerge.CarManager
-  carTrm: {fileID: 162359829273240462}
+  _carTrm: {fileID: 162359829273240462}
   <Distance>k__BackingField: 0
 --- !u!4 &669554511
 Transform:
@@ -3533,7 +3533,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5d5c24565b234ccdbd1f6f3894297e27, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Scripts.Skill.SkillManager
-  skillList: []
+  _skillList: []
 --- !u!4 &1014341985
 Transform:
   m_ObjectHideFlags: 0
@@ -4807,9 +4807,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9ac496b213f64994097e6b1020f1ea6f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo._7thMerge.RunReward
-  gauge: {fileID: 1125860555}
-  coinPerMeter: 1
-  coinPerDestroyed: 10
+  _gauge: {fileID: 1125860555}
+  _coinPerMeter: 1
+  _coinPerDestroyed: 10
 --- !u!4 &1432283234
 Transform:
   m_ObjectHideFlags: 0
@@ -5004,17 +5004,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b8968379a7b103b4fb4af97660fc08c8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.WesternMap.StageAtmosphere
-  stages:
+  _stages:
   - {fileID: 11400000, guid: 48cfd5308525a774d84de33ca654e067, type: 2}
-  fogColor: {r: 0.035, g: 0.04, b: 0.05, a: 1}
-  fogStart: 35
-  fogEnd: 280
-  blendSeconds: 1.2
-  horizonPrefab: {fileID: 0}
-  horizonDistance: 560
-  horizonSink: 140
-  sunScale: 0.6
-  ambientScale: 0.55
+  _fogColor: {r: 0.035, g: 0.04, b: 0.05, a: 1}
+  _fogStart: 35
+  _fogEnd: 280
+  _blendSeconds: 1.2
+  _horizonPrefab: {fileID: 0}
+  _horizonDistance: 560
+  _horizonSink: 140
+  _sunScale: 0.6
+  _ambientScale: 0.55
 --- !u!4 &1448955973
 Transform:
   m_ObjectHideFlags: 0
@@ -5180,30 +5180,30 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: da928daa9fcd70a4a96a1cc77958728f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.HitFX.ComboPunchUI
-  reformatText: 1
-  label: COMBO!
-  labelSize: 0.45
-  punch: 0.6
-  punchPerCombo: 0.015
-  maxExtraPunch: 0.45
-  growPerCombo: 0.01
-  maxGrow: 0.3
-  frequency: 22
-  damping: 9
-  tiltDegrees: 12
-  baseTilt: 4
-  shakePixels: 16
-  shakeTime: 0.22
-  flashColor: {r: 1, g: 1, b: 1, a: 1}
-  flashTime: 0.07
-  tierColors:
+  _reformatText: 1
+  _label: COMBO!
+  _labelSize: 0.45
+  _punch: 0.6
+  _punchPerCombo: 0.015
+  _maxExtraPunch: 0.45
+  _growPerCombo: 0.01
+  _maxGrow: 0.3
+  _frequency: 22
+  _damping: 9
+  _tiltDegrees: 12
+  _baseTilt: 4
+  _shakePixels: 16
+  _shakeTime: 0.22
+  _flashColor: {r: 1, g: 1, b: 1, a: 1}
+  _flashTime: 0.07
+  _tierColors:
   - {r: 1, g: 0.93, b: 0.35, a: 1}
   - {r: 1, g: 0.62, b: 0.12, a: 1}
   - {r: 1, g: 0.25, b: 0.22, a: 1}
   - {r: 1, g: 0.3, b: 0.85, a: 1}
   - {r: 0.35, g: 0.95, b: 1, a: 1}
-  comboPerTier: 10
-  tierUpBoost: 1.8
+  _comboPerTier: 10
+  _tierUpBoost: 1.8
 --- !u!1 &1466767617
 GameObject:
   m_ObjectHideFlags: 0
@@ -5233,9 +5233,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 87062fbbd92d8e04a9763b9072e2ffa5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo._7thMerge.LastSpurtFX
-  gauge: {fileID: 1125860555}
-  afterimagePrefab: {fileID: 100000001, guid: 9c88560124ef42e3830fd0799ee9fdd0, type: 3}
-  carVisual: {fileID: 627199793218530806}
+  _gauge: {fileID: 1125860555}
+  _afterimagePrefab: {fileID: 100000001, guid: 9c88560124ef42e3830fd0799ee9fdd0, type: 3}
+  _carVisual: {fileID: 627199793218530806}
 --- !u!4 &1466767619
 Transform:
   m_ObjectHideFlags: 0
@@ -5606,11 +5606,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3c41d128a8c398049ad24e5c2504b7b7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo._7thMerge.SettingMenuButtons
-  settingUI: {fileID: 1559127403}
-  closeButton: {fileID: 427002888}
-  mainButton: {fileID: 412553718}
-  gaugeEmptyPanel: {fileID: 229323318}
-  mainScenePath: Assets/Hyunwoo/7thMerge/KSMScene.unity
+  _settingUI: {fileID: 1559127403}
+  _closeButton: {fileID: 427002888}
+  _mainButton: {fileID: 412553718}
+  _gaugeEmptyPanel: {fileID: 229323318}
+  _mainScenePath: Assets/Hyunwoo/7thMerge/KSMScene.unity
 --- !u!114 &1559127405
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5623,10 +5623,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5e29ada146c732d47a0aaf90829d9e0a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.Sound.VolumeSliders
-  bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
-  master: {fileID: 326835174}
-  bgm: {fileID: 1326651634}
-  sfx: {fileID: 838028167}
+  _bank: {fileID: 11400000, guid: 19cd1d9572b0e10459bf2f46901c70d6, type: 2}
+  _master: {fileID: 326835174}
+  _bgm: {fileID: 1326651634}
+  _sfx: {fileID: 838028167}
 --- !u!1 &1562649434
 GameObject:
   m_ObjectHideFlags: 0
@@ -6177,7 +6177,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9478219405f403e45860ca493efc7485, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo._7thMerge.SceneMoveButton
-  scenePath: Assets/Hyunwoo/7thMerge/KSMScene.unity
+  _scenePath: Assets/Hyunwoo/7thMerge/KSMScene.unity
 --- !u!114 &1752536928
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6409,10 +6409,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bf2ec99eac142a246bb283eacc2a01c0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo._7thMerge.UpgradeNodeLink
-  layoutCsv: {fileID: 4900000, guid: 35a4dbbd1fba636419fa7b64498c33e8, type: 3}
-  nodesCsv: {fileID: 4900000, guid: 8766d7825bb0bd944b3870ab15fd4f0c, type: 3}
-  skillManager: {fileID: 1014341984}
-  unlockSkills:
+  _layoutCsv: {fileID: 4900000, guid: 35a4dbbd1fba636419fa7b64498c33e8, type: 3}
+  _nodesCsv: {fileID: 4900000, guid: 8766d7825bb0bd944b3870ab15fd4f0c, type: 3}
+  _skillManager: {fileID: 1014341984}
+  _unlockSkills:
   - name: "\uD1B1\uB0A0"
     unlock: 2
     skill: {fileID: 11400000, guid: 4fea80c3aeeae0c4c888164be7d0b653, type: 2}
@@ -6739,8 +6739,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7717e74b1d3a4f44291ca450cfb810f1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo._7thMerge.StageFuelDrain
-  percentPerStage: 75
-  maxPercent: 1000
+  _percentPerStage: 75
+  _maxPercent: 1000
 --- !u!4 &2107649825
 Transform:
   m_ObjectHideFlags: 0
@@ -24079,6 +24079,7 @@ GameObject:
   - component: {fileID: 876557524189292705}
   - component: {fileID: 1232162714377990688}
   - component: {fileID: 8985758432666615455}
+  - component: {fileID: 8985758432666615456}
   m_Layer: 7
   m_Name: CinemachineCamera
   m_TagString: Untagged
@@ -27206,6 +27207,30 @@ MonoBehaviour:
   shakePosition: 0.04
   shakeAngle: 0.25
   shakeFrequency: 18
+--- !u!114 &8985758432666615456
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7666763694419299138}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8adcf64831be29341b81ab79e26ccc19, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Hyunwoo.SpeedCamera.SpeedCameraRig
+  sagKnee: 3
+  sagMax: 4
+  accelSag: 2
+  accelForFull: 150
+  accelRelease: 0.7
+  hyperStartSpeed: 180
+  hyperFullSpeed: 290
+  hyperDrop: 1.2
+  hyperCloser: 1.5
+  hyperPitchUp: 2
+  hyperRise: 0.5
+  hyperFall: 1
 --- !u!1 &9003318731582201695
 GameObject:
   m_ObjectHideFlags: 0

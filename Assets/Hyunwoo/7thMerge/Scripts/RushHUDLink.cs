@@ -74,7 +74,8 @@ namespace Hyunwoo._7thMerge
             if (_booster == null || _gaugeField == null || _gaugeMaxField == null) return 0f;
             float max = (float)_gaugeMaxField.GetValue(_booster);
             if (max <= 0f) return 0f;
-            return Mathf.Clamp01((float)_gaugeField.GetValue(_booster) / max);
+            // 오버차지(MaxCharges 2)면 2(=200%)까지 넘겨서 HUD가 프레임 밖으로 늘려 그리게 한다
+            return Mathf.Clamp((float)_gaugeField.GetValue(_booster) / max, 0f, Mathf.Max(1, _booster.MaxCharges));
         }
 
         private void Subscribe()
